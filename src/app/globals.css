@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+/* Tokens from specs/design-system.md. The default palette is removed so only these colors exist. */
+@theme {
+  --color-*: initial;
+  --color-base: #171725;
+  --color-surface: #1e1e2e;
+  --color-button: #1e1e2e;
+  --color-field: #212131;
+  --color-line: #2e2e44;
+  --color-muted: #858b98;
+  --color-primary: #55f284;
+  --color-fg: #ffffff;
+  --color-chip: #434360;
+  --color-status: #34c759;
+  --color-tab-indicator: #aeaeb2;
+  --color-line-strong: #6b6b8a;
+  --color-danger: #ff7a7a;
+  --color-primary-hover: #7cf5a0;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-base text-muted font-sans;
+    line-height: 1.5;
+  }
+}
