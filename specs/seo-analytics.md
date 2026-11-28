@@ -1,0 +1,60 @@
+# SEO and analytics
+
+Cross-cutting. Decisions: D-11, D-12, D-13, D-28.
+
+## SEO behavior
+
+- **Metadata API:** every route exports a title (shell.md pattern), a description (≤ 160 chars), and `alternates.canonical` = `SITE_URL` + path (no trailing slash).
+  `metadataBase` = `SITE_URL`.
+- **`/sitemap.xml`** (`app/sitemap.ts`): `/`, `/projects`, `/about`, `/contact` and every `/projects/<slug>`, with `lastModified` from the build date
+  (projects: `finishedOn ?? startedOn`).
+- **`/robots.txt`** (`app/robots.ts`): with `ALLOW_INDEXING=true` → `Allow: /` + `Sitemap: <SITE_URL>/sitemap.xml`; otherwise → `Disallow: /`.
+  With indexing off, every page also gets `<meta name="robots" content="noindex, nofollow">`.
+- **Open Graph / Twitter:** `og:title`, `og:description`, `og:url`, `og:type` (`website`; `article` on projects), `og:image` 1200 × 630 PNG
+  generated with `next/og` (dark `base` background, title in `fg`, accent in `primary`, "David Katrinka · Junior Frontend Developer"),
+  and `twitter:card=summary_large_image`. One image for each static page and one per project.
+- **JSON-LD:**
+  - `Person` on `/` and `/about`: name, jobTitle, url, image, sameAs = socials, email.
+  - `CreativeWork` on project pages: name, description, dateCreated, author → Person, url, codeRepository if a repo link exists.
+- **Favicon set:** `icon.svg` + `apple-icon.png` (proposed: "DK" monogram in Primary on Base, to design) and a `manifest.webmanifest` with theme color `#171725`.
+
+## Analytics behavior (Umami)
+
+- Enabled only when `UMAMI_WEBSITE_ID` is set at build time; otherwise no script and no requests.
+- Script tag: `<script defer src="/stats/script.js" data-website-id="…" data-host-url="/stats" data-do-not-track="true">`.
+  `data-do-not-track` makes Umami respect the browser's DNT setting.
+- **Proxy:** route handler `app/stats/[...path]/route.ts`:
+  - Forwards **only** `GET /stats/script.js` and `POST /stats/api/send` to `UMAMI_INTERNAL_URL`; everything else → 404.
+  - Passes the `User-Agent` and the client IP (`X-Forwarded-For`), so visitor counts and locations work. The client IP is the rightmost
+    `X-Forwarded-For` entry, the same helper as the contact rate limiter.
+  - Caches the script for 1 day.
+  - Upstream failures return 204 for `send` (never break the page) and 503 for the script.
+- **Events** (names are kebab-case; `data-umami-event` attributes unless noted):
+
+| Event | Where | Data |
+|---|---|---|
+| `cv-open` | About → View CV | — |
+| `project-live` | View Project buttons (cards and detail) | `slug` |
+| `project-code` | Detail → View Code | `slug` |
+| `social-click` | footer and About social links | `network` (github, linkedin, telegram, email) |
+| `contact-submit` | Contact, after the action resolves (`window.umami?.track`) | `result` (sent, invalid, rate-limited, failed) |
+
+No personal data in event data. Never send name, email or message.
+
+## Content needed
+
+Meta descriptions per page (drafted during implementation from the page specs; you review them), favicon/monogram, and the OG image wording.
+
+## Acceptance criteria
+
+- [ ] **SEO-01** (e2e) Every indexable page has a unique `<title>`, a `meta[name=description]` of 50–160 characters, and a canonical link equal to `SITE_URL` + its path.
+- [ ] **SEO-02** (e2e) `/sitemap.xml` returns 200 XML listing exactly `/`, `/projects`, `/about`, `/contact` and `/projects/portfolio` (absolute URLs on `SITE_URL`), and no 404 URL.
+- [ ] **SEO-03** (e2e, two builds) With `ALLOW_INDEXING=false`, `/robots.txt` contains `Disallow: /` and every page has a robots `noindex` meta tag; with `ALLOW_INDEXING=true`, robots.txt allows `/`, references the sitemap, and no page except the 404 has `noindex`.
+- [ ] **SEO-04** (e2e) Every indexable page has `og:title`, `og:description`, `og:url`, `og:image` and `twitter:card`; each `og:image` URL returns 200 `image/png` at 1200 × 630.
+- [ ] **SEO-05** (e2e) `/` and `/about` contain one valid JSON-LD `Person` with `name` "David Katrinka" and `jobTitle` "Junior Frontend Developer"; `/projects/portfolio` contains a `CreativeWork` whose `name` is the project title.
+- [ ] **SEO-06** (ci) Lighthouse SEO ≥ 95 on every indexable page (mobile and desktop) with `ALLOW_INDEXING=true`.
+- [ ] **ANALYTICS-01** (e2e) Built without `UMAMI_WEBSITE_ID`: no `script[src="/stats/script.js"]` on any page, and no requests to `/stats/*` during navigation.
+- [ ] **ANALYTICS-02** (e2e) Built with `UMAMI_WEBSITE_ID`: exactly one deferred script from `/stats/script.js`; during a full navigation of all pages, no request goes to any origin other than the site's; `document.cookie` is empty, and no response sets a cookie.
+- [ ] **ANALYTICS-03** (unit) The proxy forwards only `GET script.js` and `POST api/send`, returns 404 for any other path, passes `User-Agent` and `X-Forwarded-For`, returns 204 for `send` when upstream fails, and 503 for the script when upstream fails.
+- [ ] **ANALYTICS-04** (e2e) The elements listed in the events table carry the right `data-umami-event` and `data-umami-event-*` attributes (e.g. the footer GitHub link has `data-umami-event="social-click"` and `data-umami-event-network="github"`).
+- [ ] **ANALYTICS-05** (e2e) After a successful contact submission with a stubbed `window.umami.track`, it was called once with `("contact-submit", { result: "sent" })`, and no argument contains the submitted name, email or message.

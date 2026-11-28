@@ -1,0 +1,88 @@
+# Content model and data layer
+
+Covers every piece of content the pages render, where it lives, how it is validated, and the helpers pages use to read it.
+This is "real logic", so it is built test-first (Vitest). Decisions: D-07, D-08, D-09, D-10.
+
+Each criterion is tagged with how it is verified: **(unit)** Vitest, **(e2e)** Playwright, **(ci)** a pipeline step.
+
+## Files
+
+| File | Holds |
+|---|---|
+| `content/profile.ts` | name, role, tagline, about lead, status, avatar, photo, email, socials, CV path |
+| `content/skills.ts` | skill categories (ordered) and skills |
+| `content/experience.ts` | jobs and internships |
+| `content/education.ts` | education entries |
+| `content/projects/<slug>.mdx` | one project per file: exported `frontmatter` + MDX body |
+| `content/ui-strings.ts` | all UI copy: headings, button labels, form labels, messages, empty states |
+| `public/images/...` | avatar, photo, logos, project covers and gallery images |
+| `public/cv/david-katrinka-cv.pdf` | CV |
+
+## Schemas (Zod, in `src/lib/content/schemas.ts`)
+
+**Profile**: `name`, `role` ("Junior Frontend Developer"), `tagline` (hero subtitle, ≤ 90 chars), `about` (About lead, ≤ 400 chars),
+`status {text, availableForWork: boolean}` (text ≤ 24 chars so it fits the sidebar), `avatar {src, alt}`, `photo {src, alt}`, `email`, `socials {github, linkedin, telegram}` (https URLs),
+`cvPath` (starts with `/cv/` and ends with `.pdf`).
+
+**Skill categories**: an ordered array of `{ id, label }`. Drafted: `frontend` Frontend, `ui` UI & Styling, `data` Data, Forms & Auth, `backend` Backend, `embedded` Embedded, `tools` Tools & Process (see `content-drafts/skills.md`).
+
+**Skill**: `id` (kebab-case, unique), `name`, `category` (a category id), `description` (≤ 60 chars, one line on the card),
+`icon` (Simple Icons slug or a path to a local SVG), `featured: boolean`, `order: number` (within category).
+
+**Experience**: `id`, `employer`, `employmentType` (`full-time` | `internship` | `freelance`), `logo {src}` optional (decorative, since the employer name is shown next to it; without a logo a generic briefcase icon is shown), `position`,
+`start` (`YYYY-MM`), `end` (`YYYY-MM` or `null` = present), `highlights` (1–4 strings, ≤ 160 chars each), `tech` (skill ids).
+
+**Education**: `id`, `institution`, `logo {src, alt}`, `field`, `startYear`, `endYear` (or `null`), `description` (≤ 500 chars).
+
+**Project frontmatter**: `title`, `summary` (≤ 120 chars), `featured` (optional boolean), `startedOn` (`YYYY-MM-DD`),
+`finishedOn` (optional `YYYY-MM-DD`; absent = in progress), `tags` (≥ 1 skill ids; order = display order),
+`contributors` (≥ 1 `{name, url?}`), `links {live?, repo?}` (https URLs), `cover {src, alt}`, `gallery` (0–4 `{src, alt}`).
+The slug comes from the file name (kebab-case).
+
+Alt text rules: non-empty for every content image except experience logos. Never "image of…".
+
+## Data-layer helpers (`src/lib/content`)
+
+`getProfile`, `getSkillCategories`, `getSkills(category?)`, `getFeaturedSkills`, `getExperience`, `getEducation`,
+`getProjects`, `getFeaturedProject`, `getNonFeaturedProjects`, `getProjectBySlug`, `getOtherProjects(slug, limit = 4)`,
+`formatMonthRange`, `formatLongDate`, `formatYearRange`.
+
+## Content you still need to write or provide
+
+Drafts written 2026-11-28 from the CV and LinkedIn are in `content-drafts/` (source material only; they get converted into
+`content/` and `public/` during implementation). Items marked **[check]** in the drafts are awaiting David's review.
+
+| Item | Status |
+|---|---|
+| Profile: tagline, About paragraph | drafted (`content-drafts/profile.md`), awaiting review |
+| Status | decided: genuine status, "Currently at HTEC" without the green dot (`availableForWork: false`) |
+| Avatar (`pfp.jpg`, 288 × 288) and portrait (`david_katrinka_fotografija.jpg`, 4369 × 6553, to be resized) | provided |
+| Public email | confirmed: david.katrinka@outlook.com |
+| GitHub, LinkedIn, Telegram URLs | provided: https://github.com/DavidK004, https://www.linkedin.com/in/david-katrinka-850a57310, https://t.me/GreenDavid004 |
+| Skills: 6 categories, descriptions, featured React / TypeScript / TanStack Query | drafted (`content-drafts/skills.md`); Vue.js / Nuxt from freelance work |
+| Skill icons | Simple Icons slugs; local SVG or a generic icon for any missing (e.g. Module Federation, MSAL, C#) |
+| Experience: HTEC Junior Software Engineer (2026-04 → present), freelance (2025-11 → 2026-03), HTEC React Developer internship (2025-09 → 2025-10) | drafted (`content-drafts/experience.md`); freelance highlights drafted; David verifies the HTEC project ↔ role mapping at the end |
+| HTEC logo (`images/images.png`), VTŠ logo (`images/images.jpeg`) | provided (raster; SVG would be better if available) |
+| Education: VTŠ Subotica, Computer Science, 2023–2026, grade 9.8/10 | drafted (`content-drafts/education.md`) |
+| CV PDF (`David Katrinka CV.pdf`) | provided |
+| Project "portfolio" | outline drafted (`content-drafts/portfolio-project.md`); final text and screenshots after the build |
+| UI strings | drafted during implementation from these specs; you review them |
+
+## Acceptance criteria
+
+- [ ] **CONTENT-01** (unit) Invalid content (wrong type, missing required field, over-long text, bad date, non-https URL) makes the loader throw an error naming the file and the field path, so `pnpm build` fails.
+- [ ] **CONTENT-02** (unit) A project tag or experience `tech` id that doesn't exist in `skills.ts` fails validation, naming the unknown id.
+- [ ] **CONTENT-03** (unit) More than one project with `featured: true` fails validation.
+- [ ] **CONTENT-04** (unit) `getFeaturedProject` returns the flagged project; if none is flagged, the newest by `startedOn`; if there are no projects, `null`.
+- [ ] **CONTENT-05** (unit) `getProjects` returns projects newest first by `startedOn`, ties broken by `title` ascending.
+- [ ] **CONTENT-06** (unit) `getNonFeaturedProjects` returns every project except the one `getFeaturedProject` returns, in `getProjects` order; with 0 or 1 project it returns `[]`.
+- [ ] **CONTENT-07** (unit) `getOtherProjects(slug, 4)` excludes `slug`, returns at most 4, newest first; for an unknown slug it throws.
+- [ ] **CONTENT-08** (unit) `formatMonthRange("2025-09", "2025-11")` → `"Sep 2025 – Nov 2025"` (en dash with spaces); `formatMonthRange("2025-09", null)` → `"Sep 2025 – Present"`; a start after the end throws.
+- [ ] **CONTENT-09** (unit) `formatLongDate("2026-02-15")` → `"15 February 2026"`; an invalid date throws.
+- [ ] **CONTENT-10** (unit) Every `src` referenced in content resolves to an existing file under `public/`; a missing file fails validation, naming the path.
+- [ ] **CONTENT-11** (unit) Exactly 3 skills have `featured: true`; any other count fails validation.
+- [ ] **CONTENT-12** (ci) ESLint `no-restricted-imports` forbids importing `content/*` from anywhere except `src/lib/content`; `pnpm lint` fails on a violation.
+- [ ] **CONTENT-13** (unit) Skill ids, experience ids, education ids and project slugs are unique; duplicates fail validation.
+- [ ] **CONTENT-14** (unit) `getExperience` returns entries newest first by `start`.
+- [ ] **CONTENT-15** (unit) `getSkills(category)` returns that category's skills by `order`; `getSkillCategories` returns only categories that have at least one skill, in declared order.
+- [ ] **CONTENT-16** (ci) No production content contains "lorem ipsum" (case-insensitive) or the placeholder email domain `portfolio.example` once `ALLOW_INDEXING=true` (a CI check on build output).

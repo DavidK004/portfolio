@@ -1,0 +1,167 @@
+# Decisions
+
+Each entry: the decision, the alternatives considered, and why. "David" = decided by the site owner in the 2026-11-28
+interview. "Proposed" = Claude's call during the same session, open to change. To change a decision, edit it here
+first, then the affected specs (see CLAUDE.md).
+
+## Product
+
+### D-01 Positioning: Junior Frontend Developer (React/TypeScript), David
+- **Alternatives:** keep "Full-Stack Developer" as in the design, with React as one of several strengths.
+- **Why:** it matches the roles David is applying for and the stack the site is built with. ESP32, Django and Vue appear as range
+  (skills, projects), not as the headline. As a result, the hero copy, Featured Skills and footer text change from the design.
+
+### D-09 One project at launch (the portfolio itself), David
+- **Alternatives:** wait for several projects; ship placeholder projects.
+- **Why:** an honest, complete case study beats placeholders, and more projects get added after launch. Consequences (proposed):
+  `featured` flag with a fallback to the newest; "All Projects" and "More Projects" are hidden when empty; "View Project" and "View Code"
+  render only when the link exists.
+
+### D-10 English only, David
+- **Alternatives:** English + Serbian with `next-intl`, locale-prefixed routes and hreflang.
+- **Why:** the audience reads English, and it means half the content work. All UI text is kept in `content/ui-strings.ts`, so adding a locale later is contained.
+
+### D-24 Email shown publicly as a `mailto:` link, David
+- **Alternatives:** hide the email and route the "Email" link to `/contact`.
+- **Why:** recruiters often prefer email. Use a dedicated job-search address to contain scraper spam.
+
+## Architecture
+
+### D-02 Next.js (App Router) + TypeScript + Tailwind CSS v4, Proposed (user default kept)
+- **Alternatives:** Astro + React islands (ships almost zero JS, so Lighthouse is easier); Vite React SPA (worse SEO and first paint); React Router v7 framework mode.
+- **Why:** the site is a showcase of React/Next.js skills to recruiters, and a statically rendered Next.js site reaches Lighthouse 95+.
+  Astro's main benefit doesn't outweigh showing the framework David is applying to work with.
+
+### D-03 Node server (standalone) in Docker on Coolify, not static export, David
+- **Alternatives:** `output: "export"` served by Nginx, with the contact form sent to a third-party form service or a separate small service.
+- **Why:** the contact form runs as a Server Action in the same app (shows full Next.js use), and image optimization works.
+  Pages are still prerendered, so speed is the same as static. Cost: one Node process (~100–150 MB of the VPS's 12 GB).
+
+### D-07 Content in the repo (MDX + typed TS), behind a data layer, David
+- **Alternatives:** Postgres on Coolify with an admin UI (needs auth, uploads, backups, migrations, ISR, a seeded DB in CI);
+  headless CMS (Payload/Strapi) as another service.
+- **Why:** projects are added a few times a year, and commit → CI → deploy is a fine workflow. A database showcases backend skills,
+  which this site deliberately doesn't lead with, and adds failure points. The `src/lib/content` layer keeps a later switch to a DB contained.
+
+### D-08 MDX tooling: `@next/mdx`, Proposed
+- **Alternatives:** `next-mdx-remote`, Velite, content-collections.
+- **Why:** official and has no extra build step. Each `.mdx` exports a `frontmatter` object validated by Zod in the data layer.
+  **The builder may switch** to content-collections if listing/validating frontmatter with `@next/mdx` proves awkward, but must update this entry first.
+
+### D-26 pnpm, Node 24 LTS, Proposed
+- **Alternatives:** npm, Bun; Node 22.
+- **Why:** pnpm gives a strict, fast lockfile workflow with a good CI cache. Node 24 is the current Active LTS.
+
+### D-27 Icons: Font Awesome Free (solid + brands) as inline SVG; skill logos from Simple Icons, Proposed
+- **Alternatives:** Lucide (lighter, but looks different from the design); FA web font (render-blocking CSS, larger).
+- **Why:** the design appears to use Font Awesome solid icons (house, folder, user, address-card, paper-plane, eye, code,
+  arrow-up-right-from-square). Inline SVG per icon means no font and no runtime CSS. Simple Icons is CC0 and covers tech logos.
+
+### D-32 Inter via `next/font`, Proposed
+- **Why:** it matches the PNGs, is self-hosted at build time (no Google request at runtime, so no privacy issue), and has no layout shift.
+
+## Contact
+
+### D-04 Contact form delivers to Telegram, David
+- **Alternatives:** email via an SMTP provider (Brevo/Resend/Postmark: needs a domain for SPF/DKIM, and VPS IPs land in spam);
+  third-party form service (sends visitor data to a third party); storing in a DB.
+- **Why:** instant phone notification, no deliverability problems, works before the domain exists, and only needs outbound HTTPS.
+  Sent as plain text (no `parse_mode`), so visitor input can't inject formatting. David replies by email to the address in the message.
+
+### D-05 Spam protection: honeypot + minimum time + per-IP rate limit + server-side validation, Proposed
+- **Alternatives:** reCAPTCHA / hCaptcha / Turnstile (third-party scripts, privacy, cookies, Lighthouse cost); nothing.
+- **Why:** this stops typical bots without third parties or cookies. The rate limit is in memory, which is fine for a single container
+  (it resets on deploy). **Fallback if spam gets through:** add ALTCHA (self-hosted proof-of-work, no cookies).
+
+### D-06 Messages are not stored, Proposed (confirmed with D-04)
+- **Why:** no database to secure or back up. If Telegram fails, the visitor sees an error with a `mailto:` fallback, so nothing is lost silently.
+
+### D-21 Visible labels above form fields (deviation from design), Proposed
+- **Alternatives:** placeholder-only (as designed, fails WCAG 1.3.1 / 3.3.2 because placeholders disappear); floating labels.
+- **Why:** simplest accessible option. Placeholders remain as example text.
+
+## Analytics and SEO
+
+### D-11 Umami, self-hosted on Coolify, proxied through the site, David
+- **Alternatives:** GoatCounter (lighter, weaker events); Plausible CE (needs ClickHouse, ~1–2 GB RAM); Google Analytics (cookies, banner); none.
+- **Why:** cookieless, no personal data, so no banner; one-click on Coolify; ~2 KB script. Proxying `/stats/*` through the site means Umami
+  never needs a public hostname (the dashboard stays Tailscale-only), and requests are first-party.
+
+### D-12 Analytics events via `data-umami-event` attributes, Proposed
+- **Why:** no custom JS for click events. Only the contact result needs a `window.umami?.track` call. Events are listed in seo-analytics.md.
+
+### D-13 Not indexed until the real domain is live, Proposed
+- **Why:** prevents the `sslip.io` URL being indexed as the canonical site. Controlled by `ALLOW_INDEXING`.
+
+### D-28 Lighthouse SEO category not asserted for the 404 URL, Proposed
+- **Why:** Lighthouse's SEO audit fails any non-2xx status by design. The other three categories are still asserted at ≥ 95.
+
+## UI and design deviations
+
+### D-14 Motion: subtle and CSS-only, David
+- **Alternatives:** the Motion library (page transitions, staggered entrances: +30–40 KB JS, LCP risk); no motion.
+- **Why:** a polished feel with almost no JS. Reveal is IntersectionObserver + CSS classes. `prefers-reduced-motion` turns all of it off.
+
+### D-15 Under 1024 px: top bar + drawer, David
+- **Alternatives:** bottom tab bar (one-tap nav, but new design work, competes with browser chrome, and hides the name/status).
+- **Why:** keeps name and status always visible, and reuses the sidebar design.
+
+### D-16 Desktop collapse arrow = 72 px icon rail, remembered in `localStorage`, Proposed
+- **Alternatives:** remove the arrow; collapse to fully hidden.
+- **Why:** gives the designed arrow a purpose. `localStorage` is functional storage, so no consent is needed. A tiny inline script applies the state before paint, so there is no flash.
+
+### D-19 Text color lightened from `#828895` to `#858B98`, Proposed
+- **Alternatives:** `#848A97` (smallest passing change, 4.57:1 on Gray, too little margin); avoid Text on Gray (hard to guarantee everywhere).
+- **Why:** 4.63:1 on Gray and 5.18:1 on Base, visually indistinguishable from the original.
+
+### D-20 New `line-strong` token `#6B6B8A` for input borders, Proposed
+- **Alternatives:** reuse Text as the border color (works, but mixes roles); fill-only fields (Gray vs Base is ~1.1:1, fails); underline-style inputs (changes the design).
+- **Why:** ≥ 3.09:1 against Base, Background and Gray, while still reading as a subtle outline. Border stays for decorative outlines.
+
+### D-22 Active nav item also gets a Primary icon (deviation), Proposed
+- **Why:** the designed active state is Base on Background, 1.08:1, which isn't perceivable. `aria-current="page"` covers screen readers, and the Primary icon covers sighted users.
+
+### D-23 Body line-height 1.5 instead of ~1.2 (deviation), Proposed
+- **Why:** readability of long paragraphs (project body, education description), and it keeps text-spacing overrides (WCAG 1.4.12) safe.
+
+### D-25 Experience as an accessible disclosure list; English date format, Proposed
+- **Alternatives:** a real `<table>` with expandable rows (awkward semantics and reflow); always-expanded cards.
+- **Why:** it matches the designed look at ≥ 768 and reflows to cards on phones. "Sep 2025 – Nov 2025" replaces "1. 9. 2025." for an English site.
+
+### D-31 Copy fixes from the design, Proposed
+- "Hi, im David" → "Hi, I'm David"; "Postition" → "Position"; "aseamless" → "a seamless"; removed stray "|"; footer "Built using"
+  now names the real stack. All lorem ipsum and ESP32 placeholder content is replaced with real content or the section is hidden.
+
+### D-33 No gallery lightbox in v1, Proposed
+- **Alternatives:** native `<dialog>` lightbox with keyboard navigation.
+- **Why:** this keeps v1 small. Images are shown at a readable size and link to nothing. Revisit when real screenshots exist (open question).
+
+## Engineering process
+
+### D-17 CI/CD: GitHub Actions verifies; deploy over Tailscale via the Coolify API; Coolify builds, David
+- **Alternatives:** Coolify auto-deploy via GitHub webhook (needs a public webhook path into Coolify and deploys even when CI is red);
+  build the image in Actions and push it to GHCR for Coolify to pull (deploys exactly the tested build, but adds registry setup).
+- **Why:** nothing admin-related is public, and a red build never deploys. Coolify rebuilding is acceptable thanks to the frozen lockfile and pinned Node.
+
+### D-18 Admin stays Tailscale-only permanently, including after the domain is bought, David
+- **Why:** the Coolify dashboard is effectively root on the VPS. A domain changes HTTPS for the public site, not the admin exposure.
+
+### D-34 SSH stays public, key-only, with automatic security updates, David
+- **Alternatives:** close 22 to the internet with OVH's network firewall or `ufw`, so SSH is Tailscale-only (the original rule, and Claude's lean).
+- **Why:** password login is already disabled (verified from outside on 2026-11-28), so brute force is no threat. The remaining risk, a
+  pre-authentication OpenSSH bug, is reduced by automatic security updates. Keeping 22 public also gives a way in if Tailscale is down.
+  This amends D-18 for SSH only: the Coolify and Umami dashboards stay Tailscale-only.
+
+### D-35 Sidebar status shows the genuine current status, David
+- **Alternatives:** "Open for work" as designed (the design predates the HTEC job); "Open to opportunities"; no status line.
+- **Why:** the status has to be true, and an employer can see it too. The text and the availability dot are now content
+  (`status.text`, `status.availableForWork`), so switching back later is a content change. Current value: "Currently at HTEC", no dot.
+
+### D-29 CSP without nonces (`'unsafe-inline'` for scripts), Proposed
+- **Alternatives:** a nonce-based CSP via middleware (forces dynamic rendering of every page, losing static prerendering); hash-based CSP (brittle with Next's inline scripts).
+- **Why:** keeps all pages static. Risk is low: no user-generated HTML is rendered, and contact input is never echoed as HTML. Revisit if Next supports hashes for static pages.
+
+### D-30 Testing and quality gates (from David's conventions)
+- TDD for real logic only (validation, data helpers, rate limiter, formatters). No test-first for presentational components.
+- Playwright smoke tests per page, test titles prefixed with the acceptance-criterion ID, with axe checks.
+- ESLint with `jsx-a11y`, `id-length`, `id-denylist`. Lighthouse CI at ≥ 95 in all four categories, mobile + desktop, every page.
