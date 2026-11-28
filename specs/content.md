@@ -68,7 +68,7 @@ Drafts written 2026-11-28 from the CV and LinkedIn are in `content-drafts/` (sou
 | Skill icons | in repo: Simple Icons slugs; skills without a logo use the generic icon; **[check]** TanStack Query icon: `tanstack` (TanStack logo) chosen over `reactquery`, awaiting David's review |
 | Experience: HTEC Junior Software Engineer, freelance, HTEC React Developer internship | in repo (`content/experience.ts`); **[check]** position labels and HTEC project ↔ role mapping awaiting David's review |
 | HTEC logo, VTŠ logo | in repo (`public/images/`; raster, SVG would be better if available) |
-| Education: VTŠ Subotica, Computer Science, 2023–2026, grade 9.8/10 | in repo (`content/education.ts`); **[check]** institution name awaiting David's review |
+| Education: VTŠ Subotica, Computer Science, 2023–2026, grade 9.8/10 | in repo (`content/education.ts`); **[check]** institution name, exact degree title and description awaiting David's review |
 | CV PDF | in repo (`public/cv/david-katrinka-cv.pdf`) |
 | Project "portfolio" | in repo (`content/projects/portfolio.mdx`); **[check]** summary and start date awaiting David's review; project screenshots replace the Figma exports before launch (D-38) |
 | `links.live` for the portfolio project | add once the domain exists |
