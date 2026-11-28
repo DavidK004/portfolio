@@ -157,6 +157,23 @@ first, then the affected specs (see CLAUDE.md).
 - **Why:** the status has to be true, and an employer can see it too. The text and the availability dot are now content
   (`status.text`, `status.availableForWork`), so switching back later is a content change. Current value: "Currently at HTEC", no dot.
 
+### D-36 Production server is the standalone `server.js`, locally too, Proposed
+- **Alternatives:** `next start` (warns with `output: "standalone"` and serves differently from the container).
+- **Why:** tests and Lighthouse then exercise the same server as the Docker image. `pnpm start` runs `scripts/start.ts`, which copies
+  `.next/static` and `public/` into `.next/standalone/` and runs `server.js`.
+
+### D-37 Security headers only in production builds; HSTS follows `ALLOW_INDEXING`, Proposed
+- **Alternatives:** a separate `ENABLE_HSTS` variable; headers in dev too.
+- **Why:** React Refresh in `next dev` needs `'unsafe-eval'`, which the production CSP rightly forbids. The Domain checklist flips
+  `ALLOW_INDEXING=true` and turns on HSTS at the same moment, so one variable avoids a forgotten second switch. Only the exact string `true` enables it.
+
+### D-39 Cloudflare DNS-only (grey cloud) for `davidkatrinka.com`, Proposed
+- **Alternatives:** Cloudflare proxy (orange cloud: CDN, DDoS shielding, hides the VPS IP).
+- **Why:** proxying puts Cloudflare's IP in the rightmost `X-Forwarded-For` entry, which the rate limiter and Umami proxy rely on
+  (they would then need `CF-Connecting-IP` plus a Cloudflare IP allowlist); it can inject scripts and cookies (`__cf_bm`, email
+  obfuscation, Insights beacon), which break the no-third-party/no-cookie rules and ANALYTICS-02; and it complicates Let's Encrypt in
+  Coolify. A static site on one VPS doesn't need a CDN to reach Lighthouse 95. Revisit if the VPS IP gets attacked.
+
 ### D-29 CSP without nonces (`'unsafe-inline'` for scripts), Proposed
 - **Alternatives:** a nonce-based CSP via middleware (forces dynamic rendering of every page, losing static prerendering); hash-based CSP (brittle with Next's inline scripts).
 - **Why:** keeps all pages static. Risk is low: no user-generated HTML is rendered, and contact input is never echoed as HTML. Revisit if Next supports hashes for static pages.
