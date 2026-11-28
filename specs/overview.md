@@ -43,7 +43,7 @@ Two audiences:
 |---|---|---|
 | Runtime | Node.js 24 LTS (pinned in `.nvmrc`, `engines`, Dockerfile) | D-26 |
 | Framework | Next.js, latest stable at scaffold time, App Router, React 19, TypeScript `strict` | D-02 |
-| Output | `output: "standalone"`, served by `next start` (Node server) in Docker | D-03 |
+| Output | `output: "standalone"`, served by the standalone `server.js` (Node server) in Docker and locally | D-03, D-36 |
 | Styling | Tailwind CSS v4, tokens defined in `@theme` (see design-system.md) | D-02 |
 | Content | Projects: MDX via `@next/mdx`; other content: typed TS modules; all validated with Zod | D-07, D-08 |
 | Forms | Server Action + shared Zod schema | D-03 |
@@ -135,7 +135,7 @@ because pages are prerendered.
 
 - Source: the GitHub repo, `main` branch, build pack **Dockerfile**.
 - Multi-stage Dockerfile: `node:24-slim` base, `pnpm install --frozen-lockfile`, `next build`, copy
-  `.next/standalone` + `.next/static` + `public` into the runtime stage, run as a non-root user on port 3000,
+  `.next/standalone` + `.next/static` + `public` into the runtime stage, run `node server.js` as a non-root user on port 3000,
   with a `HEALTHCHECK` that calls `/` and expects 200.
 - **Auto-deploy on push: off.** Deploys are triggered only by GitHub Actions (D-17).
 
@@ -172,11 +172,14 @@ GitHub secrets: `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET`, `COOLIFY_API_URL` (a `*
 
 ### Domain
 
-- Until a domain is bought: the site runs on Coolify's generated `sslip.io` URL over HTTP, `SITE_URL` is set
+- **Domain: `davidkatrinka.com`**, bought 2026-11-28 at Cloudflare (registrar + DNS). Nothing configured yet.
+- **Cloudflare records are DNS-only (grey cloud), not proxied (D-39).** Coolify's proxy terminates TLS with Let's Encrypt.
+- Until the site is deployed there: it runs on Coolify's generated `sslip.io` URL over HTTP, `SITE_URL` is set
   to that URL in Coolify (repo default stays `https://portfolio.example`), and `ALLOW_INDEXING=false`.
-- After buying the domain: A/AAAA records for the apex and `www` point to the VPS; set the domain in Coolify
-  (Let's Encrypt is automatic); `www` 301-redirects to the apex; update `SITE_URL`; set `ALLOW_INDEXING=true`;
-  turn on HSTS.
+- Pointing the domain: A/AAAA records for the apex and `www` point to the VPS (DNS-only); set the domain in Coolify
+  (Let's Encrypt is automatic); `www` 301-redirects to the apex (in Coolify); set `SITE_URL=https://davidkatrinka.com`.
+  The site can run there with `ALLOW_INDEXING=false` while content is unfinished.
+- Launch: set `ALLOW_INDEXING=true`, which also turns on HSTS (D-37).
 - Admin stays on Tailscale permanently. The domain gets no admin subdomains (D-18).
 
 ### Security headers (set in `next.config`)
@@ -187,14 +190,18 @@ base-uri 'self'; object-src 'none'` (D-29), `X-Content-Type-Options: nosniff`,
 `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`,
 `Strict-Transport-Security: max-age=31536000; includeSubDomains` (only once served over HTTPS on the real domain).
 
+Production builds only (`next dev` needs `'unsafe-eval'`); HSTS is sent when `ALLOW_INDEXING=true` (D-37).
+
 ## CI (GitHub Actions)
 
-Workflow `ci.yml`, triggered on `pull_request` and on `push` to `main`:
+Workflow `ci.yml`, triggered on `pull_request` and on `push` to `main`. Its steps call the same `pnpm` scripts as `pnpm verify`
+(`ci:prelaunch`, `ci:launch`), so local and CI order can't drift:
 
 - **verify** (Ubuntu, Node 24, pnpm cache):
   `pnpm install --frozen-lockfile` → `pnpm lint` → `pnpm typecheck` → `pnpm test` → two production builds → E2E → Lighthouse → secret-leak check (CONTACT-17).
   - **Build A** ("pre-launch"): `ALLOW_INDEXING=false`, no `UMAMI_WEBSITE_ID`. `pnpm test:e2e` runs the full suite against it.
-  - **Build B** ("launch"): `ALLOW_INDEXING=true`, dummy `UMAMI_WEBSITE_ID`. The Playwright tests tagged `@launch` (SEO-03 true branch,
+  - **Build B** ("launch"): `ALLOW_INDEXING=true`, dummy `UMAMI_WEBSITE_ID`, `SITE_URL=http://127.0.0.1:3100` (a real, reachable origin, so
+    canonical URLs work and CONTENT-16's `portfolio.example` check stays meaningful). The Playwright tests tagged `@launch` (SEO-03 true branch,
     SEO-06, ANALYTICS-02/04/05) and `pnpm lhci` run against it, so the SEO audit reflects production.
   - Both run with a local mock server (`tests/mock-server`) that stands in for the Telegram API and for Umami (`/script.js` returns an empty
     script, `/api/send` returns 200). This avoids console errors that would cost Best Practices points.
@@ -208,15 +215,21 @@ Dependabot: weekly updates for npm and GitHub Actions.
 
 ## Pipeline acceptance criteria
 
-- [ ] **OPS-01** A pull request into `main` cannot be merged unless the `verify` job is green (branch protection).
+- [x] **OPS-01** A pull request into `main` cannot be merged unless the `verify` job is green (branch protection).
 - [ ] **OPS-02** A push to `main` whose `verify` job fails does not start a deployment.
 - [ ] **OPS-03** A green `verify` on `main` triggers exactly one Coolify deployment, and the deployed container serves that commit (a build SHA is exposed, e.g. in a `<meta name="version">` tag).
 - [ ] **OPS-04** From a host outside the tailnet, a TCP scan of the VPS shows only ports 22, 80 and 443 open, and an SSH attempt with `-o PreferredAuthentications=none` is refused with `Permission denied (publickey)` (no password or keyboard-interactive method offered).
 - [ ] **OPS-05** The Coolify dashboard and Umami dashboard cannot be reached from outside the tailnet, and can be reached from inside it.
 - [ ] **OPS-06** The portfolio container runs as a non-root user, and its Docker healthcheck reports healthy after deploy.
-- [ ] **OPS-07** Responses from the site include the security headers listed above (HSTS only once on HTTPS).
-- [ ] **OPS-08** Lighthouse CI fails the build if any covered URL scores below 95 in any asserted category, on either preset.
+- [x] **OPS-07** Responses from the site include the security headers listed above (HSTS only once on HTTPS). *(Verified on the pre-launch and launch builds; re-check HSTS on `https://davidkatrinka.com` at launch.)*
+- [x] **OPS-08** Lighthouse CI fails the build if any covered URL scores below 95 in any asserted category, on either preset.
 - [ ] **OPS-09** On the VPS, `unattended-upgrades` is enabled for the security pocket (`/etc/apt/apt.conf.d/20auto-upgrades` has `Unattended-Upgrade "1"`), and `sshd -T` reports `passwordauthentication no` and `kbdinteractiveauthentication no`.
+
+## Foundation acceptance criteria (step 0)
+
+- [x] **FOUND-01** (unit) The ESLint config reports `id-length` for a single-letter identifier other than `_`, `x`, `y`; reports `id-denylist` for each of `res, req, err, btn, idx, el, cb, ctx`; allows `x`, `y`, `_`; and reports `jsx-a11y/alt-text` for an `<img>` without `alt`.
+- [x] **FOUND-02** (e2e) On the production build, `/` loads with no console errors, no request to any origin other than the site's, and no axe violations at 1440 × 900 and 390 × 844.
+- [x] **FOUND-03** (ci) The `verify` job runs on every pull request and on pushes to `main`, executes lint → typecheck → unit → Build A + E2E → Build B + `@launch` E2E + Lighthouse, and fails when any step fails.
 
 ## Recommended spec order
 
