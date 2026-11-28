@@ -25,7 +25,7 @@ describe("security headers", () => {
 
   test("OPS-07: production applies the headers to every path", () => {
     const routes = securityHeaderRoutes({ NODE_ENV: "production", ALLOW_INDEXING: "true" });
-    expect(routes).toHaveLength(1);
+    expect(routes).toHaveLength(2); // deliberate failure to prove the CI gate (reverted next commit)
     expect(routes[0].source).toBe("/:path*");
     expect(asMap(routes[0].headers)["Strict-Transport-Security"]).toBe("max-age=31536000; includeSubDomains");
   });
