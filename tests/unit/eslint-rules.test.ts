@@ -21,6 +21,10 @@ describe("ESLint naming and accessibility rules", { timeout: 30_000 }, () => {
     expect(await ruleIds(`export const ${name} = 1;`)).toContain("id-denylist");
   });
 
+  test("FOUND-01: naming rules also cover CommonJS config files", async () => {
+    expect(await ruleIds("const l = 1;\nmodule.exports = l;\n", "lighthouse/fixture.cjs")).toContain("id-length");
+  });
+
   test("FOUND-01: jsx-a11y strict rules are active", async () => {
     expect(await ruleIds('export const Image = () => <img src="/a.png" />;', "src/fixture.tsx")).toContain(
       "jsx-a11y/alt-text",

@@ -8,13 +8,21 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
-    // eslint-config-next already registers the jsx-a11y plugin; registering it again throws,
-    // so only the strict rule set is spread in.
+    // eslint-config-next already registers the jsx-a11y plugin (for these extensions only); registering it
+    // again throws, so only the strict rule set is spread in.
+    files: ["**/*.{js,jsx,mjs,ts,tsx,mts,cts}"],
+    rules: jsxA11y.flatConfigs.strict.rules,
+  },
+  {
     rules: {
-      ...jsxA11y.flatConfigs.strict.rules,
       "id-length": ["error", { min: 2, exceptions: ["_", "x", "y"] }],
       "id-denylist": ["error", "l", "r", "e", "res", "req", "err", "btn", "idx", "el", "cb", "ctx"],
     },
+  },
+  {
+    // Lighthouse CI only loads CommonJS configs, and "type": "module" rules out .js.
+    files: ["**/*.cjs"],
+    rules: { "@typescript-eslint/no-require-imports": "off" },
   },
   prettier,
   globalIgnores([
