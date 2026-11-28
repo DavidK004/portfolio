@@ -215,21 +215,21 @@ Dependabot: weekly updates for npm and GitHub Actions.
 
 ## Pipeline acceptance criteria
 
-- [ ] **OPS-01** A pull request into `main` cannot be merged unless the `verify` job is green (branch protection).
+- [x] **OPS-01** A pull request into `main` cannot be merged unless the `verify` job is green (branch protection).
 - [ ] **OPS-02** A push to `main` whose `verify` job fails does not start a deployment.
 - [ ] **OPS-03** A green `verify` on `main` triggers exactly one Coolify deployment, and the deployed container serves that commit (a build SHA is exposed, e.g. in a `<meta name="version">` tag).
 - [ ] **OPS-04** From a host outside the tailnet, a TCP scan of the VPS shows only ports 22, 80 and 443 open, and an SSH attempt with `-o PreferredAuthentications=none` is refused with `Permission denied (publickey)` (no password or keyboard-interactive method offered).
 - [ ] **OPS-05** The Coolify dashboard and Umami dashboard cannot be reached from outside the tailnet, and can be reached from inside it.
 - [ ] **OPS-06** The portfolio container runs as a non-root user, and its Docker healthcheck reports healthy after deploy.
-- [ ] **OPS-07** Responses from the site include the security headers listed above (HSTS only once on HTTPS).
-- [ ] **OPS-08** Lighthouse CI fails the build if any covered URL scores below 95 in any asserted category, on either preset.
+- [x] **OPS-07** Responses from the site include the security headers listed above (HSTS only once on HTTPS). *(Verified on the pre-launch and launch builds; re-check HSTS on `https://davidkatrinka.com` at launch.)*
+- [x] **OPS-08** Lighthouse CI fails the build if any covered URL scores below 95 in any asserted category, on either preset.
 - [ ] **OPS-09** On the VPS, `unattended-upgrades` is enabled for the security pocket (`/etc/apt/apt.conf.d/20auto-upgrades` has `Unattended-Upgrade "1"`), and `sshd -T` reports `passwordauthentication no` and `kbdinteractiveauthentication no`.
 
 ## Foundation acceptance criteria (step 0)
 
-- [ ] **FOUND-01** (unit) The ESLint config reports `id-length` for a single-letter identifier other than `_`, `x`, `y`; reports `id-denylist` for each of `res, req, err, btn, idx, el, cb, ctx`; allows `x`, `y`, `_`; and reports `jsx-a11y/alt-text` for an `<img>` without `alt`.
-- [ ] **FOUND-02** (e2e) On the production build, `/` loads with no console errors, no request to any origin other than the site's, and no axe violations at 1440 × 900 and 390 × 844.
-- [ ] **FOUND-03** (ci) The `verify` job runs on every pull request and on pushes to `main`, executes lint → typecheck → unit → Build A + E2E → Build B + `@launch` E2E + Lighthouse, and fails when any step fails.
+- [x] **FOUND-01** (unit) The ESLint config reports `id-length` for a single-letter identifier other than `_`, `x`, `y`; reports `id-denylist` for each of `res, req, err, btn, idx, el, cb, ctx`; allows `x`, `y`, `_`; and reports `jsx-a11y/alt-text` for an `<img>` without `alt`.
+- [x] **FOUND-02** (e2e) On the production build, `/` loads with no console errors, no request to any origin other than the site's, and no axe violations at 1440 × 900 and 390 × 844.
+- [x] **FOUND-03** (ci) The `verify` job runs on every pull request and on pushes to `main`, executes lint → typecheck → unit → Build A + E2E → Build B + `@launch` E2E + Lighthouse, and fails when any step fails.
 
 ## Recommended spec order
 
