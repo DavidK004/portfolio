@@ -23,7 +23,7 @@
 
 @layer base {
   body {
-    @apply bg-base text-muted font-sans;
+    @apply bg-base font-sans text-muted;
     line-height: 1.5;
   }
 }
