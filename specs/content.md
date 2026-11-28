@@ -1,7 +1,7 @@
 # Content model and data layer
 
 Covers every piece of content the pages render, where it lives, how it is validated, and the helpers pages use to read it.
-This is "real logic", so it is built test-first (Vitest). Decisions: D-07, D-08, D-09, D-10.
+This is "real logic", so it is built test-first (Vitest). Decisions: D-07, D-08, D-09, D-10, D-38, D-40.
 
 Each criterion is tagged with how it is verified: **(unit)** Vitest, **(e2e)** Playwright, **(ci)** a pipeline step.
 
@@ -27,7 +27,7 @@ Each criterion is tagged with how it is verified: **(unit)** Vitest, **(e2e)** P
 **Skill categories**: an ordered array of `{ id, label }`. Drafted: `frontend` Frontend, `ui` UI & Styling, `data` Data, Forms & Auth, `backend` Backend, `embedded` Embedded, `tools` Tools & Process (see `content-drafts/skills.md`).
 
 **Skill**: `id` (kebab-case, unique), `name`, `category` (a category id), `description` (≤ 60 chars, one line on the card),
-`icon` (Simple Icons slug or a path to a local SVG), `featured: boolean`, `order: number` (within category).
+`icon` (optional: a Simple Icons slug, or a path to a local `.svg` under `public/`; absent means the generic icon, for skills with no Simple Icons logo such as Module Federation, MSAL, C# or Scrum), `featured: boolean`, `order: number` (within category).
 
 **Experience**: `id`, `employer`, `employmentType` (`full-time` | `internship` | `freelance`), `logo {src}` optional (decorative, since the employer name is shown next to it; without a logo a generic briefcase icon is shown), `position`,
 `start` (`YYYY-MM`), `end` (`YYYY-MM` or `null` = present), `highlights` (1–4 strings, ≤ 160 chars each), `tech` (skill ids).
@@ -39,13 +39,18 @@ Each criterion is tagged with how it is verified: **(unit)** Vitest, **(e2e)** P
 `contributors` (≥ 1 `{name, url?}`), `links {live?, repo?}` (https URLs), `cover {src, alt}`, `gallery` (0–4 `{src, alt}`).
 The slug comes from the file name (kebab-case).
 
+Range ends can't precede starts: `finishedOn ≥ startedOn`, `end ≥ start`, `endYear ≥ startYear`.
+
 Alt text rules: non-empty for every content image except experience logos. Never "image of…".
 
 ## Data-layer helpers (`src/lib/content`)
 
 `getProfile`, `getSkillCategories`, `getSkills(category?)`, `getFeaturedSkills`, `getExperience`, `getEducation`,
-`getProjects`, `getFeaturedProject`, `getNonFeaturedProjects`, `getProjectBySlug`, `getOtherProjects(slug, limit = 4)`,
-`formatMonthRange`, `formatLongDate`, `formatYearRange`.
+`getProjects`, `getFeaturedProject`, `getNonFeaturedProjects`, `getProjectBySlug` (returns `null` for an unknown slug), `getProjectBody(slug)`,
+`getOtherProjects(slug, limit = 4)`, `formatMonthRange`, `formatLongDate`, `formatYearRange`.
+
+The module is split in two: `index.ts` is server-only (the getters, which read the filesystem); `shared.ts` holds the formatters, `uiStrings` and types, and is client-safe.
+Caching mechanics for the getters: D-40.
 
 ## Content you still need to write or provide
 
@@ -60,7 +65,7 @@ Drafts written 2026-11-28 from the CV and LinkedIn are in `content-drafts/` (sou
 | Public email | confirmed: david.katrinka@outlook.com |
 | GitHub, LinkedIn, Telegram URLs | provided: https://github.com/DavidK004, https://www.linkedin.com/in/david-katrinka-850a57310, https://t.me/GreenDavid004 |
 | Skills: 6 categories, descriptions, featured React / TypeScript / TanStack Query | drafted (`content-drafts/skills.md`); Vue.js / Nuxt from freelance work |
-| Skill icons | Simple Icons slugs; local SVG or a generic icon for any missing (e.g. Module Federation, MSAL, C#) |
+| Skill icons | Simple Icons slugs; `icon` is optional, so a skill without a logo (e.g. Module Federation, MSAL, C#, Scrum, Microcontrollers) gets the generic icon, or a local SVG |
 | Experience: HTEC Junior Software Engineer (2026-04 → present), freelance (2025-11 → 2026-03), HTEC React Developer internship (2025-09 → 2025-10) | drafted (`content-drafts/experience.md`); freelance highlights drafted; David verifies the HTEC project ↔ role mapping at the end |
 | HTEC logo (`images/images.png`), VTŠ logo (`images/images.jpeg`) | provided (raster; SVG would be better if available) |
 | Education: VTŠ Subotica, Computer Science, 2023–2026, grade 9.8/10 | drafted (`content-drafts/education.md`) |
@@ -85,4 +90,5 @@ Drafts written 2026-11-28 from the CV and LinkedIn are in `content-drafts/` (sou
 - [ ] **CONTENT-13** (unit) Skill ids, experience ids, education ids and project slugs are unique; duplicates fail validation.
 - [ ] **CONTENT-14** (unit) `getExperience` returns entries newest first by `start`.
 - [ ] **CONTENT-15** (unit) `getSkills(category)` returns that category's skills by `order`; `getSkillCategories` returns only categories that have at least one skill, in declared order.
-- [ ] **CONTENT-16** (ci) No production content contains "lorem ipsum" (case-insensitive) or the placeholder email domain `portfolio.example` once `ALLOW_INDEXING=true` (a CI check on build output).
+- [ ] **CONTENT-16** (ci) No production content contains "lorem ipsum" (case-insensitive) or the placeholder email domain `portfolio.example` once `ALLOW_INDEXING=true`. `pnpm build` runs `scripts/check-launch-content.ts` after `next build`. When `ALLOW_INDEXING=true` it scans the prerendered output (`.next/server/app/**/*.{html,rsc,body}`) and fails on either string, so CI's Build B and any production build are covered.
+- [ ] **CONTENT-17** (unit) `formatYearRange(2023, 2026)` → `"2023 – 2026"`; `formatYearRange(2023, null)` → `"2023 – Present"`; a start after the end throws.
