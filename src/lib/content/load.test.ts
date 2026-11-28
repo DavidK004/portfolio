@@ -1,0 +1,82 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// Overrides for individual content sources; `undefined` means "use the real module".
+const overrides = vi.hoisted(() => ({
+  profile: undefined as unknown,
+  skills: undefined as unknown,
+  projectFrontmatter: undefined as unknown,
+}));
+
+vi.mock("../../../content/profile", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../../content/profile")>();
+  return {
+    get profile() {
+      return overrides.profile ?? actual.profile;
+    },
+  };
+});
+
+vi.mock("../../../content/skills", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../../content/skills")>();
+  return {
+    skillCategories: actual.skillCategories,
+    get skills() {
+      return overrides.skills ?? actual.skills;
+    },
+  };
+});
+
+vi.mock("./projects", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./projects")>();
+  return {
+    ...actual,
+    readProjectSources: async () =>
+      (await actual.readProjectSources()).map((projectSource) => ({
+        ...projectSource,
+        frontmatter: overrides.projectFrontmatter ?? projectSource.frontmatter,
+      })),
+  };
+});
+
+// A fresh module graph per test, so no memoized graph leaks between tests.
+async function freshLoader() {
+  vi.resetModules();
+  const { loadContent } = await import("./load");
+  const { ContentValidationError } = await import("./validate");
+  return { loadContent, ContentValidationError };
+}
+
+describe("loadContent", () => {
+  beforeEach(() => {
+    overrides.profile = undefined;
+    overrides.skills = undefined;
+    overrides.projectFrontmatter = undefined;
+  });
+
+  it("Review Focus: one failure lists the problems of every invalid source", async () => {
+    overrides.profile = { name: "David Katrinka" };
+    overrides.skills = [{ id: "Not Kebab" }];
+    overrides.projectFrontmatter = { title: "Portfolio" };
+    const { loadContent, ContentValidationError } = await freshLoader();
+
+    const error: unknown = await loadContent().catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(ContentValidationError);
+    const { problems } = error as InstanceType<typeof ContentValidationError>;
+    expect(problems.some((problem) => problem.startsWith("content/profile.ts at "))).toBe(true);
+    expect(problems.some((problem) => problem.startsWith("content/skills.ts#skills at [0]"))).toBe(true);
+    expect(problems.some((problem) => problem.startsWith("content/projects/portfolio.mdx at "))).toBe(true);
+  });
+
+  it("memoizes the graph and clears the memo after a rejection", async () => {
+    overrides.profile = {};
+    const { loadContent, ContentValidationError } = await freshLoader();
+
+    await expect(loadContent()).rejects.toThrow(ContentValidationError);
+
+    overrides.profile = undefined;
+    const graph = await loadContent();
+    expect(graph.profile.name).toBe("David Katrinka");
+    expect(await loadContent()).toBe(graph);
+  });
+});
