@@ -54,8 +54,8 @@ Design: `design/SingleProject.png`. Decisions: D-09, D-27, D-33.
 | summary | to write, ≤ 120 chars, e.g. "This site: Next.js, TypeScript and Tailwind, tested with Playwright and deployed via Coolify." |
 | tags | proposed: next-js, react, typescript, tailwind-css, playwright |
 | startedOn / finishedOn | to fill (start: 2026-11-28?) |
-| contributors | David Katrinka (+ GitHub URL) |
-| links | live = `SITE_URL`, repo = GitHub URL (to provide; the repo will be public, confirmed) |
+| contributors | David Katrinka (https://github.com/DavidK004) |
+| links | live = `SITE_URL`, repo = https://github.com/DavidK004/portfolio (public) |
 | cover + up to 4 gallery screenshots, with alt text | **to provide after the site is built** (until then, use generated placeholders that must not ship, CONTENT-16) |
 | body | to write: goal, design → spec → TDD workflow, architecture, accessibility and performance results, CI/CD over Tailscale, what you learned |
 
