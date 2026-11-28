@@ -47,6 +47,7 @@ first, then the affected specs (see CLAUDE.md).
 - **Alternatives:** `next-mdx-remote`, Velite, content-collections.
 - **Why:** official and has no extra build step. Each `.mdx` exports a `frontmatter` object validated by Zod in the data layer.
   **The builder may switch** to content-collections if listing/validating frontmatter with `@next/mdx` proves awkward, but must update this entry first.
+- **Amended:** listing uses `fs.readdir(content/projects)` + ``import(`…/${slug}.mdx`)`` (the exported `frontmatter` is validated by Zod); no extra MDX tooling is needed.
 
 ### D-26 pnpm, Node 24 LTS, Proposed
 - **Alternatives:** npm, Bun; Node 22.
@@ -59,6 +60,12 @@ first, then the affected specs (see CLAUDE.md).
 
 ### D-32 Inter via `next/font`, Proposed
 - **Why:** it matches the PNGs, is self-hosted at build time (no Google request at runtime, so no privacy issue), and has no layout shift.
+
+### D-40 Content getters are cached with "use cache" under Cache Components, Proposed
+- **Context:** `next.config.ts` sets `cacheComponents: true` and the root layout exports `ensureStatic = "navigation"`, so every route must be fully prerendered. Async `fs` reads during rendering count as uncached data, which `"navigation"` rejects even behind `<Suspense>`.
+- **Decision:** `src/lib/content/load.ts` keeps `loadContent()` as an uncached, module-memoized promise (the memo is cleared on rejection, so a fixed file is picked up in dev). `src/lib/content/index.ts` wraps it in one private `"use cache"` function with `cacheLife("max")`; every getter except `getProjectBody` derives from that cached graph with pure helpers. `getProjectBody(slug)` isn't cached, because a `use cache` return value must be serializable and an MDX component is a function: it checks the slug against the cached graph, then uses the template-literal `import()`, which Next treats as a module import that completes during prerender. Vitest aliases `next/cache` to a no-op stub (`tests/unit/next-cache-stub.ts`), since the real `cacheLife()` throws outside Next.
+- **Alternatives:** `"use cache"` on each getter (12 cache entries for one data source, same result); sync `fs` only (`readdirSync`) relying on "predictable values" (works, but couples the loader to sync I/O and breaks if the content source ever becomes async, e.g. a DB per D-07); `ensureStatic` relaxed (gives up the all-static rule).
+- **Why:** one cache boundary, the loader stays testable without Next, and a future DB swap stays inside `src/lib/content`.
 
 ## Contact
 
@@ -166,6 +173,10 @@ first, then the affected specs (see CLAUDE.md).
 - **Alternatives:** a separate `ENABLE_HSTS` variable; headers in dev too.
 - **Why:** React Refresh in `next dev` needs `'unsafe-eval'`, which the production CSP rightly forbids. The Domain checklist flips
   `ALLOW_INDEXING=true` and turns on HSTS at the same moment, so one variable avoids a forgotten second switch. Only the exact string `true` enables it.
+
+### D-38 Interim project images are the Figma exports, David
+- **Alternatives:** generated "placeholder" title cards (an image that must never ship, and can't be detected in pixels); delaying the content spec until screenshots exist.
+- **Why:** they're genuine artifacts of this project (the case study's "design → spec" step), honestly labelled in alt text, so nothing fake is ever on the page. Replace with screenshots after the build.
 
 ### D-39 Cloudflare DNS-only (grey cloud) for `davidkatrinka.com`, Proposed
 - **Alternatives:** Cloudflare proxy (orange cloud: CDN, DDoS shielding, hides the VPS IP).

@@ -1,6 +1,6 @@
 # Project detail (`/projects/[slug]`)
 
-Design: `design/SingleProject.png`. Decisions: D-09, D-27, D-33.
+Design: `design/SingleProject.png`. Decisions: D-09, D-27, D-33, D-38.
 
 ## Layout (≥ 1280)
 
@@ -55,8 +55,8 @@ Design: `design/SingleProject.png`. Decisions: D-09, D-27, D-33.
 | tags | proposed: next-js, react, typescript, tailwind-css, playwright |
 | startedOn / finishedOn | to fill (start: 2026-11-28?) |
 | contributors | David Katrinka (https://github.com/DavidK004) |
-| links | live = `SITE_URL`, repo = https://github.com/DavidK004/portfolio (public) |
-| cover + up to 4 gallery screenshots, with alt text | **to provide after the site is built** (until then, use generated placeholders that must not ship, CONTENT-16) |
+| links | repo = https://github.com/DavidK004/portfolio (public); `links.live` is omitted until the domain exists, so "View Project" is hidden (D-09) |
+| cover + up to 4 gallery images, with alt text | interim (D-38): the Figma exports, `design/Home.png` as cover and Projects, SingleProject, AboutMe, Contact as gallery, with alt text naming them as designs; replaced by real screenshots before launch |
 | body | to write: goal, design → spec → TDD workflow, architecture, accessibility and performance results, CI/CD over Tailscale, what you learned |
 
 ## Acceptance criteria

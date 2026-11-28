@@ -1,0 +1,63 @@
+import type { ExperienceInput } from "../src/lib/content/schemas";
+
+export const experience = [
+  {
+    id: "htec-junior-software-engineer",
+    employer: "HTEC",
+    employmentType: "full-time",
+    logo: { src: "/images/logos/htec.png" },
+    position: "Junior Software Engineer",
+    start: "2026-04",
+    end: null,
+    highlights: [
+      "Build features for a module-federated React platform that engineers use to design automated manufacturing systems and generate PLC code.",
+      "Introduced schema-based form validation with React Hook Form and Zod.",
+      "Implemented graceful JWT session expiry with Microsoft Entra ID (MSAL).",
+      "Built interactive editors for control plans, PLC and alarm views; review pull requests in a shared monorepo.",
+    ],
+    tech: [
+      "react",
+      "typescript",
+      "vite",
+      "module-federation",
+      "tailwind-css",
+      "shadcn-ui",
+      "material-ui",
+      "tanstack-query",
+      "react-hook-form",
+      "zod",
+      "react-router",
+      "msal",
+      "jira",
+    ],
+  },
+  {
+    id: "freelance-frontend-developer",
+    employer: "Freelance",
+    employmentType: "freelance",
+    position: "Frontend Developer",
+    start: "2025-11",
+    end: "2026-03",
+    highlights: [
+      "Built the Nuxt frontend for a client's self-hosted crypto payment processor, with a Stripe-style checkout and payment flow.",
+      "Implemented a payment-expiry countdown that times out unpaid checkouts.",
+      "The client paused the project before the webhook integration stage, after the backend team estimated the cost of running their own node.",
+    ],
+    tech: ["vue-js", "nuxt", "typescript", "tailwind-css", "primevue"],
+  },
+  {
+    id: "htec-react-developer-internship",
+    employer: "HTEC",
+    employmentType: "internship",
+    logo: { src: "/images/logos/htec.png" },
+    position: "React Developer (Intern)",
+    start: "2025-09",
+    end: "2025-10",
+    highlights: [
+      "Built features for an interview-scheduling platform that matches candidates with interviewers by availability and tech domain.",
+      "Fixed critical bugs and improved frontend performance while keeping the platform stable.",
+      "Delivered maintainable UI components with Material UI, with Jest tests.",
+    ],
+    tech: ["react", "typescript", "material-ui", "jest", "react-hook-form", "tanstack-query", "vite", "trello"],
+  },
+] satisfies ExperienceInput[];
