@@ -9,7 +9,7 @@
   "packageManager": "pnpm@12.17.0",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/check-launch-content.ts",
     "start": "node scripts/start.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
