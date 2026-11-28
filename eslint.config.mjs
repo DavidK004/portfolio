@@ -37,6 +37,12 @@ const eslintConfig = defineConfig([
               regex: "^(?:\\.\\./)+content(?:/|$)|^@content(?:/|$)|^content/",
               message: "Read content through @/lib/content (CONTENT-12).",
             },
+            {
+              // Lookahead excludes only the client-safe entry point.
+              regex: "^@/lib/content/(?!shared$).+",
+              message:
+                "Import @/lib/content (server) or @/lib/content/shared (client-safe), not data-layer internals (CONTENT-12).",
+            },
           ],
         },
       ],

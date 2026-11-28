@@ -1,3 +1,4 @@
+import "server-only";
 import iconData from "simple-icons/icons.json";
 import { getIconSlug } from "simple-icons/sdk";
 

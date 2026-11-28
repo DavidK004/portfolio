@@ -68,4 +68,22 @@ describe("ESLint content import boundary", { timeout: 30_000 }, () => {
       ),
     ).not.toContain("no-restricted-imports");
   });
+
+  test("CONTENT-12: a page can't deep-import the data layer", async () => {
+    expect(
+      await ruleIds(
+        'import { simpleIconExists } from "@/lib/content/simple-icons";\nexport const exists = simpleIconExists;\n',
+        "src/app/page.tsx",
+      ),
+    ).toContain("no-restricted-imports");
+  });
+
+  test("CONTENT-12: shared is allowed everywhere", async () => {
+    expect(
+      await ruleIds(
+        'import { formatDate } from "@/lib/content/shared";\nexport const format = formatDate;\n',
+        "src/components/x.tsx",
+      ),
+    ).not.toContain("no-restricted-imports");
+  });
 });
