@@ -1,7 +1,7 @@
 import * as zod from "zod";
 import { isCalendarDate, isYearMonth } from "./dates";
 
-const KEBAB_CASE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export const KEBAB_CASE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const CV_PATH = /^\/cv\/.+\.pdf$/;
 const MIN_YEAR = 1900;
 const MAX_YEAR = 2100;
