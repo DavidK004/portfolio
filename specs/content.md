@@ -69,7 +69,7 @@ Drafts written 2026-11-28 from the CV and LinkedIn are in `content-drafts/` (sou
 | Experience: HTEC Junior Software Engineer, freelance, HTEC React Developer internship | in repo (`content/experience.ts`); **[check]** position labels and HTEC project ↔ role mapping awaiting David's review |
 | HTEC logo, VTŠ logo | in repo (`public/images/`; raster, SVG would be better if available) |
 | Education: VTŠ Subotica, Computer Science, 2023–2026, grade 9.8/10 | in repo (`content/education.ts`); **[check]** institution name, exact degree title and description awaiting David's review |
-| CV PDF | in repo (`public/cv/david-katrinka-cv.pdf`) |
+| CV PDF | in repo (`public/cv/david-katrinka-cv.pdf`) as an interim version; David supplies the final CV (role title matching "Junior Frontend Developer", not the employer template) before launch |
 | Project "portfolio" | in repo (`content/projects/portfolio.mdx`); **[check]** summary and start date awaiting David's review; project screenshots replace the Figma exports before launch (D-38) |
 | `links.live` for the portfolio project | add once the domain exists |
 | UI strings | drafted during implementation from these specs; you review them |
