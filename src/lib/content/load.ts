@@ -39,12 +39,16 @@ async function buildContentGraph(): Promise<ContentGraph> {
   const problems: string[] = [];
 
   // Runs one parse and keeps its validation problems, so a single failure lists every invalid source.
+  function recordProblems(error: unknown): void {
+    if (!(error instanceof ContentValidationError)) throw error;
+    problems.push(...error.problems);
+  }
+
   function collect<Value>(parse: () => Value): Value | undefined {
     try {
       return parse();
     } catch (error) {
-      if (!(error instanceof ContentValidationError)) throw error;
-      problems.push(...error.problems);
+      recordProblems(error);
       return undefined;
     }
   }
@@ -57,7 +61,11 @@ async function buildContentGraph(): Promise<ContentGraph> {
   const parsedExperience = collect(() => parseContent(experienceSchema.array(), experience, "content/experience.ts"));
   const parsedEducation = collect(() => parseContent(educationSchema.array(), education, "content/education.ts"));
 
-  const projectSources = await readProjectSources();
+  // Invalid file names join the other problems instead of aborting the load.
+  const projectSources = await readProjectSources().catch((error: unknown) => {
+    recordProblems(error);
+    return [];
+  });
   const projects: Project[] = [];
   for (const { slug, source, frontmatter } of projectSources) {
     const parsedFrontmatter = collect(() => parseContent(projectFrontmatterSchema, frontmatter, source));

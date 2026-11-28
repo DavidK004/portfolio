@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { slugFromFileName } from "./projects";
+import { slugFromFileName, slugsFromFileNames } from "./projects";
 import { ContentValidationError } from "./validate";
 
 describe("slugFromFileName", () => {
@@ -15,6 +15,25 @@ describe("slugFromFileName", () => {
       expect(() => slugFromFileName(fileName)).toThrow(fileName);
     },
   );
+});
+
+describe("slugsFromFileNames", () => {
+  it("returns the slugs of valid file names", () => {
+    expect(slugsFromFileNames(["a-b.mdx", "c.mdx"])).toEqual(["a-b", "c"]);
+  });
+
+  it("Review Focus: reports every invalid file name in one error", () => {
+    const attempt = () => slugsFromFileNames(["good.mdx", "My Project.mdx", "under_score.mdx"]);
+    expect(attempt).toThrow(ContentValidationError);
+    try {
+      attempt();
+    } catch (error) {
+      const { problems } = error as ContentValidationError;
+      expect(problems).toHaveLength(2);
+      expect(problems[0]).toContain("My Project.mdx");
+      expect(problems[1]).toContain("under_score.mdx");
+    }
+  });
 });
 
 describe("MDX pipeline", () => {

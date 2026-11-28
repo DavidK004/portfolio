@@ -10,23 +10,33 @@ const PROJECTS_DIRECTORY = "content/projects";
 
 export type ProjectSource = { slug: string; source: string; frontmatter: unknown };
 
-export function slugFromFileName(fileName: string): string {
+function fileNameProblem(fileName: string): string | undefined {
   const slug = fileName.endsWith(MDX_EXTENSION) ? fileName.slice(0, -MDX_EXTENSION.length) : "";
-  if (!KEBAB_CASE.test(slug)) {
-    throw new ContentValidationError([
-      `${PROJECTS_DIRECTORY}/${fileName}: file name must be a kebab-case slug followed by ${MDX_EXTENSION}`,
-    ]);
-  }
-  return slug;
+  return KEBAB_CASE.test(slug)
+    ? undefined
+    : `${PROJECTS_DIRECTORY}/${fileName}: file name must be a kebab-case slug followed by ${MDX_EXTENSION}`;
+}
+
+export function slugFromFileName(fileName: string): string {
+  const problem = fileNameProblem(fileName);
+  if (problem !== undefined) throw new ContentValidationError([problem]);
+  return fileName.slice(0, -MDX_EXTENSION.length);
+}
+
+/** Validates every file name first, so one error lists all the invalid ones. */
+export function slugsFromFileNames(fileNames: string[]): string[] {
+  const problems = fileNames.flatMap((fileName) => fileNameProblem(fileName) ?? []);
+  if (problems.length > 0) throw new ContentValidationError(problems);
+  return fileNames.map(slugFromFileName);
 }
 
 export async function readProjectSources(): Promise<ProjectSource[]> {
   const fileNames = (await readdir(path.join(process.cwd(), PROJECTS_DIRECTORY)))
     .filter((fileName) => fileName.endsWith(MDX_EXTENSION))
     .sort();
+  const slugs = slugsFromFileNames(fileNames);
   return Promise.all(
-    fileNames.map(async (fileName) => {
-      const slug = slugFromFileName(fileName);
+    slugs.map(async (slug) => {
       const projectModule = await import(`../../../content/projects/${slug}.mdx`);
       return {
         slug,
