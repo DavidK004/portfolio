@@ -24,6 +24,24 @@ const eslintConfig = defineConfig([
     files: ["**/*.cjs"],
     rules: { "@typescript-eslint/no-require-imports": "off" },
   },
+  {
+    // CONTENT-12: pages read content only through @/lib/content. A regex, not a glob: `**/content` would also match `@/lib/content`.
+    files: ["**/*.{js,jsx,mjs,ts,tsx,mts,cts}"],
+    ignores: ["src/lib/content/**", "content/**", "tests/**", "scripts/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^(?:\\.\\./)+content(?:/|$)|^@content(?:/|$)|^content/",
+              message: "Read content through @/lib/content (CONTENT-12).",
+            },
+          ],
+        },
+      ],
+    },
+  },
   prettier,
   globalIgnores([
     ".next/**",
