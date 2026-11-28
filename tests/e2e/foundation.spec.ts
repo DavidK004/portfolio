@@ -8,6 +8,8 @@ test("FOUND-02: home loads without console errors or third-party requests", asyn
   page.on("console", (message) => {
     if (message.type() === "error") consoleErrors.push(message.text());
   });
+  // Uncaught exceptions arrive as `pageerror`, not as console messages.
+  page.on("pageerror", (error) => consoleErrors.push(`Uncaught: ${error.message}`));
   page.on("request", (request) => {
     const url = new URL(request.url());
     if (url.protocol.startsWith("http") && url.origin !== siteOrigin) foreignRequests.push(request.url());

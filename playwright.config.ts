@@ -26,7 +26,8 @@ export default defineConfig({
       command: "pnpm start",
       url: baseURL,
       env: { PORT: String(port) },
-      reuseExistingServer: !isCI,
+      // Never reuse: a leftover server on :3100 would be an older build. Startup takes under a second.
+      reuseExistingServer: false,
       timeout: 60_000,
     },
   ],
