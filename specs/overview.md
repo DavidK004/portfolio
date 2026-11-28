@@ -134,7 +134,7 @@ because pages are prerendered.
 ### Coolify application
 
 - Source: the GitHub repo, `main` branch, build pack **Dockerfile**.
-- Multi-stage Dockerfile: `node:24-slim` base, `pnpm install --frozen-lockfile`, `next build`, copy
+- Multi-stage Dockerfile: `node:24-slim` base, `pnpm install --frozen-lockfile`, `pnpm build` (which runs `next build` and the CONTENT-16 launch-content check), copy
   `.next/standalone` + `.next/static` + `public` into the runtime stage, run `node server.js` as a non-root user on port 3000,
   with a `HEALTHCHECK` that calls `/` and expects 200.
 - **Auto-deploy on push: off.** Deploys are triggered only by GitHub Actions (D-17).

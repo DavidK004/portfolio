@@ -59,36 +59,37 @@ Drafts written 2026-11-28 from the CV and LinkedIn are in `content-drafts/` (sou
 
 | Item | Status |
 |---|---|
-| Profile: tagline, About paragraph | drafted (`content-drafts/profile.md`), awaiting review |
-| Status | decided: genuine status, "Currently at HTEC" without the green dot (`availableForWork: false`) |
-| Avatar (`pfp.jpg`, 288 × 288) and portrait (`david_katrinka_fotografija.jpg`, 4369 × 6553, to be resized) | provided |
-| Public email | confirmed: david.katrinka@outlook.com |
-| GitHub, LinkedIn, Telegram URLs | provided: https://github.com/DavidK004, https://www.linkedin.com/in/david-katrinka-850a57310, https://t.me/GreenDavid004 |
-| Skills: 6 categories, descriptions, featured React / TypeScript / TanStack Query | drafted (`content-drafts/skills.md`); Vue.js / Nuxt from freelance work |
-| Skill icons | Simple Icons slugs; `icon` is optional, so a skill without a logo (e.g. Module Federation, MSAL, C#, Scrum, Microcontrollers) gets the generic icon, or a local SVG |
-| Experience: HTEC Junior Software Engineer (2026-04 → present), freelance (2025-11 → 2026-03), HTEC React Developer internship (2025-09 → 2025-10) | drafted (`content-drafts/experience.md`); freelance highlights drafted; David verifies the HTEC project ↔ role mapping at the end |
-| HTEC logo (`images/images.png`), VTŠ logo (`images/images.jpeg`) | provided (raster; SVG would be better if available) |
-| Education: VTŠ Subotica, Computer Science, 2023–2026, grade 9.8/10 | drafted (`content-drafts/education.md`) |
-| CV PDF (`David Katrinka CV.pdf`) | provided |
-| Project "portfolio" | outline drafted (`content-drafts/portfolio-project.md`); final text and screenshots after the build |
+| Profile: tagline, About paragraph | in repo (`content/profile.ts`); **[check]** awaiting David's review |
+| Status | in repo: "Currently at HTEC" without the green dot (`availableForWork: false`); **[check]** wording awaiting David's review |
+| Avatar (`pfp.jpg`) and portrait (resized) | in repo (`public/images/`) |
+| Public email | in repo: david.katrinka@outlook.com |
+| GitHub, LinkedIn, Telegram URLs | in repo (`content/profile.ts`) |
+| Skills: 6 categories, descriptions, featured React / TypeScript / TanStack Query | in repo (`content/skills.ts`); **[check]** Next.js / DRF / GitHub / Jest descriptions awaiting David's review |
+| Skill icons | in repo: Simple Icons slugs; skills without a logo use the generic icon; **[check]** TanStack Query icon: `tanstack` (TanStack logo) chosen over `reactquery`, awaiting David's review |
+| Experience: HTEC Junior Software Engineer, freelance, HTEC React Developer internship | in repo (`content/experience.ts`); **[check]** position labels and HTEC project ↔ role mapping awaiting David's review |
+| HTEC logo, VTŠ logo | in repo (`public/images/`; raster, SVG would be better if available) |
+| Education: VTŠ Subotica, Computer Science, 2023–2026, grade 9.8/10 | in repo (`content/education.ts`); **[check]** institution name awaiting David's review |
+| CV PDF | in repo (`public/cv/david-katrinka-cv.pdf`) |
+| Project "portfolio" | in repo (`content/projects/portfolio.mdx`); **[check]** summary and start date awaiting David's review; project screenshots replace the Figma exports before launch (D-38) |
+| `links.live` for the portfolio project | add once the domain exists |
 | UI strings | drafted during implementation from these specs; you review them |
 
 ## Acceptance criteria
 
-- [ ] **CONTENT-01** (unit) Invalid content (wrong type, missing required field, over-long text, bad date, non-https URL) makes the loader throw an error naming the file and the field path, so `pnpm build` fails.
-- [ ] **CONTENT-02** (unit) A project tag or experience `tech` id that doesn't exist in `skills.ts` fails validation, naming the unknown id.
-- [ ] **CONTENT-03** (unit) More than one project with `featured: true` fails validation.
-- [ ] **CONTENT-04** (unit) `getFeaturedProject` returns the flagged project; if none is flagged, the newest by `startedOn`; if there are no projects, `null`.
-- [ ] **CONTENT-05** (unit) `getProjects` returns projects newest first by `startedOn`, ties broken by `title` ascending.
-- [ ] **CONTENT-06** (unit) `getNonFeaturedProjects` returns every project except the one `getFeaturedProject` returns, in `getProjects` order; with 0 or 1 project it returns `[]`.
-- [ ] **CONTENT-07** (unit) `getOtherProjects(slug, 4)` excludes `slug`, returns at most 4, newest first; for an unknown slug it throws.
-- [ ] **CONTENT-08** (unit) `formatMonthRange("2025-09", "2025-11")` → `"Sep 2025 – Nov 2025"` (en dash with spaces); `formatMonthRange("2025-09", null)` → `"Sep 2025 – Present"`; a start after the end throws.
-- [ ] **CONTENT-09** (unit) `formatLongDate("2026-02-15")` → `"15 February 2026"`; an invalid date throws.
-- [ ] **CONTENT-10** (unit) Every `src` referenced in content resolves to an existing file under `public/`; a missing file fails validation, naming the path.
-- [ ] **CONTENT-11** (unit) Exactly 3 skills have `featured: true`; any other count fails validation.
-- [ ] **CONTENT-12** (ci) ESLint `no-restricted-imports` forbids importing `content/*` from anywhere except `src/lib/content`; `pnpm lint` fails on a violation.
-- [ ] **CONTENT-13** (unit) Skill ids, experience ids, education ids and project slugs are unique; duplicates fail validation.
-- [ ] **CONTENT-14** (unit) `getExperience` returns entries newest first by `start`.
-- [ ] **CONTENT-15** (unit) `getSkills(category)` returns that category's skills by `order`; `getSkillCategories` returns only categories that have at least one skill, in declared order.
-- [ ] **CONTENT-16** (ci) No production content contains "lorem ipsum" (case-insensitive) or the placeholder email domain `portfolio.example` once `ALLOW_INDEXING=true`. `pnpm build` runs `scripts/check-launch-content.ts` after `next build`. When `ALLOW_INDEXING=true` it scans the prerendered output (`.next/server/app/**/*.{html,rsc,body}`) and fails on either string, so CI's Build B and any production build are covered.
-- [ ] **CONTENT-17** (unit) `formatYearRange(2023, 2026)` → `"2023 – 2026"`; `formatYearRange(2023, null)` → `"2023 – Present"`; a start after the end throws.
+- [x] **CONTENT-01** (unit) Invalid content (wrong type, missing required field, over-long text, bad date, non-https URL) makes the loader throw an error naming the file and the field path, so `pnpm build` fails.
+- [x] **CONTENT-02** (unit) A project tag or experience `tech` id that doesn't exist in `skills.ts` fails validation, naming the unknown id.
+- [x] **CONTENT-03** (unit) More than one project with `featured: true` fails validation.
+- [x] **CONTENT-04** (unit) `getFeaturedProject` returns the flagged project; if none is flagged, the newest by `startedOn`; if there are no projects, `null`.
+- [x] **CONTENT-05** (unit) `getProjects` returns projects newest first by `startedOn`, ties broken by `title` ascending.
+- [x] **CONTENT-06** (unit) `getNonFeaturedProjects` returns every project except the one `getFeaturedProject` returns, in `getProjects` order; with 0 or 1 project it returns `[]`.
+- [x] **CONTENT-07** (unit) `getOtherProjects(slug, 4)` excludes `slug`, returns at most 4, newest first; for an unknown slug it throws.
+- [x] **CONTENT-08** (unit) `formatMonthRange("2025-09", "2025-11")` → `"Sep 2025 – Nov 2025"` (en dash with spaces); `formatMonthRange("2025-09", null)` → `"Sep 2025 – Present"`; a start after the end throws.
+- [x] **CONTENT-09** (unit) `formatLongDate("2026-02-15")` → `"15 February 2026"`; an invalid date throws.
+- [x] **CONTENT-10** (unit) Every `src` referenced in content resolves to an existing file under `public/`; a missing file fails validation, naming the path.
+- [x] **CONTENT-11** (unit) Exactly 3 skills have `featured: true`; any other count fails validation.
+- [x] **CONTENT-12** (ci) ESLint `no-restricted-imports` forbids importing `content/*` from anywhere except `src/lib/content`; `pnpm lint` fails on a violation.
+- [x] **CONTENT-13** (unit) Skill ids, experience ids, education ids and project slugs are unique; duplicates fail validation.
+- [x] **CONTENT-14** (unit) `getExperience` returns entries newest first by `start`.
+- [x] **CONTENT-15** (unit) `getSkills(category)` returns that category's skills by `order`; `getSkillCategories` returns only categories that have at least one skill, in declared order.
+- [x] **CONTENT-16** (ci) No production content contains "lorem ipsum" (case-insensitive) or the placeholder email domain `portfolio.example` once `ALLOW_INDEXING=true`. `pnpm build` runs `scripts/check-launch-content.ts` after `next build`. When `ALLOW_INDEXING=true` it scans the prerendered output (`.next/server/app/**/*.{html,rsc,body}`) and fails on either string, so CI's Build B and any production build are covered.
+- [x] **CONTENT-17** (unit) `formatYearRange(2023, 2026)` → `"2023 – 2026"`; `formatYearRange(2023, null)` → `"2023 – Present"`; a start after the end throws.
