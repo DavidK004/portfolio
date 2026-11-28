@@ -6,6 +6,7 @@ import {
   makeProfile,
   makeProject,
   makeSkill,
+  makeSkillCategory,
 } from "../../../tests/fixtures/content";
 import { assertContentIntegrity, findIntegrityProblems } from "./integrity";
 import type { IntegrityDependencies } from "./integrity";
@@ -175,6 +176,16 @@ test("CONTENT-13: duplicate skill id", () => {
   const problems = findIntegrityProblems(graph, dependencies);
   expect(problems).toHaveLength(1);
   expect(problems[0]).toContain('"git"');
+});
+
+test("CONTENT-13: duplicate skill category id", () => {
+  const graph = makeContentGraph({
+    skillCategories: [makeSkillCategory("frontend"), makeSkillCategory("tools"), makeSkillCategory("tools")],
+  });
+  const problems = findIntegrityProblems(graph, dependencies);
+  expect(problems).toHaveLength(1);
+  expect(problems[0]).toContain("content/skills.ts#skillCategories");
+  expect(problems[0]).toContain('"tools"');
 });
 
 test("CONTENT-13: duplicate experience id", () => {

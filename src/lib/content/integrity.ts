@@ -34,6 +34,7 @@ export function findIntegrityProblems(content: ContentGraph, dependencies: Integ
 
   // CONTENT-13: unique ids
   const uniqueness: Array<[string, string, string[]]> = [
+    ["content/skills.ts#skillCategories", "skill category id", content.skillCategories.map((category) => category.id)],
     ["content/skills.ts", "skill id", content.skills.map((skill) => skill.id)],
     ["content/experience.ts", "experience id", content.experience.map((entry) => entry.id)],
     ["content/education.ts", "education id", content.education.map((entry) => entry.id)],
