@@ -46,6 +46,11 @@ jobs:
 
       - run: pnpm exec playwright install --with-deps chromium
 
+      # Ubuntu 24.04's AppArmor blocks the unprivileged user namespaces Chromium's sandbox needs.
+      # Playwright launches with --no-sandbox; Lighthouse doesn't, so allow namespaces instead of disabling the sandbox.
+      - name: Allow Chromium sandbox
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
       - name: Build A (pre-launch) + E2E
         run: pnpm ci:prelaunch
 
