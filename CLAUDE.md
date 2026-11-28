@@ -29,6 +29,11 @@ Script names are decided; they are created during scaffolding.
 | `pnpm test:e2e` | Playwright smoke + axe tests against a production build, with the mock server |
 | `pnpm lhci` | Lighthouse CI (mobile + desktop, all pages) |
 | `pnpm verify` | all of the above, in CI order |
+| `pnpm build:prelaunch` / `pnpm build:launch` | Build A (`ALLOW_INDEXING=false`, no Umami) / Build B (indexing on, dummy Umami id, `SITE_URL=http://127.0.0.1:3100`) |
+| `pnpm ci:prelaunch` | Build A + E2E without `@launch` tests |
+| `pnpm ci:launch` | Build B + `@launch` E2E + Lighthouse |
+
+`pnpm test:e2e` and `pnpm lhci` need a prior build; they serve it on :3100 via `pnpm start` (standalone `server.js`, D-36).
 
 Run one criterion: `pnpm test:e2e --grep HOME-04` or `pnpm test -t CONTACT-11`.
 
