@@ -1,0 +1,39 @@
+export const frontmatter = {
+  title: "Portfolio",
+  summary: "This site: Next.js, TypeScript and Tailwind, built spec-first, tested with Playwright and self-hosted.",
+  featured: true,
+  startedOn: "2026-11-28",
+  tags: ["next-js", "react", "typescript", "tailwind-css", "playwright"],
+  contributors: [{ name: "David Katrinka", url: "https://github.com/DavidK004" }],
+  links: { repo: "https://github.com/DavidK004/portfolio" },
+  cover: {
+    src: "/images/projects/portfolio/cover.png",
+    alt: "Figma design of the portfolio's home page",
+  },
+  gallery: [
+    { src: "/images/projects/portfolio/gallery-1.png", alt: "Figma design of the portfolio's projects page" },
+    { src: "/images/projects/portfolio/gallery-2.png", alt: "Figma design of the portfolio's single project page" },
+    { src: "/images/projects/portfolio/gallery-3.png", alt: "Figma design of the portfolio's about page" },
+    { src: "/images/projects/portfolio/gallery-4.png", alt: "Figma design of the portfolio's contact page" },
+  ],
+};
+
+### Goal
+
+A fast, accessible portfolio that recruiters can scan in 10 seconds and tech leads can dig into.
+
+### Process
+
+Figma design, then written specs with numbered acceptance criteria, then TDD for logic, then Playwright tests that reference the criteria.
+
+### Architecture
+
+Next.js App Router with all pages prerendered. Content is MDX plus typed data behind a small data layer. The contact form is a Server Action that delivers to Telegram, with spam protection and no third-party scripts.
+
+### Accessibility
+
+WCAG 2.2 AA, keyboard navigation, reduced motion, and axe in every test run. The design's contrast issues are fixed.
+
+### Deployment
+
+Docker on a VPS with Coolify. GitHub Actions deploys over Tailscale only after all checks pass. Admin dashboards are never public, and analytics are cookieless and self-hosted.
