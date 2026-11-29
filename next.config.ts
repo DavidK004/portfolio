@@ -6,6 +6,8 @@ import { securityHeaderRoutes } from "./src/lib/security-headers.ts";
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  // AVIF first: about 40% smaller than WebP for the gallery and cover screenshots, which decides mobile LCP (D-48).
+  images: { formats: ["image/avif", "image/webp"] },
   async headers() {
     return securityHeaderRoutes(process.env);
   },
