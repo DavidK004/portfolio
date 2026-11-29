@@ -1,4 +1,5 @@
-// Lighthouse CI config (OPS-08). One preset per run, chosen by LIGHTHOUSE_PRESET ("mobile" | "desktop"); see lighthouse/run.ts.
+// Lighthouse CI config (OPS-08). One preset per run, chosen by LIGHTHOUSE_PRESET ("mobile" | "desktop"); see lighthouse/run.ts,
+// which also serves and warms the build on :3100 before the runs (D-49).
 const { indexable, notFound } = require("./urls.cjs");
 
 const origin = "http://127.0.0.1:3100";
@@ -9,9 +10,7 @@ module.exports = {
   ci: {
     collect: {
       url: [...indexable, ...notFound].map((path) => `${origin}${path}`),
-      startServerCommand: "PORT=3100 pnpm start",
-      startServerReadyPattern: "Ready in",
-      numberOfRuns: 3,
+      numberOfRuns: 5,
       settings: {
         ...(preset === "desktop" ? { preset: "desktop" } : {}),
         chromeFlags: "--headless=new",

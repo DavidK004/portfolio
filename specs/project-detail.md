@@ -26,7 +26,7 @@ Design: `design/SingleProject.png`. Decisions: D-09, D-27, D-33, D-38, D-47.
 Sizes (ESTIMATED from SingleProject.png at 1440):
 
 - The content column is `max-w-225` (900 px), centered. The `h1` is left-aligned (`1.75rem/2.25rem` bold, `2rem/2.5rem` from 640).
-- Gallery tiles are 430 × 300 (`aspect-[43/30]`), radius 16, gap 40. The images are full-page designs, so they use `object-cover object-top`.
+- Gallery tiles are 430 × 300 (`aspect-[43/30]`), radius 16, gap 40. The images are designs, so they use `object-cover object-top`. Gallery source images are cropped to 43:30 (the part the tile shows), because the extra height is never visible and costs mobile LCP (D-48).
 - The side card is 310 px wide (`xl:grid-cols-[minmax(0,1fr)_19.375rem]`, `xl:gap-12`), `surface` bg, radius 16, padding 16, no border.
 - The vertical gap between header, gallery and body row is 40. From the top block to "More Projects" it is 80.
 
