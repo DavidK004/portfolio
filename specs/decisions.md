@@ -122,6 +122,10 @@ first, then the affected specs (see CLAUDE.md).
 - **Why:** no dependency, it opens without JS (`command="show-modal"`), focus restores to the invoker natively, and `html:has(dialog[open])`
   locks scroll with no JS. The script adds the focus wrap, `aria-expanded`, the backdrop-click and invoker fallbacks, and closing at ≥ 1024 px. Closing at ≥ 1024 px is script-only: without JS, a drawer opened by the invoker stays open (still dismissible with Esc, backdrop or the close button) when the window is widened.
 
+### D-43 Scroll reveal triggers on the element's top edge, not on a visibility ratio, Proposed
+- **Alternatives:** keep `threshold: 0.15` (a section taller than the viewport ÷ 0.15, about 6.7 viewport heights, as at 400% zoom, never reaches 15% visible and stays hidden forever); a lower threshold (still height-dependent).
+- **Why:** `threshold: 0` with `rootMargin: 0 0 -15% 0` reveals once the element's top is 15% into the viewport, whatever its height.
+
 ### D-19 Text color lightened from `#828895` to `#858B98`, Proposed
 - **Alternatives:** `#848A97` (smallest passing change, 4.57:1 on Gray, too little margin); avoid Text on Gray (hard to guarantee everywhere).
 - **Why:** 4.63:1 on Gray and 5.18:1 on Base, visually indistinguishable from the original.
@@ -154,7 +158,8 @@ first, then the affected specs (see CLAUDE.md).
 - **Alternatives:** stub pages for every route (builds other specs early, and a template-looking page could ship); prefetch off permanently (loses instant navigation).
 - **Why:** E2E criteria iterate a page registry, and nav links to unbuilt routes use `prefetch={false}`, because a `<Link>` prefetch of a missing
   route logs "Failed to load resource: 404", which fails FOUND-02 and Lighthouse Best Practices (verified 2026-11-29). Each page spec turns
-  prefetch on for its own item.
+  prefetch on for its own item. Until each page lands, its nav link leads to the 404 page (in dev, the client marks the item current on that 404;
+  production keeps the prerendered state). This disappears as the pages land.
 
 ### D-17 CI/CD: GitHub Actions verifies; deploy over Tailscale via the Coolify API; Coolify builds, David
 - **Alternatives:** Coolify auto-deploy via GitHub webhook (needs a public webhook path into Coolify and deploys even when CI is red);

@@ -126,7 +126,7 @@ Must reflow without horizontal scrolling down to **320 px** (SHELL-16).
 | `duration-base` | 250 ms (sidebar collapse, drawer) |
 | `duration-reveal` | 400 ms (scroll reveal) |
 | `ease` | `cubic-bezier(0.2, 0, 0, 1)` |
-| Reveal | opacity 0→1, translateY 12 px→0, once per element |
+| Reveal | opacity 0→1, translateY 12 px→0, once per element, once its top edge is 15% into the viewport (`rootMargin: 0 0 -15% 0`, D-43) |
 
 With `prefers-reduced-motion: reduce`, all durations are 0 and reveal content is shown immediately.
 Without JS, reveal content is visible (the hidden state is only applied after JS adds a class to `<html>`).

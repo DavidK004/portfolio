@@ -39,7 +39,7 @@ Landmarks: skip link → `<nav aria-label="Main">` (inside the sidebar or drawer
   `status.availableForWork` is true, and is `aria-hidden` (D-35).
 - **External links** (socials, project live/repo) open in a new tab with `rel="noopener noreferrer"` and a visually hidden "(opens in new tab)".
   `mailto:` links don't open a new tab.
-- **Scroll reveal:** sections below the hero fade and rise once when 15% visible (design-system.md → Motion). No JS or reduced motion means no hidden state.
+- **Scroll reveal:** sections below the hero fade and rise once, when their top edge is 15% into the viewport (`rootMargin: 0 0 -15% 0`; design-system.md → Motion, D-43). No JS or reduced motion means no hidden state.
 - **Page titles:** `<Page> · David Katrinka`; Home is `David Katrinka · Junior Frontend Developer`.
 
 ## Responsive rules
@@ -70,7 +70,7 @@ Verified on `/` on 2026-11-29; re-run as pages register.
 
 All (e2e) unless marked otherwise. "Every page" is defined in Testing scope above (the `SHELL_PAGES` registry); the full set will be `/`, `/projects`, `/projects/portfolio`, `/about`, `/contact` and the 404 URLs.
 
-- [x] **SHELL-01** Every page has `lang="en"`, exactly one `main`, one `nav` named "Main", one `contentinfo` footer, and exactly one `h1`.
+- [x] **SHELL-01** Every page has `lang="en"`, exactly one `main`, one `nav` named "Main", one `contentinfo` footer, and exactly one `h1`. Below 1024 px with the drawer closed there is no nav landmark by design (the nav lives in the closed dialog, D-42), so "one nav named Main" is checked at ≥ 1024 px and with the drawer open.
 - [x] **SHELL-02** On every page the first Tab press focuses a visible "Skip to content" link; activating it moves focus to `#main-content`.
 - [x] **SHELL-03** At 1440 × 900 the sidebar shows the avatar, "David Katrinka", and links "Home", "Projects", "About me", "Contact" in that order with hrefs `/`, `/projects`, `/about`, `/contact`.
 - [x] **SHELL-04** On each registered page exactly one nav link has `aria-current="page"`: Home on `/`, Projects on `/projects` and `/projects/portfolio`, About me on `/about`, Contact on `/contact`; none on the 404 page.
