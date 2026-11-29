@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Locator, type Page } from "@playwright/test";
-import { expectNoAxeViolations } from "./support/axe";
+import { AXE_VIEWPORTS, expectNoAxeViolations } from "./support/axe";
 import { SHELL_PAGES } from "./support/pages";
 import { profile } from "../../content/profile";
 
@@ -709,39 +709,43 @@ for (const shellPage of SHELL_PAGES) {
 // SHELL-22 (D-46): a section on screen at mount is never hidden, and one that can't reach the trigger line still shows.
 type RevealRecord = { target: Node; value: string | null };
 
-test("SHELL-22: reveal sections in the first viewport are never hidden on /", async ({ page }) => {
-  await page.addInitScript(() => {
-    const history: RevealRecord[] = [];
-    (window as unknown as { __revealHistory: RevealRecord[] }).__revealHistory = history;
-    new MutationObserver((mutations) => {
-      for (const mutation of mutations) {
-        history.push({ target: mutation.target, value: mutation.oldValue });
-        history.push({ target: mutation.target, value: (mutation.target as Element).getAttribute("data-reveal") });
-      }
-    }).observe(document, { subtree: true, attributeFilter: ["data-reveal"], attributeOldValue: true });
-  });
-  await page.setViewportSize(DESKTOP);
-  await page.goto("/");
-  await page.waitForLoadState("networkidle");
+for (const viewport of AXE_VIEWPORTS) {
+  test(`SHELL-22: reveal sections in the first viewport are never hidden on / at ${viewport.width}×${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const history: RevealRecord[] = [];
+      (window as unknown as { __revealHistory: RevealRecord[] }).__revealHistory = history;
+      new MutationObserver((mutations) => {
+        for (const mutation of mutations) {
+          history.push({ target: mutation.target, value: mutation.oldValue });
+          history.push({ target: mutation.target, value: (mutation.target as Element).getAttribute("data-reveal") });
+        }
+      }).observe(document, { subtree: true, attributeFilter: ["data-reveal"], attributeOldValue: true });
+    });
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
 
-  const inView = await page.evaluate(() => {
-    const history = (window as unknown as { __revealHistory: RevealRecord[] }).__revealHistory;
-    return [...document.querySelectorAll("[data-reveal]")]
-      .filter((element) => element.getBoundingClientRect().top < window.innerHeight)
-      .map((element) => ({
-        values: history.filter((record) => record.target === element).map((record) => record.value),
-        current: element.getAttribute("data-reveal"),
-        opacity: getComputedStyle(element).opacity,
-      }));
+    const inView = await page.evaluate(() => {
+      const history = (window as unknown as { __revealHistory: RevealRecord[] }).__revealHistory;
+      return [...document.querySelectorAll("[data-reveal]")]
+        .filter((element) => element.getBoundingClientRect().top < window.innerHeight)
+        .map((element) => ({
+          values: history.filter((record) => record.target === element).map((record) => record.value),
+          current: element.getAttribute("data-reveal"),
+          opacity: getComputedStyle(element).opacity,
+        }));
+    });
+    expect(inView.length).toBeGreaterThanOrEqual(1);
+    for (const section of inView) {
+      expect(section.values).not.toContain("hidden");
+      // Mounted and revealed, not stuck in "pending" (which would pass the "never hidden" check vacuously).
+      expect(section.current).toBe("revealed");
+      expect(section.opacity).toBe("1");
+    }
   });
-  expect(inView.length).toBeGreaterThanOrEqual(1);
-  for (const section of inView) {
-    expect(section.values).not.toContain("hidden");
-    // Mounted and revealed, not stuck in "pending" (which would pass the "never hidden" check vacuously).
-    expect(section.current).toBe("revealed");
-    expect(section.opacity).toBe("1");
-  }
-});
+}
 
 test("SHELL-22: the last reveal section of a short page on a tall viewport is shown once fully visible", async ({
   page,

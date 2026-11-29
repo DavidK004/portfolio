@@ -10,8 +10,9 @@ export const AXE_VIEWPORTS = [
 
 /**
  * Scrolls every hidden reveal section into view and waits until all of them are fully faded in, then scrolls back to
- * the top. axe-core skips content under an opacity-0 ancestor, so a section still hidden below the fold (D-46) would
- * not be flagged but silently left out of the audit. Revealing first makes axe audit that content too, and waiting
+ * the top. Opacity-0 content stays in the accessibility tree, but visibility-dependent rules such as color-contrast
+ * skip it, so a section still hidden below the fold (D-46) would be silently left out of those checks. Revealing first
+ * makes axe audit that content fully, and waiting
  * for opacity 1 keeps it from catching a section mid-fade, whose partial opacity it reports as a color-contrast failure.
  */
 async function revealAllSections(page: Page): Promise<void> {
