@@ -1,0 +1,15 @@
+# Keep the build context to what `pnpm build` needs. content-drafts/ is private source material.
+.git
+node_modules
+.next
+content-drafts
+design
+.superpowers
+playwright-report
+test-results
+.lighthouseci
+coverage
+*.tsbuildinfo
+.env*
+Dockerfile
+.dockerignore
