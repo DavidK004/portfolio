@@ -8,7 +8,7 @@ import { SkipLink } from "@/components/shell/skip-link";
 import { Sidebar } from "@/components/shell/sidebar";
 import { buildVersion } from "@/lib/build-version";
 import { getProfile, getProjects } from "@/lib/content";
-import { robotsMetadata } from "@/lib/indexing";
+import { robotsMetadata, siteUrl } from "@/lib/indexing";
 import { sidebarInitScript } from "@/lib/shell/sidebar-state";
 import { rootTitle } from "@/lib/shell/titles";
 import "./globals.css";
@@ -25,6 +25,7 @@ const inter = Inter({
 export async function generateMetadata(): Promise<Metadata> {
   const profile = await getProfile();
   return {
+    metadataBase: new URL(siteUrl({ SITE_URL: process.env.SITE_URL })),
     title: rootTitle(profile),
     description: profile.tagline,
     robots: robotsMetadata({ ALLOW_INDEXING: process.env.ALLOW_INDEXING }),

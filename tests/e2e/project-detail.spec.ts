@@ -139,3 +139,15 @@ test("DETAIL-10: no axe violations at 1440 × 900 and 390 × 844", async ({ page
 test("DETAIL-12: the page is prerendered at build time", () => {
   expect(existsSync(join(process.cwd(), ".next/server/app/projects/portfolio.html"))).toBe(true);
 });
+
+test("DETAIL-09: title and a working og:image", async ({ page, request }) => {
+  await page.goto(PATH);
+  await expect(page).toHaveTitle("Portfolio · David Katrinka");
+  const content = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect(content).toBeTruthy();
+  // Build A has no SITE_URL, so the origin is the placeholder; the same path is served by the test server.
+  const imageUrl = new URL(content!);
+  const response = await request.get(imageUrl.pathname + imageUrl.search);
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toMatch(/^image\/png/);
+});
