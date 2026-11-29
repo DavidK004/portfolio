@@ -3,7 +3,7 @@
 import { faAddressCard, faFolder, faHouse, faUser, type IconDefinition } from "@fortawesome/free-solid-svg-icons";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { FocusEvent, KeyboardEvent, MouseEvent } from "react";
+import { useEffect, type FocusEvent, type MouseEvent } from "react";
 import { Icon } from "@/components/icon";
 import { uiStrings } from "@/lib/content/shared";
 import { currentNavHref, NAV_ITEMS, type NavHref } from "@/lib/shell/navigation";
@@ -19,16 +19,29 @@ function closeSurroundingDialog(event: MouseEvent<HTMLAnchorElement>): void {
   event.currentTarget.closest("dialog")?.close();
 }
 
-// Rail tooltips (WCAG 1.4.13): Escape dismisses the tooltip until the pointer or focus leaves the link.
-function dismissTooltipOnEscape(event: KeyboardEvent<HTMLAnchorElement>): void {
-  if (event.key === "Escape") event.currentTarget.dataset.tooltipDismissed = "";
+// Rail tooltips (WCAG 1.4.13): Escape dismisses every tooltip currently shown (hovered or focused) until the pointer or focus leaves.
+function dismissShownTooltips(event: globalThis.KeyboardEvent): void {
+  if (event.key !== "Escape") return;
+  for (const link of document.querySelectorAll<HTMLAnchorElement>("#site-sidebar [data-nav-link]")) {
+    if (link.matches(":hover, :focus-visible")) link.dataset.tooltipDismissed = "";
+  }
 }
 
-function restoreTooltip(event: FocusEvent<HTMLAnchorElement> | MouseEvent<HTMLAnchorElement>): void {
+function restoreTooltipOnBlur(event: FocusEvent<HTMLAnchorElement>): void {
   delete event.currentTarget.dataset.tooltipDismissed;
 }
 
+// A focused link keeps its dismissal when the pointer merely passes over it.
+function restoreTooltipOnMouseLeave(event: MouseEvent<HTMLAnchorElement>): void {
+  if (event.currentTarget !== document.activeElement) delete event.currentTarget.dataset.tooltipDismissed;
+}
+
 export function NavList({ projectSlugs, variant }: { projectSlugs: readonly string[]; variant: "sidebar" | "drawer" }) {
+  useEffect(() => {
+    if (variant !== "sidebar") return undefined;
+    document.addEventListener("keydown", dismissShownTooltips);
+    return () => document.removeEventListener("keydown", dismissShownTooltips);
+  }, [variant]);
   const currentHref = currentNavHref(usePathname(), projectSlugs);
   return (
     <nav aria-label={uiStrings.shell.mainNavLabel}>
@@ -43,9 +56,8 @@ export function NavList({ projectSlugs, variant }: { projectSlugs: readonly stri
                 prefetch={item.prefetch ? undefined : false}
                 aria-current={isCurrent ? "page" : undefined}
                 onClick={variant === "drawer" ? closeSurroundingDialog : undefined}
-                onKeyDown={dismissTooltipOnEscape}
-                onBlur={restoreTooltip}
-                onMouseLeave={restoreTooltip}
+                onBlur={restoreTooltipOnBlur}
+                onMouseLeave={restoreTooltipOnMouseLeave}
                 data-nav-link
                 className={`relative flex h-12 items-center gap-3 rounded-xl px-4 text-sm font-semibold text-fg transition-colors duration-150 ease-standard lg:sidebar-collapsed:justify-center lg:sidebar-collapsed:px-0 ${
                   isCurrent ? "bg-base" : "hover:bg-field"

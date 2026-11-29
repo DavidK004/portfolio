@@ -54,9 +54,14 @@ test("SHELL-18: page titles are unique", () => {
   expect(new Set(titles).size).toBe(titles.length);
 });
 
+// The button is visible before React attaches its handler, so retry until the click took effect.
+// Each attempt re-locates by the "Collapse sidebar" name, so a retry never toggles the state back.
 async function collapseSidebar(page: Page) {
-  await page.getByRole("button", { name: "Collapse sidebar" }).click();
-  await expect(page.getByRole("button", { name: "Expand sidebar" })).toBeVisible();
+  await expect(async () => {
+    const collapse = page.getByRole("button", { name: "Collapse sidebar" });
+    if (await collapse.count()) await collapse.click({ timeout: 1000 });
+    await expect(page.getByRole("button", { name: "Expand sidebar" })).toBeVisible({ timeout: 1000 });
+  }).toPass();
 }
 
 function labelWidth(link: Locator) {
@@ -71,7 +76,7 @@ test("SHELL-05: the collapse button toggles the 72 px rail and keeps the link na
   const collapse = page.getByRole("button", { name: "Collapse sidebar" });
   await expect(collapse).toHaveAttribute("aria-expanded", "true");
   await expect(collapse).toHaveAttribute("aria-controls", "site-sidebar");
-  await collapse.click();
+  await collapseSidebar(page);
 
   const expand = page.getByRole("button", { name: "Expand sidebar" });
   await expect(expand).toHaveAttribute("aria-expanded", "false");
@@ -163,4 +168,31 @@ test("Review Focus: Esc dismisses a rail tooltip", async ({ page }) => {
   await page.keyboard.press("Tab");
   await expect(about).toBeFocused();
   await expect.poll(() => labelWidth(about)).toBeGreaterThan(20);
+});
+
+test("Review Focus: Esc dismisses a hover-only rail tooltip", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await collapseSidebar(page);
+
+  const projects = page.locator('#site-sidebar [data-nav-link][href="/projects"]');
+  await projects.hover();
+  await expect.poll(() => labelWidth(projects)).toBeGreaterThan(20);
+  await expect(projects).not.toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect.poll(() => labelWidth(projects)).toBeLessThanOrEqual(1);
+});
+
+test("Review Focus: a rail tooltip stays while the pointer moves onto it", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await collapseSidebar(page);
+
+  const projects = page.locator('#site-sidebar [data-nav-link][href="/projects"]');
+  await projects.hover();
+  const label = projects.locator("[data-nav-label]");
+  await expect.poll(() => labelWidth(projects)).toBeGreaterThan(20);
+  const box = (await label.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 10 });
+  await expect.poll(() => labelWidth(projects)).toBeGreaterThan(20);
 });

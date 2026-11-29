@@ -52,7 +52,6 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-    pointer-events: none;
   }
 
   [data-sidebar="collapsed"]
@@ -69,5 +68,18 @@
     background-color: var(--color-surface);
     color: var(--color-fg);
     z-index: 20;
+  }
+
+  /* Bridges the gap between the link and the pill so the pointer can reach the tooltip (WCAG 1.4.13 hoverable). */
+  [data-sidebar="collapsed"]
+    #site-sidebar
+    [data-nav-link]:is(:hover, :focus-visible):not([data-tooltip-dismissed])
+    [data-nav-label]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 100%;
+    bottom: 0;
+    width: calc(1.5rem + 1px);
   }
 }
