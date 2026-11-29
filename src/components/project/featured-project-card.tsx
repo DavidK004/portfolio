@@ -47,7 +47,7 @@ export function FeaturedProjectCard({
             icon={faArrowUpRightFromSquare}
             className="w-full shrink-0 sm:w-auto"
           >
-            {uiStrings.home.viewProject}
+            {uiStrings.projects.viewProject}
           </ButtonLink>
         </div>
       </div>

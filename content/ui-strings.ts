@@ -15,11 +15,17 @@ export const uiStrings = {
     aboutMe: "About Me",
     viewProjects: "View Projects",
     latestProject: "Latest Project",
-    viewProject: "View Project",
     featuredSkills: "Featured Skills",
     heroGreeting: "Hi, I'm David",
     heroGreetingAccent: "David",
     heroRoleAccent: "Frontend",
+  },
+  projects: {
+    title: "Projects",
+    subtitle: "What I've been building.",
+    allProjects: "All Projects",
+    empty: "Projects are on their way. Check back soon.",
+    viewProject: "View Project",
   },
   footer: {
     findMeOn: "Find me on",
