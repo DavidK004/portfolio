@@ -117,6 +117,11 @@ first, then the affected specs (see CLAUDE.md).
 - **Alternatives:** remove the arrow; collapse to fully hidden.
 - **Why:** gives the designed arrow a purpose. `localStorage` is functional storage, so no consent is needed. A tiny inline script applies the state before paint, so there is no flash.
 
+### D-42 The drawer is a native `<dialog>` with invoker commands and a CSS scroll lock, Proposed
+- **Alternatives:** a focus-trap library; a `div` with `role="dialog"` and `inert` management.
+- **Why:** no dependency, it opens without JS (`command="show-modal"`), focus restores to the invoker natively, and `html:has(dialog[open])`
+  locks scroll with no JS. The script adds the focus wrap, `aria-expanded`, the backdrop-click and invoker fallbacks, and closing at ≥ 1024 px.
+
 ### D-19 Text color lightened from `#828895` to `#858B98`, Proposed
 - **Alternatives:** `#848A97` (smallest passing change, 4.57:1 on Gray, too little margin); avoid Text on Gray (hard to guarantee everywhere).
 - **Why:** 4.63:1 on Gray and 5.18:1 on Base, visually indistinguishable from the original.
@@ -144,6 +149,12 @@ first, then the affected specs (see CLAUDE.md).
 - **Why:** this keeps v1 small. Images are shown at a readable size and link to nothing. Revisit when real screenshots exist (open question).
 
 ## Engineering process
+
+### D-41 The shell lands before the pages, Proposed
+- **Alternatives:** stub pages for every route (builds other specs early, and a template-looking page could ship); prefetch off permanently (loses instant navigation).
+- **Why:** E2E criteria iterate a page registry, and nav links to unbuilt routes use `prefetch={false}`, because a `<Link>` prefetch of a missing
+  route logs "Failed to load resource: 404", which fails FOUND-02 and Lighthouse Best Practices (verified 2026-11-29). Each page spec turns
+  prefetch on for its own item.
 
 ### D-17 CI/CD: GitHub Actions verifies; deploy over Tailscale via the Coolify API; Coolify builds, David
 - **Alternatives:** Coolify auto-deploy via GitHub webhook (needs a public webhook path into Coolify and deploys even when CI is red);

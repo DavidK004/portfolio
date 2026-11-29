@@ -27,6 +27,7 @@ Design: `design/Projects.png`. Decisions: D-09.
 - "All Projects" uses `getNonFeaturedProjects()` and renders only when the list isn't empty. **At launch it is hidden** (only one project exists).
 - Grid card: the whole card is a single link to `/projects/<slug>` (stretched title link), showing the first tag chip only. Hover/focus states per design-system.md.
 - Images: featured cover is priority-loaded; grid covers lazy-load with `sizes` matching the grid.
+- When this page lands, add it to `SHELL_PAGES` (`tests/e2e/support/pages.ts`) and `lighthouse/urls.cjs`, and set `prefetch: true` on its nav item in `src/lib/shell/navigation.ts` (D-41).
 
 ## Responsive rules
 

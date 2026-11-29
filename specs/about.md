@@ -53,6 +53,7 @@ Design: `design/AboutMe.png`. Decisions: D-24, D-25, D-31.
   - Without JS, entries render expanded.
 - **Education:** `getEducation()`, one card per entry. The logo has alt = institution name.
 - **Empty states:** if experience or education is empty, that whole section (heading included) is omitted.
+- When this page lands, add it to `SHELL_PAGES` (`tests/e2e/support/pages.ts`) and `lighthouse/urls.cjs`, and set `prefetch: true` on its nav item in `src/lib/shell/navigation.ts` (D-41).
 
 ## Responsive rules
 

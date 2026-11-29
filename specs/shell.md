@@ -24,11 +24,17 @@ Landmarks: skip link → `<nav aria-label="Main">` (inside the sidebar or drawer
 ## Behavior
 
 - **Nav items:** Home `/`, Projects `/projects`, About me `/about`, Contact `/contact`, in that order. Current item:
-  `aria-current="page"`, `base` bg and Primary icon. `/projects/<slug>` marks Projects as current.
-- **Sidebar collapse (≥ 1024):** the arrow button toggles a 72 px rail. The state persists in `localStorage` (`sidebar-collapsed`) and is applied
-  by an inline script before first paint. The main content re-centers. Tooltips show labels in rail mode.
-- **Drawer (< 1024):** the menu button opens a modal `<dialog>`. Focus goes to the first nav link and is trapped inside. Esc, the close button,
-  a backdrop click, or choosing a link closes it, and focus returns to the menu button. Background scroll is locked while it is open.
+  `aria-current="page"`, `base` bg and Primary icon. `/projects/<slug>` of a **known** project marks Projects. Every other path, including the 404 for an unknown slug, marks none.
+- **Sidebar collapse (≥ 1024):** the arrow button toggles a 72 px rail. The state persists in `localStorage` (`sidebar-collapsed`).
+  An inline `<head>` script sets `data-js` on `<html>`, and sets `data-sidebar="collapsed"` when `localStorage["sidebar-collapsed"] === "true"`,
+  before first paint. Without JS the collapse button is hidden. The main content re-centers. In rail mode the tooltip is the nav label itself,
+  shown on hover/focus; Esc hides it (WCAG 1.4.13).
+- **Drawer (< 1024):** a native `<dialog id="site-drawer">` labelled "Menu", opened by `command="show-modal"` on the menu button, so it opens
+  without JS in supporting browsers. It has `closedby="any"` plus script fallbacks. The close button is named "Close menu". DOM order is
+  profile header → nav → close button (the close button is positioned top-right), so initial focus lands on the first link. Focus is trapped
+  inside. Esc, the close button, a backdrop click, or choosing a link closes it, and focus returns to the menu button. The scroll lock is CSS
+  (`html:has(#site-drawer[open])`). The drawer closes when the viewport reaches 1024 px.
+- **Avatar:** decorative in the shell (`alt=""`), because the name is next to it.
 - **Status:** the line under the name shows `profile.status.text` (now "Currently at HTEC"). The green dot appears only when
   `status.availableForWork` is true, and is `aria-hidden` (D-35).
 - **External links** (socials, project live/repo) open in a new tab with `rel="noopener noreferrer"` and a visually hidden "(opens in new tab)".
@@ -47,6 +53,17 @@ Landmarks: skip link → `<nav aria-label="Main">` (inside the sidebar or drawer
 ## Content needed
 
 Name, role, status, avatar, socials, and email (content.md → Profile). Footer "Built using": "Next.js, TypeScript & Tailwind CSS".
+
+| UI string | Text | Where |
+|---|---|---|
+| Drawer label | "Menu" | accessible name of `<dialog id="site-drawer">` |
+| Drawer close button | "Close menu" | accessible name of the drawer close button |
+
+## Testing scope
+
+"Every page" in e2e means the entries of `SHELL_PAGES` in `tests/e2e/support/pages.ts`. The shell lands before the pages, so the list starts with `/`.
+Each page spec adds its entry when it lands (not-found.md adds the 404 URLs). Criteria are ticked when they pass on every registered page,
+and they keep running as pages are added (D-41).
 
 ## Acceptance criteria
 
