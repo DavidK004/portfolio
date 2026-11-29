@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { currentNavHref, NAV_ITEMS } from "./navigation";
+import { currentNavHref, NAV_ITEMS, navPrefetch } from "./navigation";
 
 test("SHELL-03: nav items, labels and hrefs in order", () => {
   expect(NAV_ITEMS.map(({ href, label }) => [href, label])).toEqual([
@@ -13,6 +13,11 @@ test("SHELL-03: nav items, labels and hrefs in order", () => {
 
 test("SHELL-03: only the home link prefetches", () => {
   expect(NAV_ITEMS.filter(({ prefetch }) => prefetch).map(({ href }) => href)).toEqual(["/"]);
+});
+
+test("SHELL-03: navPrefetch reads the nav item's prefetch flag", () => {
+  expect(navPrefetch("/")).toBe(true);
+  expect(navPrefetch("/about")).toBe(false);
 });
 
 test.each([
