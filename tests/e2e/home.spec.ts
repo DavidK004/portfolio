@@ -125,7 +125,7 @@ test("HOME-06: Featured Skills shows the 3 featured skills in order", async ({ p
   for (const [index, skill] of expectedFeaturedSkills.entries()) {
     const item = items.nth(index);
     await expect(item.getByRole("heading", { level: 3 })).toHaveText(skill.name);
-    await expect(item.locator("span")).toHaveText(categoryLabel(skill.category));
+    await expect(item.getByText(categoryLabel(skill.category), { exact: true })).toHaveCount(1);
     await expect(item.locator("p")).toHaveText(skill.description);
     const icons = await item.locator("svg, img").evaluateAll((elements) =>
       elements.map((element) => ({

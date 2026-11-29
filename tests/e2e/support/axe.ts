@@ -10,8 +10,9 @@ export const AXE_VIEWPORTS = [
 
 /**
  * Scrolls every hidden reveal section into view and waits until all of them are fully faded in, then scrolls back to
- * the top. Axe then audits what a reader sees, not the transient opacity-0 state below the fold (D-46), which it
- * reports as a color-contrast failure.
+ * the top. axe-core skips content under an opacity-0 ancestor, so a section still hidden below the fold (D-46) would
+ * not be flagged but silently left out of the audit. Revealing first makes axe audit that content too, and waiting
+ * for opacity 1 keeps it from catching a section mid-fade, whose partial opacity it reports as a color-contrast failure.
  */
 async function revealAllSections(page: Page): Promise<void> {
   // <Reveal> starts "pending" on the server; wait until every section has mounted and picked its state.
