@@ -20,7 +20,7 @@ export function FeaturedProjectCard({
           src={project.cover.src}
           alt={project.cover.alt}
           fill
-          sizes="(min-width: 1024px) 700px, 100vw"
+          sizes="(min-width: 748px) 700px, calc(100vw - 2rem)"
           loading="eager"
           fetchPriority="high"
           className="object-cover"
