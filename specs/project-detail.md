@@ -38,6 +38,7 @@ The aside is named "Project details". The MDX body wrapper carries `data-prose`;
 ## Behavior
 
 - Static page per slug (`generateStaticParams`). An unknown slug is rendered on request: the page looks the slug up first and calls `notFound()`, which gives HTTP 404 and the not-found page (D-47). `dynamicParams` isn't used.
+- Runtime 404s for unknown slugs are never written to disk: `experimental.isrFlushToDisk: false` keeps them in Next's bounded in-memory cache (D-47).
 - "View Project" (primary, eye icon) → `links.live`; "View Code" (secondary, code icon) → `links.repo`. Each renders only if its link exists.
   Both are external links (new tab).
 - Gallery: `gallery` images in a 2-column grid, each with `alt`, lazy-loaded except the first two. No lightbox (D-33). Omitted if the gallery is empty.

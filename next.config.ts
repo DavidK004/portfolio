@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  // Runtime 404s for unknown slugs stay in the bounded in-memory cache instead of filling the disk (D-47).
+  experimental: { isrFlushToDisk: false },
   turbopack: {
     rules: {
       "*.css": {
