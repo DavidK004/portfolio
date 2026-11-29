@@ -31,6 +31,9 @@ Design: `design/Home.png`. Shell: shell.md. Decisions: D-01, D-09, D-31.
 - Latest Project uses `getFeaturedProject()`: cover (priority-loaded, it's above the fold on large screens), title, up to 3 tag chips with
   icons, summary, and "View Project" linking to `/projects/<slug>`. If there are no projects, the whole section, heading included, is omitted.
 - Featured Skills uses `getFeaturedSkills()`: 3 skill cards (icon, category badge, name, description). Non-interactive.
+- Hero copy: line 1 is `uiStrings.home.heroGreeting`, line 2 is `profile.role`. The accent words (`heroGreetingAccent`, `heroRoleAccent`) must occur in their line, or the build fails. The two lines are joined by a space and a `<br>`, so the text and accessible name read with a space between them.
+- Tag chips are `getSkillsByIds(project.tags.slice(0, 3))`: name plus 12 px icon.
+- The h3 inside each card is the project title or the skill name.
 - Scroll reveal on Latest Project and Featured Skills (not on the hero).
 - The home e2e asserts that `/` has ≥ 2 `[data-reveal]` sections, so the reveal checks in SHELL-15/20 aren't vacuous.
 

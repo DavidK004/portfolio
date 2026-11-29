@@ -107,8 +107,9 @@ tests/e2e/                   Playwright smoke tests, one file per spec
 
 Pages and components never import `content/*` directly; they only call `src/lib/content`
 (enforced with ESLint `no-restricted-imports`, CONTENT-12). Functions: `getProfile()`, `getSkills()`,
-`getSkillCategories()`, `getFeaturedSkills()`, `getExperience()`, `getEducation()`, `getProjects()`,
+`getSkillCategories()`, `getSkillsByIds(ids)`, `getFeaturedSkills()`, `getExperience()`, `getEducation()`, `getProjects()`,
 `getFeaturedProject()`, `getNonFeaturedProjects()`, `getProjectBySlug()`, `getOtherProjects(slug, limit)`.
+`getSkillsByIds(ids)` returns the skills with these ids, in the given order. An unknown id throws. Integrity validation already guarantees that project tags and experience `tech` ids exist.
 Swapping to a database later means changing only this layer. Schema and behavior: content.md.
 
 ## Environment variables

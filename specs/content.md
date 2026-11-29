@@ -45,9 +45,11 @@ Alt text rules: non-empty for every content image except experience logos. Never
 
 ## Data-layer helpers (`src/lib/content`)
 
-`getProfile`, `getSkillCategories`, `getSkills(category?)`, `getFeaturedSkills`, `getExperience`, `getEducation`,
+`getProfile`, `getSkillCategories`, `getSkills(category?)`, `getSkillsByIds(ids)`, `getFeaturedSkills`, `getExperience`, `getEducation`,
 `getProjects`, `getFeaturedProject`, `getNonFeaturedProjects`, `getProjectBySlug` (returns `null` for an unknown slug), `getProjectBody(slug)`,
 `getOtherProjects(slug, limit = 4)`, `formatMonthRange`, `formatLongDate`, `formatYearRange`.
+
+`getSkillsByIds(ids)` returns the skills with these ids, in the given order. An unknown id throws. Integrity validation already guarantees that project tags and experience `tech` ids exist.
 
 The module is split in two: `index.ts` is server-only (the getters, which read the filesystem); `shared.ts` holds the formatters, `uiStrings` and types, and is client-safe.
 Caching mechanics for the getters: D-40.
