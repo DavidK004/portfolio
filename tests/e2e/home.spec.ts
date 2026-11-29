@@ -82,3 +82,29 @@ test("HOME-02: tagline is 16/24 muted and both button variants have the right te
   expect(styles.primary).toBe("16px|24px|rgb(23, 23, 37)|rgb(85, 242, 132)");
   expect(styles.secondary).toBe("16px|24px|rgb(255, 255, 255)|rgb(30, 30, 46)");
 });
+
+test("HOME-04: Latest Project card", async ({ page }) => {
+  await page.goto("/");
+  const region = page.getByRole("region", { name: "Latest Project" });
+  await expect(region.getByRole("heading", { level: 2, name: "Latest Project" })).toBeVisible();
+  const card = region.getByRole("article");
+  const cover = card.getByRole("img");
+  await expect(cover).toHaveAttribute("alt", /\S/);
+  await expect.poll(() => cover.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await expect(card.getByRole("heading", { level: 3, name: "Portfolio" })).toBeVisible();
+  await expect(card.locator("p").first()).not.toBeEmpty();
+  const chipCount = await card.getByRole("listitem").count();
+  expect(chipCount).toBeGreaterThanOrEqual(1);
+  expect(chipCount).toBeLessThanOrEqual(3);
+  await expect(card.getByRole("link", { name: "View Project" })).toHaveAttribute("href", "/projects/portfolio");
+
+  const order = await region.evaluate((section) => {
+    const position = (selector: string) => {
+      const found = section.querySelector(selector);
+      return found ? Array.from(section.querySelectorAll("*")).indexOf(found) : -1;
+    };
+    return ["h2", "article img", "h3", "article ul", "article p", "article a"].map(position);
+  });
+  expect(order).toEqual([...order].sort((first, second) => first - second));
+  expect(order).not.toContain(-1);
+});

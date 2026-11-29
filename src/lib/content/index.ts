@@ -18,6 +18,7 @@ import {
 } from "./select";
 
 export * from "./shared";
+export { simpleIconPath } from "./simple-icons";
 
 // The one cache boundary for content (D-40). Everything below derives from it with pure helpers.
 async function getContentGraph(): Promise<ContentGraph> {
