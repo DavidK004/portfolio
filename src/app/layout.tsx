@@ -17,7 +17,7 @@ import "./globals.css";
 export const ensureStatic = "navigation";
 
 const inter = Inter({
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   variable: "--font-inter",
   display: "swap",
 });
