@@ -166,6 +166,9 @@ first, then the affected specs (see CLAUDE.md).
 - **Why:** every later spec then ships through the real pipeline, and DNS, TLS and Coolify problems surface while the app is small.
   Consequences: the step-0 placeholder home and D-41's nav links to the 404 page are public on `davidkatrinka.com` until the pages land.
   They're honest but sparse, and not indexed (`ALLOW_INDEXING=false`, D-13). The `sslip.io` phase is skipped.
+  **SEO-03 lands with the walking skeleton** (`robots.txt` + `noindex` meta), because nothing else would keep the public placeholder
+  out of search results. The rest of seo-analytics.md keeps its place in the order. Until SEO-02 lands, the launch build's
+  `robots.txt` points at a `/sitemap.xml` that doesn't exist yet; only CI builds with `ALLOW_INDEXING=true` before then.
 
 ### D-45 Deploy job: environment-scoped secrets, POST + polling, health and smoke gates, Proposed
 - **Alternatives:** repository-level secrets; building the Docker image in `verify` too; Coolify's own healthcheck (needs curl or wget in

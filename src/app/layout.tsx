@@ -8,6 +8,7 @@ import { SkipLink } from "@/components/shell/skip-link";
 import { Sidebar } from "@/components/shell/sidebar";
 import { buildVersion } from "@/lib/build-version";
 import { getProfile, getProjects } from "@/lib/content";
+import { robotsMetadata } from "@/lib/indexing";
 import { sidebarInitScript } from "@/lib/shell/sidebar-state";
 import { rootTitle } from "@/lib/shell/titles";
 import "./globals.css";
@@ -26,6 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: rootTitle(profile),
     description: profile.tagline,
+    robots: robotsMetadata({ ALLOW_INDEXING: process.env.ALLOW_INDEXING }),
     other: { version: buildVersion({ SOURCE_COMMIT: process.env.SOURCE_COMMIT }) },
   };
 }

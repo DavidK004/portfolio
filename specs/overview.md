@@ -247,7 +247,7 @@ Dependabot: weekly updates for npm and GitHub Actions.
 
 ## Recommended spec order
 
-content.md → shell.md → OPS deployment walking skeleton (OPS-02, -03, -06, -10; D-44) → home.md → projects.md → project-detail.md →
+content.md → shell.md → OPS deployment walking skeleton (OPS-02, -03, -06, -10, plus SEO-03; D-44) → home.md → projects.md → project-detail.md →
 about.md → contact.md → not-found.md → seo-analytics.md → remaining OPS criteria above. Work one spec at a time (see CLAUDE.md).
 
 ## Spec index
