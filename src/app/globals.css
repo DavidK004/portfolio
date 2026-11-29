@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* <html> state attributes set by the <head> script (src/lib/shell/sidebar-state.ts), never by React. */
+@custom-variant js (&:where([data-js], [data-js] *));
+@custom-variant sidebar-collapsed (&:where([data-sidebar="collapsed"], [data-sidebar="collapsed"] *));
+
 /* Tokens from specs/design-system.md. The default palette is removed so only these colors exist. */
 @theme {
   --color-*: initial;
@@ -19,11 +23,19 @@
   --color-primary-hover: #7cf5a0;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 }
 
 @layer base {
   body {
     @apply bg-base font-sans text-muted;
     line-height: 1.5;
+  }
+
+  /* Focus ring (design-system.md): keyboard focus only, never removed without a replacement. */
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
   }
 }

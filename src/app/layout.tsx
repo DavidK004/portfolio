@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import { getProfile } from "@/lib/content";
+import { Sidebar } from "@/components/shell/sidebar";
+import { getProfile, getProjects } from "@/lib/content";
+import { sidebarInitScript } from "@/lib/shell/sidebar-state";
+import { rootTitle } from "@/lib/shell/titles";
 import "./globals.css";
 
 // Every route must be fully prerendered (overview.md → Architecture rules).
@@ -15,15 +18,31 @@ const inter = Inter({
 export async function generateMetadata(): Promise<Metadata> {
   const profile = await getProfile();
   return {
-    title: `${profile.name} · ${profile.role}`,
+    title: rootTitle(profile),
     description: profile.tagline,
   };
 }
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const [profile, projects] = await Promise.all([getProfile(), getProjects()]);
+  const projectSlugs = projects.map(({ slug }) => slug);
   return (
-    <html lang="en" className={`${inter.variable} antialiased`}>
-      <body className="min-h-dvh">{children}</body>
+    // The <head> script sets data-js and data-sidebar on <html> before paint, so React must accept the DOM's attributes.
+    <html lang="en" className={`${inter.variable} antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: sidebarInitScript }} />
+      </head>
+      <body className="min-h-dvh lg:grid lg:grid-cols-[auto_minmax(0,1fr)]">
+        {/* Task 6: <SkipLink /> first */}
+        <Sidebar profile={profile} projectSlugs={projectSlugs} />
+        <div className="flex min-h-dvh min-w-0 flex-col">
+          {/* Task 7: <MobileNav … /> */}
+          <main id="main-content" tabIndex={-1} className="flex-1">
+            {children}
+          </main>
+          {/* Task 6: <SiteFooter profile={profile} /> */}
+        </div>
+      </body>
     </html>
   );
 }
