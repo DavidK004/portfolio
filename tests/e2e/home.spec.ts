@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { profile } from "../../content/profile";
 import { skillCategories, skills } from "../../content/skills";
 import { pickFeaturedSkills } from "../../src/lib/content/select";
+import { expectNoAxeViolations } from "./support/axe";
 
 const expectedFeaturedSkills = pickFeaturedSkills(skills, skillCategories);
 const categoryLabel = (categoryId: string) =>
@@ -170,6 +171,11 @@ test("HOME-08: skills grid columns", async ({ page }) => {
   expect(mobile).toHaveLength(3);
   expect(mobile[0]).toBeLessThan(mobile[1]);
   expect(mobile[1]).toBeLessThan(mobile[2]);
+});
+
+// The helper reveals every below-fold section and waits for opacity 1 before auditing, so no `prepare` is needed.
+test("HOME-10: no axe violations at 1440 × 900 and 390 × 844", async ({ page }) => {
+  await expectNoAxeViolations(page, "/");
 });
 
 // home.md Behavior: keeps the reveal checks in SHELL-15/20/22 from passing vacuously.

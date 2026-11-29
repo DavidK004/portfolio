@@ -58,14 +58,14 @@ Design: `design/Home.png`. Shell: shell.md. Decisions: D-01, D-09, D-31.
 
 All (e2e) unless marked otherwise.
 
-- [ ] **HOME-01** The page has one `h1` whose text content is "Hi, I'm David Junior Frontend Developer" (whitespace-normalized).
-- [ ] **HOME-02** The subtitle below the h1 equals `profile.tagline`.
-- [ ] **HOME-03** "About Me" is a link to `/about` and "View Projects" is a link to `/projects`; both are reachable by Tab in that order after the h1.
-- [ ] **HOME-04** The "Latest Project" `h2` is followed by a card showing the featured project's cover image (non-empty `alt`), title, summary, at most 3 tag chips, and a "View Project" link to `/projects/portfolio`.
-- [ ] **HOME-05** With an empty project list (fixture), the Latest Project section and heading don't render. (unit, component render)
-- [ ] **HOME-06** The "Featured Skills" `h2` is followed by exactly 3 skill cards, matching `getFeaturedSkills()` in order, each with name, category badge and description; skill icons are decorative (`aria-hidden` or empty `alt`).
-- [ ] **HOME-07** The h1 has no reveal/animation class and is visible in the first rendered frame (opacity 1 at `DOMContentLoaded`).
-- [ ] **HOME-08** At 1440 × 900 the skills grid shows 3 columns; at 768 × 1024, 2 columns; at 390 × 844, 1 column (by comparing card `offsetTop` values).
-- [ ] **HOME-09** At 390 × 844 the hero buttons are stacked, and nothing overflows horizontally.
-- [ ] **HOME-10** axe reports no WCAG 2.0/2.1/2.2 A or AA violations at 1440 × 900 and 390 × 844.
-- [ ] **HOME-11** (ci) Lighthouse ≥ 95 in all four categories on `/` for the mobile and desktop presets.
+- [x] **HOME-01** The page has one `h1` whose text content is "Hi, I'm David Junior Frontend Developer" (whitespace-normalized).
+- [x] **HOME-02** The subtitle below the h1 equals `profile.tagline`.
+- [x] **HOME-03** "About Me" is a link to `/about` and "View Projects" is a link to `/projects`; both are reachable by Tab in that order after the h1.
+- [x] **HOME-04** The "Latest Project" `h2` is followed by a card showing the featured project's cover image (non-empty `alt`), title, summary, at most 3 tag chips, and a "View Project" link to `/projects/portfolio`.
+- [x] **HOME-05** With an empty project list (fixture), the Latest Project section and heading don't render. (unit, component render)
+- [x] **HOME-06** The "Featured Skills" `h2` is followed by exactly 3 skill cards, matching `getFeaturedSkills()` in order, each with name, category badge and description; skill icons are decorative (`aria-hidden` or empty `alt`).
+- [x] **HOME-07** The h1 has no reveal/animation class and is visible in the first rendered frame (opacity 1 at `DOMContentLoaded`).
+- [x] **HOME-08** At 1440 × 900 the skills grid shows 3 columns; at 768 × 1024, 2 columns; at 390 × 844, 1 column (by comparing card `offsetTop` values).
+- [x] **HOME-09** At 390 × 844 the hero buttons are stacked, and nothing overflows horizontally.
+- [x] **HOME-10** axe reports no WCAG 2.0/2.1/2.2 A or AA violations at 1440 × 900 and 390 × 844.
+- [x] **HOME-11** (ci) Lighthouse ≥ 95 in all four categories on `/` for the mobile and desktop presets.
