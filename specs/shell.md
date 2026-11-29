@@ -1,7 +1,7 @@
 # App shell: navigation, footer, global behavior
 
 Applies to every page. Design: sidebar and footer on all PNGs. Components: design-system.md → Sidebar, Top bar + drawer, Footer, Focus ring, Skip link.
-Decisions: D-14, D-15, D-16, D-22.
+Decisions: D-14, D-15, D-16, D-22, D-41, D-42.
 
 ## Layout
 
@@ -67,12 +67,12 @@ and they keep running as pages are added (D-41).
 
 ## Acceptance criteria
 
-All (e2e) unless marked otherwise. "Every page" means `/`, `/projects`, `/projects/portfolio`, `/about`, `/contact`, and a 404 URL.
+All (e2e) unless marked otherwise. "Every page" is defined in Testing scope above (the `SHELL_PAGES` registry); the full set will be `/`, `/projects`, `/projects/portfolio`, `/about`, `/contact` and the 404 URLs.
 
 - [ ] **SHELL-01** Every page has `lang="en"`, exactly one `main`, one `nav` named "Main", one `contentinfo` footer, and exactly one `h1`.
 - [ ] **SHELL-02** On every page the first Tab press focuses a visible "Skip to content" link; activating it moves focus to `#main-content`.
 - [ ] **SHELL-03** At 1440 × 900 the sidebar shows the avatar, "David Katrinka", and links "Home", "Projects", "About me", "Contact" in that order with hrefs `/`, `/projects`, `/about`, `/contact`.
-- [ ] **SHELL-04** On each route exactly one nav link has `aria-current="page"`: Home on `/`, Projects on `/projects` and `/projects/portfolio`, About me on `/about`, Contact on `/contact`; none on the 404 page.
+- [ ] **SHELL-04** On each registered page exactly one nav link has `aria-current="page"`: Home on `/`, Projects on `/projects` and `/projects/portfolio`, About me on `/about`, Contact on `/contact`; none on the 404 page.
 - [ ] **SHELL-05** At ≥ 1024 the collapse button has the accessible name "Collapse sidebar" with `aria-expanded="true"`; after activation it is named "Expand sidebar" with `aria-expanded="false"`, the sidebar is 72 px wide, and each nav link still has its label as its accessible name.
 - [ ] **SHELL-06** After collapsing and reloading, the sidebar is collapsed at `DOMContentLoaded` (the state attribute is already on `<html>` before hydration).
 - [ ] **SHELL-07** In the collapsed rail, hovering or focusing a nav link shows a tooltip with its label.
