@@ -38,11 +38,13 @@ function fakeClock() {
   };
 }
 
-function statusClient(statuses: string[]) {
+/** Plays back statuses; an Error entry is thrown instead of returned. The last entry repeats. */
+function statusClient(statuses: Array<string | Error>) {
   const queue = [...statuses];
-  let last = "";
+  let last: string | Error = "";
   const nextStatus = async () => {
     last = queue.shift() ?? last;
+    if (last instanceof Error) throw last;
     return last;
   };
   return {
@@ -97,6 +99,13 @@ describe("createCoolifyClient", () => {
     const forbidden = (await client.getApplicationStatus("app-1").catch((caught: unknown) => caught)) as Error;
     expect(forbidden.message).toMatch(/permission|API access/i);
     expect(forbidden.message).not.toContain(TOKEN);
+  });
+
+  it("OPS-03: every request has a timeout", async () => {
+    const { fetch, calls } = fakeFetch([{ status: 200, body: { status: "queued" } }]);
+    const client = createCoolifyClient({ baseUrl: "https://coolify.test", token: TOKEN, fetch });
+    await client.getDeploymentStatus("dep-1");
+    expect(calls[0].init?.signal).toBeInstanceOf(AbortSignal);
   });
 
   it("OPS-03: status reads use the deployment and application endpoints", async () => {
@@ -162,6 +171,34 @@ describe("waitForDeployment", () => {
     expect(clock.sleeps).toHaveLength(1);
   });
 
+  it("OPS-03: waitForDeployment rides out network errors and 5xx", async () => {
+    const clock = fakeClock();
+    await waitForDeployment({
+      client: statusClient([new TypeError("fetch failed"), new CoolifyApiError(502, "bad gateway"), "finished"]),
+      deploymentUuid: "dep-1",
+      intervalMs: 10_000,
+      timeoutMs: 1_200_000,
+      ...clock,
+      log: silent,
+    });
+    expect(clock.sleeps).toEqual([10_000, 10_000]);
+  });
+
+  it("OPS-03: waitForDeployment stops at once on a 4xx answer", async () => {
+    const clock = fakeClock();
+    await expect(
+      waitForDeployment({
+        client: statusClient([new CoolifyApiError(401, "token rejected")]),
+        deploymentUuid: "dep-1",
+        intervalMs: 10_000,
+        timeoutMs: 1_200_000,
+        ...clock,
+        log: silent,
+      }),
+    ).rejects.toThrow("token rejected");
+    expect(clock.sleeps).toEqual([]);
+  });
+
   it("OPS-03: waitForDeployment times out", async () => {
     const clock = fakeClock();
     await expect(
@@ -200,5 +237,18 @@ describe("waitForHealthy", () => {
         log: silent,
       }),
     ).rejects.toThrow(/running:unhealthy/);
+  });
+
+  it("OPS-06: waitForHealthy rides out a network error", async () => {
+    const clock = fakeClock();
+    await waitForHealthy({
+      client: statusClient([new TypeError("fetch failed"), "running:healthy"]),
+      appUuid: "app-1",
+      intervalMs: 5_000,
+      timeoutMs: 180_000,
+      ...clock,
+      log: silent,
+    });
+    expect(clock.sleeps).toEqual([5_000]);
   });
 });

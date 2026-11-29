@@ -106,7 +106,21 @@ jobs:
           curl --fail-with-body -sS --retry 6 --retry-delay 5 --retry-all-errors \
             -H "Authorization: Bearer $COOLIFY_API_TOKEN" "$COOLIFY_API_URL/api/v1/version"
 
+      # Coolify builds the branch head, not github.sha. If main has moved on, deploying now would ship a commit whose
+      # own verify on main hasn't passed (D-17). The newer run is queued behind this one and deploys it instead.
+      - name: Check this commit is still main's head
+        id: main-head
+        run: |
+          main_head="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [ "$main_head" = "$GITHUB_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::main is at $main_head, not $GITHUB_SHA. Skipping; the newer run deploys main."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy
+        if: steps.main-head.outputs.current == 'true'
         env:
           COOLIFY_API_URL: ${{ secrets.COOLIFY_API_URL }}
           COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
@@ -114,6 +128,7 @@ jobs:
         run: node scripts/deploy/deploy.ts
 
       - name: Smoke check
+        if: steps.main-head.outputs.current == 'true'
         env:
           SITE_URL: https://davidkatrinka.com
           EXPECTED_COMMIT: ${{ github.sha }}

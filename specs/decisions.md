@@ -179,6 +179,13 @@ first, then the affected specs (see CLAUDE.md).
   - The API is reached over plain HTTP on the VPS's tailnet port 8000. WireGuard already encrypts it, so `tailscale serve` would add a
     moving part for no gain. **Allowed IPs** stays empty: port 8000 is unreachable off the tailnet, and the ACL is the boundary.
   - `verify` doesn't build the Docker image. A failed Coolify build keeps the old container running and turns the deploy job red.
+  - Coolify deploys the branch head, not a given commit. So right before the deploy call, the job checks with
+    `git ls-remote` that `main` still points at `github.sha`. If not, it skips the deploy and the smoke check, because the newer
+    run is queued behind it (workflow concurrency) and deploys `main` after its own `verify`. This keeps D-17's "a red build never
+    deploys" except for a seconds-wide race. Pinning Coolify's `git_commit_sha` per deploy would close that race too, but needs
+    the token's `write` permission.
+  - While polling, network errors, timeouts and 5xx are retried until the deadline (a busy VPS mid-build). Coolify's 4xx answers
+    stop the job at once. Every API request times out after 15 s.
 
 ### D-17 CI/CD: GitHub Actions verifies; deploy over Tailscale via the Coolify API; Coolify builds, David
 - **Alternatives:** Coolify auto-deploy via GitHub webhook (needs a public webhook path into Coolify and deploys even when CI is red);

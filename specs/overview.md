@@ -153,7 +153,8 @@ because pages are prerendered.
    because the VPS node is untagged.
 3. It calls `POST /api/v1/deploy?uuid=<app uuid>&force=false` with `Authorization: Bearer <token>`, polls
    `GET /api/v1/deployments/{deployment_uuid}` until the deployment finishes, then requires a healthy application status (D-45).
-4. Coolify builds the image from the branch head and swaps the container.
+4. Coolify builds the image from the branch head and swaps the container. Because it builds the head, not `github.sha`, the job
+   first checks that `main` still points at its commit, and skips otherwise (D-45).
 5. The smoke check (OPS-10) requires the public site to serve that commit over valid TLS.
 
 GitHub **environment `production`** (deployment branches: `main` only) secrets: `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET`,
@@ -214,9 +215,10 @@ Workflow `ci.yml`, triggered on `pull_request` and on `push` to `main`. Its step
   - Both run with a local mock server (`tests/mock-server`) that stands in for the Telegram API and for Umami (`/script.js` returns an empty
     script, `/api/send` returns 200). This avoids console errors that would cost Best Practices points.
   - `verify` builds with `SOURCE_COMMIT=${{ github.sha }}`, so the OPS-03 version meta is tested.
-- **deploy**: `needs: verify`, only on `push` to `main`, `concurrency: deploy` (no parallel deploys, none cancelled),
-  `environment: production`. Steps: tailnet join (`tag:ci`) → Coolify API reachability check → `scripts/deploy/deploy.ts`
-  (trigger, wait for finished, wait for healthy) → `scripts/deploy/smoke.ts` (OPS-10).
+- **deploy**: `needs: verify`, only on `push` to `main`, `concurrency: deploy` (no parallel deploys; a running deploy is never
+  cancelled, a superseded pending one is), `environment: production`. Steps: tailnet join (`tag:ci`) → Coolify API reachability
+  check → **main-head guard** (if `main` no longer points at this run's commit, skip deploy and smoke check; the newer run deploys,
+  D-45) → `scripts/deploy/deploy.ts` (trigger, wait for finished, wait for healthy) → `scripts/deploy/smoke.ts` (OPS-10).
 
 Lighthouse CI covers `/`, `/projects`, `/projects/portfolio`, `/about`, `/contact` and a 404 URL, each with the
 mobile and desktop presets, asserting ≥ 0.95 for Performance, Accessibility, Best Practices and SEO. The 404 URL

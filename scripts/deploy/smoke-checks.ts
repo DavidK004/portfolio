@@ -1,6 +1,9 @@
 // Post-deploy smoke check of the public site (OPS-10, OPS-03). Plain `node`, no dependencies.
 // Global fetch verifies TLS (chain, expiry, hostname), so a fetch that resolves means the certificate is valid.
 import type { FetchLike } from "./coolify.ts";
+import { describeFetchError } from "./fetch-errors.ts";
+
+export { describeFetchError };
 
 const VERSION_META = /<meta name="version" content="([^"]*)"/;
 const COMMIT_SHA = /^[0-9a-f]{7,40}$/;
@@ -14,12 +17,6 @@ export function readVersionMeta(html: string): string | null {
 export function isSameCommit(deployed: string | null, expected: string): boolean {
   if (deployed === null || !COMMIT_SHA.test(deployed)) return false;
   return expected.toLowerCase().startsWith(deployed);
-}
-
-export function describeFetchError(error: unknown): string {
-  if (!(error instanceof Error)) return String(error);
-  const code = (error.cause as { code?: unknown } | undefined)?.code;
-  return typeof code === "string" ? `${error.message} (${code})` : error.message;
 }
 
 export function redirectProblem(

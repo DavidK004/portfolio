@@ -2,6 +2,7 @@
 // Usage: COOLIFY_API_URL=… COOLIFY_API_TOKEN=… COOLIFY_APP_UUID=… node scripts/deploy/deploy.ts
 import { setTimeout as sleep } from "node:timers/promises";
 import { createCoolifyClient, waitForDeployment, waitForHealthy } from "./coolify.ts";
+import { describeFetchError } from "./fetch-errors.ts";
 
 const REQUIRED = ["COOLIFY_API_URL", "COOLIFY_API_TOKEN", "COOLIFY_APP_UUID"] as const;
 
@@ -26,6 +27,6 @@ try {
   await waitForHealthy({ client, appUuid, intervalMs: 5_000, timeoutMs: 3 * 60_000, ...clock });
   console.log("Deployment finished and the application is healthy.");
 } catch (error) {
-  console.error(error instanceof Error ? error.message : String(error));
+  console.error(describeFetchError(error));
   process.exit(1);
 }

@@ -2,7 +2,15 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 
-type Step = { name?: string; uses?: string; run?: string; with?: Record<string, string>; env?: Record<string, string> };
+type Step = {
+  id?: string;
+  if?: string;
+  name?: string;
+  uses?: string;
+  run?: string;
+  with?: Record<string, string>;
+  env?: Record<string, string>;
+};
 type Job = {
   needs?: string | string[];
   if?: string;
@@ -44,6 +52,17 @@ describe("CI workflow", () => {
 
   it("OPS-03: verify builds with the commit SHA", () => {
     expect(verify.env?.SOURCE_COMMIT).toBe("${{ github.sha }}");
+  });
+
+  it("OPS-02: a run whose commit is no longer main's head skips deploy and smoke check", () => {
+    const guardIndex = deploy.steps.findIndex((step) => step.id === "main-head");
+    const deployIndex = deploy.steps.findIndex((step) => step.run === "node scripts/deploy/deploy.ts");
+    expect(guardIndex).toBeGreaterThan(-1);
+    expect(guardIndex).toBe(deployIndex - 1);
+    expect(deploy.steps[guardIndex].run).toContain("git ls-remote");
+    for (const step of deploy.steps.slice(deployIndex)) {
+      expect(step.if).toBe("steps.main-head.outputs.current == 'true'");
+    }
   });
 
   it("OPS-10: deploy ends with the smoke check", () => {

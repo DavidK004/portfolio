@@ -1,5 +1,6 @@
 // Coolify v4 API client for the deploy job (overview.md → Deploy trigger, D-45).
 // Runs under plain `node` (type stripping), so only erasable TypeScript and no dependencies.
+import { describeFetchError } from "./fetch-errors.ts";
 
 export type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
 
@@ -38,6 +39,9 @@ function describeFailure(status: number, path: string): string {
   return `Coolify returned ${status} for ${path}.`;
 }
 
+// A hung request must not outlive the poll deadline (undici's own default is 300 s).
+const REQUEST_TIMEOUT_MS = 15_000;
+
 export function createCoolifyClient(options: { baseUrl: string; token: string; fetch: FetchLike }): CoolifyClient {
   const baseUrl = options.baseUrl.replace(/\/+$/, "");
 
@@ -45,6 +49,7 @@ export function createCoolifyClient(options: { baseUrl: string; token: string; f
     const response = await options.fetch(`${baseUrl}${path}`, {
       method,
       headers: { Authorization: `Bearer ${options.token}`, Accept: "application/json" },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     if (!response.ok) throw new CoolifyApiError(response.status, describeFailure(response.status, path));
     return response.json();
@@ -83,14 +88,37 @@ export function isHealthyApplicationStatus(status: string): boolean {
   return status === "running:healthy";
 }
 
+/**
+ * Coolify's own 4xx answers (bad token, missing permission, unknown uuid) are final. Network errors, timeouts and 5xx
+ * from a VPS busy building are retried until the poll deadline, so one blip can't fail a deploy that succeeds.
+ */
+async function readStatusOrRetry(read: () => Promise<string>, label: string, log: PollOptions["log"]) {
+  try {
+    return await read();
+  } catch (error) {
+    if (error instanceof CoolifyApiError && error.status < 500) throw error;
+    log(`${label}: ${describeFetchError(error)} (retrying)`);
+    return null;
+  }
+}
+
 export async function waitForDeployment(options: PollOptions & { deploymentUuid: string }): Promise<void> {
   const deadline = options.now() + options.timeoutMs;
+  const label = `deployment ${options.deploymentUuid}`;
+  let status = "(none yet)";
   for (;;) {
-    const status = await options.client.getDeploymentStatus(options.deploymentUuid);
-    options.log(`deployment ${options.deploymentUuid}: ${status}`);
-    const outcome = classifyDeploymentStatus(status);
-    if (outcome === "succeeded") return;
-    if (outcome === "failed") throw new Error(`Deployment ${options.deploymentUuid} ended with status "${status}".`);
+    const read = await readStatusOrRetry(
+      () => options.client.getDeploymentStatus(options.deploymentUuid),
+      label,
+      options.log,
+    );
+    if (read !== null) {
+      status = read;
+      options.log(`${label}: ${status}`);
+      const outcome = classifyDeploymentStatus(status);
+      if (outcome === "succeeded") return;
+      if (outcome === "failed") throw new Error(`Deployment ${options.deploymentUuid} ended with status "${status}".`);
+    }
     if (options.now() + options.intervalMs > deadline) {
       throw new Error(`Deployment ${options.deploymentUuid} timed out (last status "${status}").`);
     }
@@ -100,10 +128,19 @@ export async function waitForDeployment(options: PollOptions & { deploymentUuid:
 
 export async function waitForHealthy(options: PollOptions & { appUuid: string }): Promise<void> {
   const deadline = options.now() + options.timeoutMs;
+  const label = `application ${options.appUuid}`;
+  let status = "(none yet)";
   for (;;) {
-    const status = await options.client.getApplicationStatus(options.appUuid);
-    options.log(`application ${options.appUuid}: ${status}`);
-    if (isHealthyApplicationStatus(status)) return;
+    const read = await readStatusOrRetry(
+      () => options.client.getApplicationStatus(options.appUuid),
+      label,
+      options.log,
+    );
+    if (read !== null) {
+      status = read;
+      options.log(`${label}: ${status}`);
+      if (isHealthyApplicationStatus(status)) return;
+    }
     if (options.now() + options.intervalMs > deadline) {
       throw new Error(`Application ${options.appUuid} did not become healthy in time (last status "${status}").`);
     }
