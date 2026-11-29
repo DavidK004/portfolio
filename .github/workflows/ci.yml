@@ -19,6 +19,8 @@ jobs:
     name: verify
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    env:
+      SOURCE_COMMIT: ${{ github.sha }} # rendered as <meta name="version"> (OPS-03)
     steps:
       - uses: actions/checkout@v7
 

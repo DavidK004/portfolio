@@ -6,6 +6,7 @@ import { NavList } from "@/components/shell/nav-list";
 import { ProfileHeader } from "@/components/shell/profile-header";
 import { SkipLink } from "@/components/shell/skip-link";
 import { Sidebar } from "@/components/shell/sidebar";
+import { buildVersion } from "@/lib/build-version";
 import { getProfile, getProjects } from "@/lib/content";
 import { sidebarInitScript } from "@/lib/shell/sidebar-state";
 import { rootTitle } from "@/lib/shell/titles";
@@ -25,6 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: rootTitle(profile),
     description: profile.tagline,
+    other: { version: buildVersion({ SOURCE_COMMIT: process.env.SOURCE_COMMIT }) },
   };
 }
 
