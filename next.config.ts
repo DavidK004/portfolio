@@ -1,5 +1,6 @@
 import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
+import { fileURLToPath } from "node:url";
 import { securityHeaderRoutes } from "./src/lib/security-headers.ts";
 
 const nextConfig: NextConfig = {
@@ -10,8 +11,8 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
-  // Runtime 404s for unknown slugs stay in the bounded in-memory cache instead of filling the disk (D-47).
-  experimental: { isrFlushToDisk: false },
+  // Next's filesystem ISR cache minus not-found responses, so unknown slugs can't fill the disk (D-47).
+  cacheHandler: fileURLToPath(new URL("./src/server/isr-cache-handler.ts", import.meta.url)),
   turbopack: {
     rules: {
       "*.css": {

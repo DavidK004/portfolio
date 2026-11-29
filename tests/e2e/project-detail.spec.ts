@@ -6,8 +6,12 @@ import { expectNoAxeViolations } from "./support/axe";
 const PATH = "/projects/portfolio";
 
 // The launch project's source decides which optional parts render (project-detail.md → Behavior).
+// Only the frontmatter export is searched, so body text mentioning "live:" can't trip it.
 const source = readFileSync(join(process.cwd(), "content/projects/portfolio.mdx"), "utf8");
-const hasLiveLink = /\blive:/.test(source);
+const frontmatter = /^export const frontmatter = \{[\s\S]*?^\};/m.exec(source)?.[0];
+if (frontmatter === undefined)
+  throw new Error("content/projects/portfolio.mdx has no `export const frontmatter = {…};` block");
+const hasLiveLink = /\blive:/.test(frontmatter);
 
 // The More Projects grid switches on and off with the number of project files, as on /projects.
 const projectCount = readdirSync(join(process.cwd(), "content/projects")).filter((name) =>
@@ -32,13 +36,22 @@ test("DETAIL-01: an unknown slug responds 404 with the not-found page", async ({
   const apiResponse = await request.get(`/projects/${UNKNOWN_SLUGS[1]}`);
   expect(apiResponse.status()).toBe(404);
 
+  // The ISR cache handler that skips 404s (D-47) must leave the image optimizer's own disk cache alone.
+  await page.goto(PATH);
+  const imageUrl = await page.getByRole("list", { name: "Gallery" }).locator("img").first().getAttribute("src");
+  expect(imageUrl).toMatch(/^\/_next\/image\?/);
+  expect((await request.get(imageUrl!)).status()).toBe(200);
+  const repeatImageResponse = await request.get(imageUrl!);
+  expect(repeatImageResponse.headers()["x-nextjs-cache"]).toBe("HIT");
+
   // Nothing is written for an unknown slug, so random slugs can't fill the disk (DETAIL-12, D-47). The whole server
   // directory is searched, so both the prerender output and the request-time route cache are covered.
   expect(existsSync(join(STANDALONE_SERVER_DIR, "app/projects/portfolio.html"))).toBe(true);
-  const written = readdirSync(STANDALONE_SERVER_DIR, { recursive: true, encoding: "utf8" }).filter((entry) =>
-    entry.split(sep).some((segment) => UNKNOWN_SLUGS.some((slug) => segment.startsWith(slug))),
-  );
-  expect(written).toEqual([]);
+  const unknownSlugEntries = () =>
+    readdirSync(STANDALONE_SERVER_DIR, { recursive: true, encoding: "utf8" }).filter((entry) =>
+      entry.split(sep).some((segment) => UNKNOWN_SLUGS.some((slug) => segment.startsWith(slug))),
+    );
+  await expect.poll(unknownSlugEntries, { timeout: 2000 }).toEqual([]);
 });
 
 test("DETAIL-02: h1 is the project title, followed by the summary", async ({ page }) => {
