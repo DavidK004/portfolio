@@ -229,15 +229,15 @@ Dependabot: weekly updates for npm and GitHub Actions.
 ## Pipeline acceptance criteria
 
 - [x] **OPS-01** A pull request into `main` cannot be merged unless the `verify` job is green (branch protection).
-- [ ] **OPS-02** A push to `main` whose `verify` job fails does not start a deployment.
-- [ ] **OPS-03** A green `verify` on `main` triggers exactly one Coolify deployment, and the deployed container serves that commit (a build SHA is exposed, e.g. in a `<meta name="version">` tag).
+- [x] **OPS-02** A push to `main` whose `verify` job fails does not start a deployment. *(Verified 2026-11-29: `tests/unit/ci-workflow.test.ts` pins `needs: verify` + push-to-main; PR runs show `deploy` skipped.)*
+- [x] **OPS-03** A green `verify` on `main` triggers exactly one Coolify deployment, and the deployed container serves that commit (a build SHA is exposed, e.g. in a `<meta name="version">` tag). *(Verified 2026-11-29: merge of PR #8 (`96fffe9`) produced one API deployment in Coolify, and the site's version meta equals that commit.)*
 - [ ] **OPS-04** From a host outside the tailnet, a TCP scan of the VPS shows only ports 22, 80 and 443 open, and an SSH attempt with `-o PreferredAuthentications=none` is refused with `Permission denied (publickey)` (no password or keyboard-interactive method offered).
 - [ ] **OPS-05** The Coolify dashboard and Umami dashboard cannot be reached from outside the tailnet, and can be reached from inside it.
-- [ ] **OPS-06** The portfolio container runs as a non-root user, and its Docker healthcheck reports healthy after deploy.
+- [x] **OPS-06** The portfolio container runs as a non-root user, and its Docker healthcheck reports healthy after deploy. *(Verified 2026-11-29: image runs as `node`, uid 1000; Coolify gated the swap on the Dockerfile `HEALTHCHECK`, and the deploy job waits for `running:healthy`.)*
 - [x] **OPS-07** Responses from the site include the security headers listed above (HSTS only once on HTTPS). *(Verified on the pre-launch and launch builds; re-check HSTS on `https://davidkatrinka.com` at launch.)*
 - [x] **OPS-08** Lighthouse CI fails the build if any covered URL scores below 95 in any asserted category, on either preset.
 - [ ] **OPS-09** On the VPS, `unattended-upgrades` is enabled for the security pocket (`/etc/apt/apt.conf.d/20auto-upgrades` has `Unattended-Upgrade "1"`), and `sshd -T` reports `passwordauthentication no` and `kbdinteractiveauthentication no`.
-- [ ] **OPS-10** After every deploy, the deploy job fails unless `https://davidkatrinka.com/` returns 200 over a certificate valid for the name, its `<meta name="version">` equals the deployed commit, `https://www.davidkatrinka.com/` redirects permanently (301/308) to `https://davidkatrinka.com/`, and `http://davidkatrinka.com/` redirects to HTTPS.
+- [x] **OPS-10** After every deploy, the deploy job fails unless `https://davidkatrinka.com/` returns 200 over a certificate valid for the name, its `<meta name="version">` equals the deployed commit, `https://www.davidkatrinka.com/` redirects permanently (301/308) to `https://davidkatrinka.com/`, and `http://davidkatrinka.com/` redirects to HTTPS. *(Verified 2026-11-29 on the first automated deploy, `96fffe9`: 200, Let's Encrypt cert, version meta, 301 for `www` and `http`.)*
 
 ## Foundation acceptance criteria (step 0)
 

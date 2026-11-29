@@ -20,6 +20,10 @@ Inside the normal shell (sidebar/top bar and footer). No nav item is marked curr
 - `<meta name="robots" content="noindex">` always, regardless of `ALLOW_INDEXING`.
 - Title: "Page not found · David Katrinka".
 - Add `/this-page-does-not-exist` and `/projects/does-not-exist` to `SHELL_PAGES` with `currentNav: null`.
+- Replaces Next's built-in 404, whose inline `<style>` sets `body{color:#000;background:#fff}` (and white on black in dark mode).
+  Seen 2026-11-29 on the deployed site: after a client-side navigation home → 404 → back, home kept that body styling (white text,
+  black background). The custom page must not ship global `body` styles. Add an e2e regression test: navigate `/` → a 404 URL via a
+  nav link → back, and assert `body`'s computed `background-color` and `color` equal the values on a fresh load of `/`.
 
 ## Responsive rules
 
