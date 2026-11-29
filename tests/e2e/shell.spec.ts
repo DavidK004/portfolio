@@ -554,14 +554,21 @@ for (const shellPage of SHELL_PAGES) {
 type TargetSize = { label: string; width: number; height: number };
 
 // Every visible link and button in `scope`. Elements ≤ 1 px wide are the visually hidden skip link (or not rendered).
+// Inline links inside MDX prose are left out too: WCAG 2.5.8's Inline exception covers targets in a sentence, whose
+// size is set by the line height of the surrounding text.
 function targetSizes(scope: Locator): Promise<TargetSize[]> {
   return scope.locator("a, button").evaluateAll((elements) =>
     elements
       .map((element) => {
         const box = element.getBoundingClientRect();
-        return { label: element.outerHTML.slice(0, 80), width: box.width, height: box.height };
+        return {
+          label: element.outerHTML.slice(0, 80),
+          width: box.width,
+          height: box.height,
+          inlineInProse: getComputedStyle(element).display === "inline" && element.closest("[data-prose]") !== null,
+        };
       })
-      .filter(({ width }) => width > 1),
+      .filter(({ width, inlineInProse }) => width > 1 && !inlineInProse),
   );
 }
 

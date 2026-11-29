@@ -9,4 +9,5 @@ export type ShellPage = {
 export const SHELL_PAGES: ShellPage[] = [
   { path: "/", title: "David Katrinka · Junior Frontend Developer", currentNav: "Home" },
   { path: "/projects", title: "Projects · David Katrinka", currentNav: "Projects" },
+  { path: "/projects/portfolio", title: "Portfolio · David Katrinka", currentNav: "Projects" },
 ];
