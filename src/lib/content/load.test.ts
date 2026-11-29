@@ -6,6 +6,7 @@ const overrides = vi.hoisted(() => ({
   skills: undefined as unknown,
   projectFrontmatter: undefined as unknown,
   projectFileNameProblems: undefined as string[] | undefined,
+  projectMdxText: undefined as string | undefined,
 }));
 
 vi.mock("../../../content/profile", async (importOriginal) => {
@@ -39,6 +40,7 @@ vi.mock("./projects", async (importOriginal) => {
       return (await actual.readProjectSources()).map((projectSource) => ({
         ...projectSource,
         frontmatter: overrides.projectFrontmatter ?? projectSource.frontmatter,
+        mdxText: overrides.projectMdxText ?? projectSource.mdxText,
       }));
     },
   };
@@ -58,6 +60,18 @@ describe("loadContent", () => {
     overrides.skills = undefined;
     overrides.projectFrontmatter = undefined;
     overrides.projectFileNameProblems = undefined;
+    overrides.projectMdxText = undefined;
+  });
+
+  it("DETAIL-05: a project body with an h1 or h2 heading fails the load, naming the file", async () => {
+    overrides.projectMdxText = "export const frontmatter = {};\n\n## About\n";
+    const { loadContent, ContentValidationError } = await freshLoader();
+
+    const error: unknown = await loadContent().catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(ContentValidationError);
+    const { problems } = error as InstanceType<typeof ContentValidationError>;
+    expect(problems).toEqual([expect.stringMatching(/^content\/projects\/portfolio\.mdx: line 3: /)]);
   });
 
   it("Review Focus: one failure lists the problems of every invalid source", async () => {

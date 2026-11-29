@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { slugFromFileName, slugsFromFileNames } from "./projects";
+import { findBodyHeadingProblems, slugFromFileName, slugsFromFileNames } from "./projects";
 import { ContentValidationError } from "./validate";
 
 describe("slugFromFileName", () => {
@@ -41,5 +41,35 @@ describe("MDX pipeline", () => {
     const fixture = await import("../../../tests/fixtures/mdx-pipeline.mdx");
     expect((fixture.frontmatter as { title: string }).title).toBe("Fixture");
     expect(typeof fixture.default).toBe("function");
+  });
+});
+
+describe("findBodyHeadingProblems", () => {
+  const SOURCE = "content/projects/example.mdx";
+
+  it("DETAIL-05: ### and deeper headings are allowed", () => {
+    expect(
+      findBodyHeadingProblems(SOURCE, "export const frontmatter = {};\n\n### Goal\n\nText\n\n#### Detail\n"),
+    ).toEqual([]);
+  });
+
+  it.each(["# Title", "## Section", "  ## Indented", "##"])(
+    "DETAIL-05: a body heading %j fails, naming the file and line",
+    (heading) => {
+      const problems = findBodyHeadingProblems(SOURCE, `export const frontmatter = {};\n\n${heading}\n\nText\n`);
+      expect(problems).toHaveLength(1);
+      expect(problems[0]).toContain(`${SOURCE}: line 3`);
+    },
+  );
+
+  it("DETAIL-05: # lines inside fenced code blocks are ignored", () => {
+    const body = ["```sh", "# a shell comment", "```", "", "~~~~", "## not a heading", "```", "~~~~", "#hashtag"].join(
+      "\n",
+    );
+    expect(findBodyHeadingProblems(SOURCE, body)).toEqual([]);
+  });
+
+  it("DETAIL-05: every offending line is reported", () => {
+    expect(findBodyHeadingProblems(SOURCE, "# One\n\n## Two\n")).toHaveLength(2);
   });
 });
