@@ -19,6 +19,8 @@ jobs:
     name: verify
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    env:
+      SOURCE_COMMIT: ${{ github.sha }} # rendered as <meta name="version"> (OPS-03)
     steps:
       - uses: actions/checkout@v7
 
@@ -66,3 +68,68 @@ jobs:
             .lighthouseci/
           if-no-files-found: ignore
           retention-days: 14
+
+  # Deploys a green main over Tailscale via the Coolify API (overview.md → Deployment, D-17, D-45).
+  # Secrets live in the `production` environment, which only main can use.
+  deploy:
+    name: deploy
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: https://davidkatrinka.com
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+
+      # The deploy scripts use only Node built-ins, so no pnpm install.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Join tailnet (ephemeral, tag:ci)
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: Check Coolify API is reachable
+        env:
+          COOLIFY_API_URL: ${{ secrets.COOLIFY_API_URL }}
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+        run: |
+          curl --fail-with-body -sS --retry 6 --retry-delay 5 --retry-all-errors \
+            -H "Authorization: Bearer $COOLIFY_API_TOKEN" "$COOLIFY_API_URL/api/v1/version"
+
+      # Coolify builds the branch head, not github.sha. If main has moved on, deploying now would ship a commit whose
+      # own verify on main hasn't passed (D-17). The newer run is queued behind this one and deploys it instead.
+      - name: Check this commit is still main's head
+        id: main-head
+        run: |
+          main_head="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [ "$main_head" = "$GITHUB_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::main is at $main_head, not $GITHUB_SHA. Skipping; the newer run deploys main."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy
+        if: steps.main-head.outputs.current == 'true'
+        env:
+          COOLIFY_API_URL: ${{ secrets.COOLIFY_API_URL }}
+          COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+          COOLIFY_APP_UUID: ${{ secrets.COOLIFY_APP_UUID }}
+        run: node scripts/deploy/deploy.ts
+
+      - name: Smoke check
+        if: steps.main-head.outputs.current == 'true'
+        env:
+          SITE_URL: https://davidkatrinka.com
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: node scripts/deploy/smoke.ts

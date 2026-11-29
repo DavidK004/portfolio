@@ -9,7 +9,8 @@ Cross-cutting. Decisions: D-11, D-12, D-13, D-28.
 - **`/sitemap.xml`** (`app/sitemap.ts`): `/`, `/projects`, `/about`, `/contact` and every `/projects/<slug>`, with `lastModified` from the build date
   (projects: `finishedOn ?? startedOn`).
 - **`/robots.txt`** (`app/robots.ts`): with `ALLOW_INDEXING=true` → `Allow: /` + `Sitemap: <SITE_URL>/sitemap.xml`; otherwise → `Disallow: /`.
-  With indexing off, every page also gets `<meta name="robots" content="noindex, nofollow">`.
+  With indexing off, every page also gets `<meta name="robots" content="noindex, nofollow">`. Built early, with the deploy walking
+  skeleton (D-44): `src/lib/indexing.ts`, `app/robots.ts`, root layout metadata.
 - **Open Graph / Twitter:** `og:title`, `og:description`, `og:url`, `og:type` (`website`; `article` on projects), `og:image` 1200 × 630 PNG
   generated with `next/og` (dark `base` background, title in `fg`, accent in `primary`, "David Katrinka · Junior Frontend Developer"),
   and `twitter:card=summary_large_image`. One image for each static page and one per project.
@@ -49,7 +50,7 @@ Meta descriptions per page (drafted during implementation from the page specs; y
 
 - [ ] **SEO-01** (e2e) Every indexable page has a unique `<title>`, a `meta[name=description]` of 50–160 characters, and a canonical link equal to `SITE_URL` + its path.
 - [ ] **SEO-02** (e2e) `/sitemap.xml` returns 200 XML listing exactly `/`, `/projects`, `/about`, `/contact` and `/projects/portfolio` (absolute URLs on `SITE_URL`), and no 404 URL.
-- [ ] **SEO-03** (e2e, two builds) With `ALLOW_INDEXING=false`, `/robots.txt` contains `Disallow: /` and every page has a robots `noindex` meta tag; with `ALLOW_INDEXING=true`, robots.txt allows `/`, references the sitemap, and no page except the 404 has `noindex`.
+- [x] **SEO-03** (e2e, two builds) With `ALLOW_INDEXING=false`, `/robots.txt` contains `Disallow: /` and every page has a robots `noindex` meta tag; with `ALLOW_INDEXING=true`, robots.txt allows `/`, references the sitemap, and no page except the 404 has `noindex`.
 - [ ] **SEO-04** (e2e) Every indexable page has `og:title`, `og:description`, `og:url`, `og:image` and `twitter:card`; each `og:image` URL returns 200 `image/png` at 1200 × 630.
 - [ ] **SEO-05** (e2e) `/` and `/about` contain one valid JSON-LD `Person` with `name` "David Katrinka" and `jobTitle` "Junior Frontend Developer"; `/projects/portfolio` contains a `CreativeWork` whose `name` is the project title.
 - [ ] **SEO-06** (ci) Lighthouse SEO ≥ 95 on every indexable page (mobile and desktop) with `ALLOW_INDEXING=true`.

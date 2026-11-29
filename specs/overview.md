@@ -138,18 +138,28 @@ because pages are prerendered.
   `.next/standalone` + `.next/static` + `public` into the runtime stage, run `node server.js` as a non-root user on port 3000,
   with a `HEALTHCHECK` that calls `/` and expects 200.
 - **Auto-deploy on push: off.** Deploys are triggered only by GitHub Actions (D-17).
+- Domains `https://davidkatrinka.com,https://www.davidkatrinka.com`, with www redirect **Redirect to non-www**.
+- Build + runtime variables: `SITE_URL=https://davidkatrinka.com`, `ALLOW_INDEXING=false`.
+- Advanced → Build → **Source commit availability: Available during build**, so `SOURCE_COMMIT` reaches the build and is rendered as
+  `<meta name="version">` (OPS-03).
+- Dashboard **Healthcheck: disabled**, so the Dockerfile `HEALTHCHECK` applies (Coolify's check would replace it, and its HTTP check
+  needs curl, which the slim image lacks; the Dockerfile check uses Node's `fetch`).
 
 ### Deploy trigger (GitHub Actions → Tailscale → Coolify API)
 
 1. The `verify` job (below) passes on a push to `main`.
 2. The `deploy` job runs `tailscale/github-action` with an OAuth client, joining as an **ephemeral** node
-   tagged `tag:ci`. The Tailscale ACL lets `tag:ci` reach only the Coolify host's dashboard/API port.
-3. It calls the Coolify deploy API for the app UUID with an API token (Coolify v4: `GET /api/v1/deploy?uuid=<app uuid>`
-   with `Authorization: Bearer <token>`; verify against the installed version's API docs when implementing OPS-03), and waits for the result.
-4. Coolify builds the image from that commit and swaps the container.
+   tagged `tag:ci`. The Tailscale ACL lets `tag:ci` reach only `tcp:8000` (the Coolify API) on the VPS, through a `hosts` alias,
+   because the VPS node is untagged.
+3. It calls `POST /api/v1/deploy?uuid=<app uuid>&force=false` with `Authorization: Bearer <token>`, polls
+   `GET /api/v1/deployments/{deployment_uuid}` until the deployment finishes, then requires a healthy application status (D-45).
+4. Coolify builds the image from the branch head and swaps the container. Because it builds the head, not `github.sha`, the job
+   first checks that `main` still points at its commit, and skips otherwise (D-45).
+5. The smoke check (OPS-10) requires the public site to serve that commit over valid TLS.
 
-GitHub secrets: `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET`, `COOLIFY_API_URL` (a `*.ts.net` URL),
-`COOLIFY_API_TOKEN`, `COOLIFY_APP_UUID`.
+GitHub **environment `production`** (deployment branches: `main` only) secrets: `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET`,
+`COOLIFY_API_URL` (`http://<vps>.<tailnet>.ts.net:8000`, plain HTTP inside WireGuard), `COOLIFY_API_TOKEN` (permissions `deploy` +
+`read`, scoped to the portfolio app), `COOLIFY_APP_UUID`.
 
 ### Umami
 
@@ -172,13 +182,12 @@ GitHub secrets: `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET`, `COOLIFY_API_URL` (a `*
 
 ### Domain
 
-- **Domain: `davidkatrinka.com`**, bought 2026-11-28 at Cloudflare (registrar + DNS). Nothing configured yet.
+- **Domain: `davidkatrinka.com`**, bought 2026-11-28 at Cloudflare (registrar + DNS).
 - **Cloudflare records are DNS-only (grey cloud), not proxied (D-39).** Coolify's proxy terminates TLS with Let's Encrypt.
-- Until the site is deployed there: it runs on Coolify's generated `sslip.io` URL over HTTP, `SITE_URL` is set
-  to that URL in Coolify (repo default stays `https://portfolio.example`), and `ALLOW_INDEXING=false`.
-- Pointing the domain: A/AAAA records for the apex and `www` point to the VPS (DNS-only); set the domain in Coolify
-  (Let's Encrypt is automatic); `www` 301-redirects to the apex (in Coolify); set `SITE_URL=https://davidkatrinka.com`.
-  The site can run there with `ALLOW_INDEXING=false` while content is unfinished.
+- DNS (2026-11-29): A records `@` and `*` → VPS, DNS-only. The `*` record covers `www`.
+- Deployed straight to the domain with `ALLOW_INDEXING=false` (D-44); the `sslip.io` phase is skipped. The repo default
+  `SITE_URL` stays `https://portfolio.example`; Coolify sets `SITE_URL=https://davidkatrinka.com`.
+- Both hostnames are set on the Coolify application (Let's Encrypt is automatic), and `www` permanently redirects (301/308) to the apex.
 - Launch: set `ALLOW_INDEXING=true`, which also turns on HSTS (D-37).
 - Admin stays on Tailscale permanently. The domain gets no admin subdomains (D-18).
 
@@ -205,7 +214,11 @@ Workflow `ci.yml`, triggered on `pull_request` and on `push` to `main`. Its step
     SEO-06, ANALYTICS-02/04/05) and `pnpm lhci` run against it, so the SEO audit reflects production.
   - Both run with a local mock server (`tests/mock-server`) that stands in for the Telegram API and for Umami (`/script.js` returns an empty
     script, `/api/send` returns 200). This avoids console errors that would cost Best Practices points.
-- **deploy**: `needs: verify`, only on `push` to `main`, `concurrency: deploy` (no parallel deploys).
+  - `verify` builds with `SOURCE_COMMIT=${{ github.sha }}`, so the OPS-03 version meta is tested.
+- **deploy**: `needs: verify`, only on `push` to `main`, `concurrency: deploy` (no parallel deploys; a running deploy is never
+  cancelled, a superseded pending one is), `environment: production`. Steps: tailnet join (`tag:ci`) → Coolify API reachability
+  check → **main-head guard** (if `main` no longer points at this run's commit, skip deploy and smoke check; the newer run deploys,
+  D-45) → `scripts/deploy/deploy.ts` (trigger, wait for finished, wait for healthy) → `scripts/deploy/smoke.ts` (OPS-10).
 
 Lighthouse CI covers `/`, `/projects`, `/projects/portfolio`, `/about`, `/contact` and a 404 URL, each with the
 mobile and desktop presets, asserting ≥ 0.95 for Performance, Accessibility, Best Practices and SEO. The 404 URL
@@ -224,6 +237,7 @@ Dependabot: weekly updates for npm and GitHub Actions.
 - [x] **OPS-07** Responses from the site include the security headers listed above (HSTS only once on HTTPS). *(Verified on the pre-launch and launch builds; re-check HSTS on `https://davidkatrinka.com` at launch.)*
 - [x] **OPS-08** Lighthouse CI fails the build if any covered URL scores below 95 in any asserted category, on either preset.
 - [ ] **OPS-09** On the VPS, `unattended-upgrades` is enabled for the security pocket (`/etc/apt/apt.conf.d/20auto-upgrades` has `Unattended-Upgrade "1"`), and `sshd -T` reports `passwordauthentication no` and `kbdinteractiveauthentication no`.
+- [ ] **OPS-10** After every deploy, the deploy job fails unless `https://davidkatrinka.com/` returns 200 over a certificate valid for the name, its `<meta name="version">` equals the deployed commit, `https://www.davidkatrinka.com/` redirects permanently (301/308) to `https://davidkatrinka.com/`, and `http://davidkatrinka.com/` redirects to HTTPS.
 
 ## Foundation acceptance criteria (step 0)
 
@@ -233,8 +247,8 @@ Dependabot: weekly updates for npm and GitHub Actions.
 
 ## Recommended spec order
 
-content.md → shell.md → home.md → projects.md → project-detail.md → about.md → contact.md → not-found.md →
-seo-analytics.md → OPS criteria above. Work one spec at a time (see CLAUDE.md).
+content.md → shell.md → OPS deployment walking skeleton (OPS-02, -03, -06, -10, plus SEO-03; D-44) → home.md → projects.md → project-detail.md →
+about.md → contact.md → not-found.md → seo-analytics.md → remaining OPS criteria above. Work one spec at a time (see CLAUDE.md).
 
 ## Spec index
 

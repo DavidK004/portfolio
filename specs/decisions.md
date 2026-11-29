@@ -161,6 +161,39 @@ first, then the affected specs (see CLAUDE.md).
   prefetch on for its own item. Until each page lands, its nav link leads to the 404 page (in dev, the client marks the item current on that 404;
   production keeps the prerendered state). This disappears as the pages land.
 
+### D-44 Deployment walking skeleton before the page specs, David
+- **Alternatives:** OPS criteria last, as in the original recommended order; deploy to Coolify's `sslip.io` URL first.
+- **Why:** every later spec then ships through the real pipeline, and DNS, TLS and Coolify problems surface while the app is small.
+  Consequences: the step-0 placeholder home and D-41's nav links to the 404 page are public on `davidkatrinka.com` until the pages land.
+  They're honest but sparse, and not indexed (`ALLOW_INDEXING=false`, D-13). The `sslip.io` phase is skipped.
+  **SEO-03 lands with the walking skeleton** (`robots.txt` + `noindex` meta), because nothing else would keep the public placeholder
+  out of search results. The rest of seo-analytics.md keeps its place in the order. Until SEO-02 lands, the launch build's
+  `robots.txt` points at a `/sitemap.xml` that doesn't exist yet; only CI builds with `ALLOW_INDEXING=true` before then.
+
+### D-45 Deploy job: environment-scoped secrets, POST + polling, health and smoke gates, Proposed
+- **Alternatives:** repository-level secrets; building the Docker image in `verify` too; Coolify's own healthcheck (needs curl or wget in
+  the image); `tailscale serve` HTTPS in front of the Coolify API; a Coolify **Allowed IPs** list.
+- **Why:**
+  - Secrets live in the GitHub environment `production`, limited to `main`, so no other branch's workflow can read them.
+  - The job calls `POST /api/v1/deploy` (the method Coolify's API reference documents), polls `GET /api/v1/deployments/{uuid}` to a
+    terminal status, then requires the application status to be healthy (OPS-06). A smoke check then requires the public site to serve
+    the commit over valid TLS (OPS-10).
+  - The Coolify token has only `deploy` + `read`, is scoped to the portfolio resource, and expires after 1 year.
+  - The API is reached over plain HTTP on the VPS's tailnet port 8000. WireGuard already encrypts it, so `tailscale serve` would add a
+    moving part for no gain. **Allowed IPs** stays empty: port 8000 is unreachable off the tailnet, and the ACL is the boundary.
+  - `verify` doesn't build the Docker image. A failed Coolify build keeps the old container running and turns the deploy job red.
+  - Coolify deploys the branch head, not a given commit. So right before the deploy call, the job checks with
+    `git ls-remote` that `main` still points at `github.sha`. If not, it skips the deploy and the smoke check, because the newer
+    run is queued behind it (workflow concurrency) and deploys `main` after its own `verify`. This keeps D-17's "a red build never
+    deploys" except for a seconds-wide race. Pinning Coolify's `git_commit_sha` per deploy would close that race too, but needs
+    the token's `write` permission.
+  - While polling, network errors, timeouts and 5xx are retried until the deadline (a busy VPS mid-build). Coolify's 4xx answers
+    stop the job at once. Every API request times out after 15 s.
+  - Confirmed on Coolify 4.7.10 (2026-11-29, first deploy by hand): a finished deployment reports `status: "finished"`, the healthy
+    application reports top-level `status: "running:healthy"`, and with the dashboard healthcheck disabled Coolify uses the Dockerfile
+    `HEALTHCHECK` and removes the old container only after the new one is healthy. The `www` → apex and `http` → `https` redirects are
+    301 with **Redirect type: Permanent** (Coolify's default is Temporary).
+
 ### D-17 CI/CD: GitHub Actions verifies; deploy over Tailscale via the Coolify API; Coolify builds, David
 - **Alternatives:** Coolify auto-deploy via GitHub webhook (needs a public webhook path into Coolify and deploys even when CI is red);
   build the image in Actions and push it to GHCR for Coolify to pull (deploys exactly the tested build, but adds registry setup).
