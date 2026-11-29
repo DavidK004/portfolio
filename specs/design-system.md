@@ -200,6 +200,8 @@ summary's bottom. This differs from design/Home.png, which puts the chips beside
 
 Same surface. Cover 16:10, title, summary, first tag chip at bottom-right. The **whole card is one link**: the title link is
 stretched over the card, and the chip is not separately focusable. Hover: border `line-strong`, translateY −2 px (reduced-motion: none).
+Focus: the title link keeps the standard focus ring; the card also gets the hover border and lift (`:has(a:focus-visible)`). Footer: title
+over summary on the left, chip bottom-right. Grid: max 796 px (2 × 348 + 100), column gap 100 px from 768 (PROPOSED below 1440), row gap 24.
 (ESTIMATED: Projects.png.)
 
 ### Skill card
