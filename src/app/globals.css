@@ -108,7 +108,8 @@ html:has(#site-drawer[open]) {
     translate: 0 12px;
   }
 
-  [data-reveal] {
+  /* Only the reveal animates; going pending -> hidden on mount is instant, so nothing fades out. */
+  [data-reveal="revealed"] {
     transition:
       opacity 400ms var(--ease-standard),
       translate 400ms var(--ease-standard);
