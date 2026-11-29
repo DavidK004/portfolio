@@ -38,7 +38,7 @@ describe("sidebarInitScript", () => {
     expect(document.documentElement.hasAttribute("data-js")).toBe(true);
   });
 
-  it("Review Focus: blocked storage doesn't throw", () => {
+  it("SHELL-06: blocked storage doesn't throw", () => {
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
       throw new DOMException("blocked", "SecurityError");
     });
@@ -64,7 +64,7 @@ describe("writeSidebarCollapsed / readSidebarCollapsed", () => {
     expect(readSidebarCollapsed()).toBe(false);
   });
 
-  it("Review Focus: blocked setItem still changes the attribute", () => {
+  it("SHELL-06: blocked setItem still changes the attribute", () => {
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
       throw new DOMException("blocked", "QuotaExceededError");
     });

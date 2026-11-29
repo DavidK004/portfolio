@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-export const REVEAL_THRESHOLD = 0.15;
+// Reveals once the element's top edge is 15% into the viewport, whatever its height (D-43).
+export const REVEAL_ROOT_MARGIN = "0px 0px -15% 0px";
 
-// Fades and lifts its children in once, the first time 15% of them is visible.
+// Fades and lifts its children in once, the first time their top edge is 15% into the viewport.
 // Hidden only while `html[data-js]` is set and motion is allowed (globals.css), so no-JS and reduced motion see everything.
 export function Reveal({ children, className }: { children: ReactNode; className?: string }) {
   const [revealed, setRevealed] = useState(false);
@@ -25,7 +26,7 @@ export function Reveal({ children, className }: { children: ReactNode; className
           observer.disconnect();
         }
       },
-      { threshold: REVEAL_THRESHOLD },
+      { threshold: 0, rootMargin: REVEAL_ROOT_MARGIN },
     );
     observer.observe(wrapper);
     return () => observer.disconnect();

@@ -54,6 +54,13 @@ for (const shellPage of SHELL_PAGES) {
   });
 }
 
+test("SHELL-18: every registry title has the expected shape", () => {
+  for (const { path, title } of SHELL_PAGES) {
+    if (path === "/") expect(title).toBe("David Katrinka · Junior Frontend Developer");
+    else expect(title).toMatch(/^.+ · David Katrinka$/);
+  }
+});
+
 test("SHELL-18: page titles are unique", () => {
   const titles = SHELL_PAGES.map(({ title }) => title);
   expect(new Set(titles).size).toBe(titles.length);
@@ -153,7 +160,7 @@ test("SHELL-07: rail links show their label as a tooltip on hover and keyboard f
   }
 });
 
-test("Review Focus: Esc dismisses a rail tooltip", async ({ page }) => {
+test("SHELL-07: Esc dismisses a rail tooltip", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await collapseSidebar(page);
@@ -176,7 +183,7 @@ test("Review Focus: Esc dismisses a rail tooltip", async ({ page }) => {
   await expect.poll(() => labelWidth(about)).toBeGreaterThan(20);
 });
 
-test("Review Focus: Esc dismisses a hover-only rail tooltip", async ({ page }) => {
+test("SHELL-07: Esc dismisses a hover-only rail tooltip", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await collapseSidebar(page);
@@ -189,7 +196,7 @@ test("Review Focus: Esc dismisses a hover-only rail tooltip", async ({ page }) =
   await expect.poll(() => labelWidth(projects)).toBeLessThanOrEqual(1);
 });
 
-test("Review Focus: a rail tooltip stays while the pointer moves onto it", async ({ page }) => {
+test("SHELL-07: a rail tooltip stays while the pointer moves onto it", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await collapseSidebar(page);
@@ -239,6 +246,32 @@ for (const shellPage of SHELL_PAGES) {
     for (const link of await page.locator('a[href^="mailto:"]').all()) {
       await expect(link).not.toHaveAttribute("target", /.*/);
     }
+  });
+
+  test(`SHELL-14: focused elements aren't hidden under the sticky top bar on ${shellPage.path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(shellPage.path);
+    await page.evaluate(() => {
+      const main = document.querySelector("main")!;
+      const spacer = document.createElement("div");
+      spacer.style.height = "3000px";
+      const target = document.createElement("a");
+      target.id = "far-target";
+      target.href = "#far-target";
+      target.textContent = "Far target";
+      const trailer = document.createElement("div");
+      trailer.style.height = "3000px";
+      main.append(spacer, target, trailer);
+    });
+    await page.evaluate(() => {
+      location.hash = "#far-target";
+    });
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
+    const top = await page.evaluate(() => document.getElementById("far-target")!.getBoundingClientRect().top);
+    expect(top).toBeGreaterThanOrEqual(64);
+    await page.evaluate(() => document.getElementById("far-target")!.focus());
+    const focusedTop = await page.evaluate(() => document.getElementById("far-target")!.getBoundingClientRect().top);
+    expect(focusedTop).toBeGreaterThanOrEqual(64);
   });
 
   for (const viewport of [
@@ -389,7 +422,7 @@ test.describe("top bar and drawer", () => {
     }
   });
 
-  test("Review Focus: Shift+Tab from the first drawer link wraps inside", async ({ page }) => {
+  test("SHELL-09: Shift+Tab from the first drawer link wraps inside", async ({ page }) => {
     await page.goto("/");
     await openDrawer(page);
     const dialog = page.getByRole("dialog", { name: "Menu" });
@@ -489,12 +522,14 @@ test.describe("top bar and drawer", () => {
     }
   });
 
-  test("Review Focus: crossing 1024 px closes the drawer", async ({ page }) => {
+  test("SHELL-10: crossing 1024 px closes the drawer", async ({ page }) => {
     await page.goto("/");
     await openDrawer(page);
     await page.setViewportSize(DESKTOP);
     await expect(page.locator("#site-drawer")).not.toHaveAttribute("open");
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe("hidden");
+    // The menu button is hidden now, so focus moves to the sidebar's current link rather than <body>.
+    await expect(page.locator('#site-sidebar [aria-current="page"]')).toBeFocused();
     await page.locator("#site-sidebar").getByRole("link", { name: "Home" }).click({ timeout: 2000 });
     await expect(page).toHaveURL("/");
   });

@@ -6,7 +6,7 @@ const items = ["first", "middle", "last"];
 test("SHELL-09: Tab on the last item wraps to the first", () =>
   expect(wrapFocusTarget(items, "last", false)).toBe("first"));
 
-test("Review Focus: Shift+Tab on the first item wraps to the last", () =>
+test("SHELL-09: Shift+Tab on the first item wraps to the last", () =>
   expect(wrapFocusTarget(items, "first", true)).toBe("last"));
 
 test("SHELL-09: inside the list the browser moves focus", () => {

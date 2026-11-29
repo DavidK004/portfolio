@@ -1,7 +1,7 @@
 import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-import { Reveal, REVEAL_THRESHOLD } from "./reveal";
+import { Reveal, REVEAL_ROOT_MARGIN } from "./reveal";
 
 type Callback = (entries: Array<{ isIntersecting: boolean }>) => void;
 
@@ -30,14 +30,23 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test("SHELL-15: Reveal starts unrevealed and observes at 15%", () => {
+test("SHELL-15: Reveal starts unrevealed and observes once its top is 15% into the viewport", () => {
   const { container } = render(<Reveal>content</Reveal>);
   const wrapper = container.querySelector("[data-reveal]");
 
   expect(wrapper).toHaveTextContent("content");
   expect(wrapper).not.toHaveAttribute("data-revealed");
-  expect(REVEAL_THRESHOLD).toBe(0.15);
-  expect(observers[0].options?.threshold).toBe(0.15);
+  expect(REVEAL_ROOT_MARGIN).toBe("0px 0px -15% 0px");
+  expect(observers[0].options?.threshold).toBe(0);
+  expect(observers[0].options?.rootMargin).toBe("0px 0px -15% 0px");
+  expect(observers[0].observe).toHaveBeenCalledWith(wrapper);
+});
+
+test("SHELL-15: Reveal disconnects its observer on unmount", () => {
+  const { unmount } = render(<Reveal>content</Reveal>);
+
+  unmount();
+  expect(observers[0].disconnect).toHaveBeenCalled();
 });
 
 test("SHELL-15: Reveal reveals once on intersection", () => {

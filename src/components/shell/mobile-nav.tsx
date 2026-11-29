@@ -35,7 +35,16 @@ export function MobileNav({ header, nav }: { header: ReactNode; nav: ReactNode }
     }
     function handleClose(): void {
       setOpen(false);
-      menuButtonRef.current?.focus();
+      const menuButton = menuButtonRef.current;
+      if (menuButton?.checkVisibility()) {
+        menuButton.focus();
+        return;
+      }
+      // Closed by crossing 1024 px: the menu button is hidden, so land on the sidebar's current (or first) link.
+      const sidebar = document.getElementById("site-sidebar");
+      (
+        sidebar?.querySelector<HTMLElement>('[aria-current="page"]') ?? sidebar?.querySelector<HTMLElement>("a[href]")
+      )?.focus();
     }
     function handleKeyDown(event: KeyboardEvent): void {
       if (event.key !== "Tab" || !dialog) return;
@@ -72,7 +81,7 @@ export function MobileNav({ header, nav }: { header: ReactNode; nav: ReactNode }
 
   return (
     <>
-      <header className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b border-line bg-surface px-4 lg:hidden">
+      <header className="sticky top-0 z-10 flex min-h-16 items-center gap-3 border-b border-line bg-surface px-4 lg:hidden">
         <div className="min-w-0 flex-1">{header}</div>
         <button
           ref={menuButtonRef}

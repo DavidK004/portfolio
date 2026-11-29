@@ -1,4 +1,5 @@
-import { ExternalLink, isHttpsUrl } from "@/components/external-link";
+import { ExternalLink } from "@/components/external-link";
+import { isHttpsUrl } from "@/lib/urls";
 import { uiStrings } from "@/lib/content";
 import type { Profile } from "@/lib/content/shared";
 

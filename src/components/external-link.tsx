@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { uiStrings } from "@/lib/content";
+import { uiStrings } from "@/lib/content/shared";
 
 /** An `https` link that opens in a new tab and says so to screen readers. */
 export function ExternalLink({
@@ -17,8 +17,4 @@ export function ExternalLink({
       <span className="sr-only"> {uiStrings.shell.opensInNewTab}</span>
     </a>
   );
-}
-
-export function isHttpsUrl(value: string): value is `https://${string}` {
-  return value.startsWith("https://");
 }

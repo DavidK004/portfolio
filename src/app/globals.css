@@ -84,13 +84,24 @@
   }
 }
 
+/* Focus Not Obscured (WCAG 2.4.11): keep scrolled-to elements clear of the 64 px sticky top bar. */
+html {
+  scroll-padding-top: 4rem;
+}
+
+@media (width >= 64rem) {
+  html {
+    scroll-padding-top: 1.5rem;
+  }
+}
+
 /* Drawer scroll lock (D-42): no JS needed, the open modal dialog stops the document from scrolling. */
 html:has(#site-drawer[open]) {
   overflow: hidden;
 }
 
 /* Scroll reveal (SHELL-15). Hidden only when JS ran and motion is allowed, so no-JS and reduced motion show everything. */
-@media (prefers-reduced-motion: no-preference) {
+@media screen and (prefers-reduced-motion: no-preference) {
   [data-js] [data-reveal]:not([data-revealed]) {
     opacity: 0;
     translate: 0 12px;
