@@ -549,3 +549,114 @@ for (const shellPage of SHELL_PAGES) {
     expectAtLeast(sidebarTargets, 24);
   });
 }
+
+// SHELL-15 / -16 / -17 / -20: motion, reflow, text spacing and no-JS.
+function maxDurationSeconds(page: Page) {
+  return page.evaluate(() => {
+    const toSeconds = (value: string) =>
+      Math.max(
+        ...value.split(",").map((part) => (part.trim().endsWith("ms") ? parseFloat(part) / 1000 : parseFloat(part))),
+      );
+    let max = 0;
+    for (const element of document.querySelectorAll("*")) {
+      for (const pseudo of [null, "::before", "::after"]) {
+        const style = getComputedStyle(element, pseudo);
+        max = Math.max(max, toSeconds(style.transitionDuration), toSeconds(style.animationDuration));
+      }
+    }
+    return max;
+  });
+}
+
+function revealStates(page: Page) {
+  return page.locator("[data-reveal]").evaluateAll((elements) =>
+    elements.map((element) => {
+      const style = getComputedStyle(element);
+      return { opacity: style.opacity, translate: style.translate };
+    }),
+  );
+}
+
+for (const shellPage of SHELL_PAGES) {
+  for (const viewport of [DESKTOP, MOBILE]) {
+    test(`SHELL-15: reduced motion at ${viewport.width} on ${shellPage.path}`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize(viewport);
+      await page.goto(shellPage.path);
+      if (viewport.width < 1024) await openDrawer(page);
+      expect(await maxDurationSeconds(page)).toBeLessThanOrEqual(0.01);
+      for (const state of await revealStates(page)) {
+        expect(state.opacity).toBe("1");
+        expect(state.translate).toBe("none");
+      }
+    });
+  }
+
+  test(`SHELL-16: no horizontal scroll at 320 px on ${shellPage.path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(shellPage.path);
+    const overflow = () =>
+      page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(await overflow()).toBeLessThanOrEqual(0);
+    await openDrawer(page);
+    expect(await overflow()).toBeLessThanOrEqual(0);
+  });
+
+  for (const viewport of [DESKTOP, MOBILE]) {
+    test(`SHELL-17: text spacing at ${viewport.width} on ${shellPage.path}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto(shellPage.path);
+      await page.addStyleTag({
+        content:
+          "* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }",
+      });
+      const clipped = await page.evaluate(() => {
+        const found: string[] = [];
+        const scopes = document.querySelectorAll("nav, header, footer, main, [role='banner'], [role='contentinfo']");
+        for (const scope of scopes) {
+          for (const element of [scope, ...scope.querySelectorAll("*")]) {
+            if (element.closest(".sr-only") || element.closest("[data-nav-label]")) continue;
+            const style = getComputedStyle(element);
+            const clips = ["hidden", "clip"].some((value) => style.overflowX === value || style.overflowY === value);
+            if (!clips || element.clientWidth <= 1 || element.clientHeight <= 1) continue;
+            if (element.scrollHeight > element.clientHeight + 1) found.push(element.outerHTML.slice(0, 100));
+          }
+        }
+        return found;
+      });
+      expect(clipped).toEqual([]);
+    });
+  }
+
+  test(`SHELL-20: no-JS on ${shellPage.path}`, async ({ browser }) => {
+    const context = await browser.newContext({ viewport: DESKTOP, javaScriptEnabled: false });
+    try {
+      const page = await context.newPage();
+      await page.goto(shellPage.path);
+      await expect(page.locator("html")).not.toHaveAttribute("data-js", /.*/);
+      for (const state of await revealStates(page)) expect(state.opacity).toBe("1");
+      await expect(page.getByRole("button", { name: /sidebar/ })).toBeHidden();
+
+      const links = page.getByRole("navigation", { name: "Main" }).getByRole("link");
+      const hrefs = await links.evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href")));
+      expect(hrefs).toEqual(NAV_LINKS.map(({ href }) => href));
+
+      for (const { href } of NAV_LINKS) {
+        if (!SHELL_PAGES.some((candidate) => candidate.path === href)) continue;
+        await page.goto(shellPage.path);
+        await page.locator(`#site-sidebar a[href="${href}"]`).click();
+        await expect(page).toHaveURL(href);
+      }
+
+      await page.setViewportSize(MOBILE);
+      await page.goto(shellPage.path);
+      await page.getByRole("button", { name: "Open menu" }).click();
+      const dialog = page.getByRole("dialog", { name: "Menu" });
+      await expect(dialog).toBeVisible();
+      await expect(dialog.getByRole("link")).toHaveCount(NAV_LINKS.length);
+      for (const link of await dialog.getByRole("link").all()) await expect(link).toBeVisible();
+    } finally {
+      await context.close();
+    }
+  });
+}

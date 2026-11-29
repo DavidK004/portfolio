@@ -88,3 +88,28 @@
 html:has(#site-drawer[open]) {
   overflow: hidden;
 }
+
+/* Scroll reveal (SHELL-15). Hidden only when JS ran and motion is allowed, so no-JS and reduced motion show everything. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-js] [data-reveal]:not([data-revealed]) {
+    opacity: 0;
+    translate: 0 12px;
+  }
+
+  [data-reveal] {
+    transition:
+      opacity 400ms var(--ease-standard),
+      translate 400ms var(--ease-standard);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
