@@ -26,6 +26,8 @@ At < 640 the fields are full width (max 340 px from 640 up, as designed).
 
 ## Behavior
 
+- When this page lands, add it to `SHELL_PAGES` (`tests/e2e/support/pages.ts`) and `lighthouse/urls.cjs`, and set `prefetch: true` on its nav item in `src/lib/shell/navigation.ts` (D-41).
+
 ### Form
 
 - `<form action={sendContactMessage}>` (Server Action), `noValidate` with JS present (custom messages), native `required` without JS.

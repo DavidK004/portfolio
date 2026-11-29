@@ -19,6 +19,7 @@ Inside the normal shell (sidebar/top bar and footer). No nav item is marked curr
 - Rendered by `app/not-found.tsx` for unknown routes and unknown project slugs, with HTTP status 404.
 - `<meta name="robots" content="noindex">` always, regardless of `ALLOW_INDEXING`.
 - Title: "Page not found · David Katrinka".
+- Add `/this-page-does-not-exist` and `/projects/does-not-exist` to `SHELL_PAGES` with `currentNav: null`.
 
 ## Responsive rules
 

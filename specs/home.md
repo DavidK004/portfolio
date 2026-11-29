@@ -32,6 +32,7 @@ Design: `design/Home.png`. Shell: shell.md. Decisions: D-01, D-09, D-31.
   icons, summary, and "View Project" linking to `/projects/<slug>`. If there are no projects, the whole section, heading included, is omitted.
 - Featured Skills uses `getFeaturedSkills()`: 3 skill cards (icon, category badge, name, description). Non-interactive.
 - Scroll reveal on Latest Project and Featured Skills (not on the hero).
+- The home e2e asserts that `/` has ≥ 2 `[data-reveal]` sections, so the reveal checks in SHELL-15/20 aren't vacuous.
 
 ## Responsive rules
 

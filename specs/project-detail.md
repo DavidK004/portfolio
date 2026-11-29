@@ -36,6 +36,7 @@ Design: `design/SingleProject.png`. Decisions: D-09, D-27, D-33, D-38.
   - Information: "Started 15 February 2026", plus "Finished …" or "In progress".
 - More Projects: `getOtherProjects(slug, 4)` as grid cards; the section is omitted when empty (**hidden at launch**).
 - Metadata: title = project title, description = summary, OG image generated from title + summary (seo-analytics.md).
+- When this page lands, add it to `SHELL_PAGES` (`tests/e2e/support/pages.ts`) and `/projects/portfolio` to `lighthouse/urls.cjs` (DETAIL-11 requires Lighthouse) (D-41).
 
 ## Responsive rules
 

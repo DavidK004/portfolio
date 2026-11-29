@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* <html> state attributes set by the <head> script (src/lib/shell/sidebar-state.ts), never by React. */
+@custom-variant js (&:where([data-js], [data-js] *));
+@custom-variant sidebar-collapsed (&:where([data-sidebar="collapsed"], [data-sidebar="collapsed"] *));
+
 /* Tokens from specs/design-system.md. The default palette is removed so only these colors exist. */
 @theme {
   --color-*: initial;
@@ -19,11 +23,104 @@
   --color-primary-hover: #7cf5a0;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 }
 
 @layer base {
   body {
     @apply bg-base font-sans text-muted;
     line-height: 1.5;
+  }
+
+  /* Focus ring (design-system.md): keyboard focus only, never removed without a replacement. */
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* Rail tooltips (D-16, WCAG 1.4.13): the nav label is the tooltip. Hidden visually but still the accessible name. */
+@media (width >= 64rem) {
+  [data-sidebar="collapsed"] #site-sidebar [data-nav-label] {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 1.5rem);
+    translate: 0 -50%;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  [data-sidebar="collapsed"]
+    #site-sidebar
+    [data-nav-link]:is(:hover, :focus-visible):not([data-tooltip-dismissed])
+    [data-nav-label] {
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.5rem;
+    background-color: var(--color-surface);
+    color: var(--color-fg);
+    z-index: 20;
+  }
+
+  /* Bridges the gap between the link and the pill so the pointer can reach the tooltip (WCAG 1.4.13 hoverable). */
+  [data-sidebar="collapsed"]
+    #site-sidebar
+    [data-nav-link]:is(:hover, :focus-visible):not([data-tooltip-dismissed])
+    [data-nav-label]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 100%;
+    bottom: 0;
+    width: calc(1.5rem + 1px);
+  }
+}
+
+/* Focus Not Obscured (WCAG 2.4.11): keep scrolled-to elements clear of the 64 px sticky top bar. */
+html {
+  scroll-padding-top: 4rem;
+}
+
+@media (width >= 64rem) {
+  html {
+    scroll-padding-top: 1.5rem;
+  }
+}
+
+/* Drawer scroll lock (D-42): no JS needed, the open modal dialog stops the document from scrolling. */
+html:has(#site-drawer[open]) {
+  overflow: hidden;
+}
+
+/* Scroll reveal (SHELL-15). Hidden only when JS ran and motion is allowed, so no-JS and reduced motion show everything. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-js] [data-reveal]:not([data-revealed]) {
+    opacity: 0;
+    translate: 0 12px;
+  }
+
+  [data-reveal] {
+    transition:
+      opacity 400ms var(--ease-standard),
+      translate 400ms var(--ease-standard);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
   }
 }
