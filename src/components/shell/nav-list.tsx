@@ -59,7 +59,7 @@ export function NavList({ projectSlugs, variant }: { projectSlugs: readonly stri
                 onBlur={restoreTooltipOnBlur}
                 onMouseLeave={restoreTooltipOnMouseLeave}
                 data-nav-link
-                className={`relative flex h-12 items-center gap-3 rounded-xl px-4 text-sm font-semibold text-fg transition-colors duration-150 ease-standard lg:sidebar-collapsed:justify-center lg:sidebar-collapsed:px-0 ${
+                className={`relative flex h-12 items-center gap-3 rounded-xl px-4 text-sm font-semibold text-fg transition-[color,background-color] duration-150 ease-standard lg:sidebar-collapsed:justify-center lg:sidebar-collapsed:px-0 ${
                   isCurrent ? "bg-base" : "hover:bg-field"
                 }`}
               >

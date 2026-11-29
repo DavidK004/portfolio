@@ -16,7 +16,7 @@ export function CollapseButton() {
       aria-expanded={!collapsed}
       aria-label={collapsed ? uiStrings.shell.expandSidebar : uiStrings.shell.collapseSidebar}
       onClick={() => writeSidebarCollapsed(!collapsed)}
-      className="hidden size-8 shrink-0 cursor-pointer place-items-center rounded-full bg-base text-muted transition-colors duration-150 ease-standard hover:text-fg js:grid"
+      className="hidden size-8 shrink-0 cursor-pointer place-items-center rounded-full bg-base text-muted transition-[color] duration-150 ease-standard hover:text-fg js:grid"
     >
       <Icon
         icon={faArrowLeft}

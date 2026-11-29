@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { SiteFooter } from "@/components/shell/site-footer";
+import { SkipLink } from "@/components/shell/skip-link";
 import { Sidebar } from "@/components/shell/sidebar";
 import { getProfile, getProjects } from "@/lib/content";
 import { sidebarInitScript } from "@/lib/shell/sidebar-state";
@@ -33,14 +35,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: sidebarInitScript }} />
       </head>
       <body className="min-h-dvh lg:grid lg:grid-cols-[auto_minmax(0,1fr)]">
-        {/* Task 6: <SkipLink /> first */}
+        <SkipLink />
         <Sidebar profile={profile} projectSlugs={projectSlugs} />
         <div className="flex min-h-dvh min-w-0 flex-col">
           {/* Task 7: <MobileNav … /> */}
           <main id="main-content" tabIndex={-1} className="flex-1">
             {children}
           </main>
-          {/* Task 6: <SiteFooter profile={profile} /> */}
+          <SiteFooter profile={profile} />
         </div>
       </body>
     </html>
