@@ -25,7 +25,7 @@ describe.each(["mobile", "desktop"] as const)("Lighthouse config (%s)", (preset)
     for (const category of CATEGORIES) {
       expect(ci.assert.assertions[`categories:${category}`]).toEqual(["error", { minScore: 0.95 }]);
     }
-    expect(ci.collect.numberOfRuns).toBe(3);
+    expect(ci.collect.numberOfRuns).toBe(5); // D-49
     expect(ci.collect.url.length).toBeGreaterThan(0);
     for (const url of ci.collect.url) expect(url.startsWith("http://127.0.0.1:3100/")).toBe(true);
     expect(ci.collect.settings.preset).toBe(preset === "desktop" ? "desktop" : undefined);
