@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isIndexingAllowed, robotsMetadata, robotsRules } from "./indexing";
+import { isIndexingAllowed, robotsMetadata, robotsRules, siteUrl } from "./indexing";
 
 describe("indexing", () => {
   it("SEO-03: indexing is on only for the exact string true", () => {
@@ -27,5 +27,11 @@ describe("indexing", () => {
     expect(robotsMetadata({})).toEqual({ index: false, follow: false });
     expect(robotsMetadata({ ALLOW_INDEXING: "false" })).toEqual({ index: false, follow: false });
     expect(robotsMetadata({ ALLOW_INDEXING: "true" })).toBeUndefined();
+  });
+
+  it("DETAIL-09: siteUrl strips trailing slashes and falls back to the placeholder", () => {
+    expect(siteUrl({ SITE_URL: "https://davidkatrinka.com/" })).toBe("https://davidkatrinka.com");
+    expect(siteUrl({})).toBe("https://portfolio.example");
+    expect(siteUrl({ SITE_URL: "" })).toBe("https://portfolio.example");
   });
 });

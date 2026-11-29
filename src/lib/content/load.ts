@@ -6,7 +6,7 @@ import { experience } from "../../../content/experience";
 import { profile } from "../../../content/profile";
 import { skillCategories, skills } from "../../../content/skills";
 import { assertContentIntegrity } from "./integrity";
-import { readProjectSources } from "./projects";
+import { findBodyHeadingProblems, readProjectSources } from "./projects";
 import {
   educationSchema,
   experienceSchema,
@@ -67,7 +67,8 @@ async function buildContentGraph(): Promise<ContentGraph> {
     return [];
   });
   const projects: Project[] = [];
-  for (const { slug, source, frontmatter } of projectSources) {
+  for (const { slug, source, frontmatter, mdxText } of projectSources) {
+    problems.push(...findBodyHeadingProblems(source, mdxText));
     const parsedFrontmatter = collect(() => parseContent(projectFrontmatterSchema, frontmatter, source));
     if (parsedFrontmatter !== undefined) projects.push({ ...parsedFrontmatter, slug });
   }

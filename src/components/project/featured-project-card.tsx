@@ -39,11 +39,9 @@ export function FeaturedProjectCard({
         ) : null}
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <p className="text-[1rem]/6 font-semibold text-muted">{project.summary}</p>
-          {/* prefetch off: /projects/[slug] doesn't exist yet (D-41); project-detail.md turns it on. */}
           <ButtonLink
             href={`/projects/${project.slug}`}
             variant="primary"
-            prefetch={false}
             icon={faArrowUpRightFromSquare}
             className="w-full shrink-0 sm:w-auto"
           >

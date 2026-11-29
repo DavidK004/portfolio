@@ -31,10 +31,9 @@ export function ProjectGridCard({ project, tag }: ProjectGridItem) {
         />
       </div>
       <div className="flex flex-1 items-end justify-between gap-4 p-4">
-        <div className="flex min-w-0 flex-col">
+        <div className="flex min-w-0 flex-col break-words">
           <h3 className="text-[1rem]/6 font-semibold text-fg">
-            {/* prefetch off: /projects/[slug] doesn't exist yet (D-41); project-detail.md turns it on. */}
-            <Link href={`/projects/${project.slug}`} prefetch={false} className="after:absolute after:inset-0">
+            <Link href={`/projects/${project.slug}`} className="inline-block after:absolute after:inset-0">
               {project.title}
             </Link>
           </h3>
