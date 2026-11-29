@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { profile } from "../../content/profile";
+import { skillCategories, skills } from "../../content/skills";
+import { pickFeaturedSkills } from "../../src/lib/content/select";
+
+const expectedFeaturedSkills = pickFeaturedSkills(skills, skillCategories);
+const categoryLabel = (categoryId: string) =>
+  skillCategories.find((category) => category.id === categoryId)?.label ?? `missing category ${categoryId}`;
 
 test('HOME-01: one h1 reading "Hi, I\'m David Junior Frontend Developer"', async ({ page }) => {
   await page.goto("/");
@@ -107,4 +113,67 @@ test("HOME-04: Latest Project card", async ({ page }) => {
   });
   expect(order).toEqual([...order].sort((first, second) => first - second));
   expect(order).not.toContain(-1);
+});
+
+test("HOME-06: Featured Skills shows the 3 featured skills in order", async ({ page }) => {
+  expect(expectedFeaturedSkills).toHaveLength(3);
+  await page.goto("/");
+  const region = page.getByRole("region", { name: "Featured Skills" });
+  await expect(region.getByRole("heading", { level: 2, name: "Featured Skills" })).toBeAttached();
+  const items = region.getByRole("listitem");
+  await expect(items).toHaveCount(3);
+  for (const [index, skill] of expectedFeaturedSkills.entries()) {
+    const item = items.nth(index);
+    await expect(item.getByRole("heading", { level: 3 })).toHaveText(skill.name);
+    await expect(item.locator("span")).toHaveText(categoryLabel(skill.category));
+    await expect(item.locator("p")).toHaveText(skill.description);
+    const icons = await item.locator("svg, img").evaluateAll((elements) =>
+      elements.map((element) => ({
+        ariaHidden: element.getAttribute("aria-hidden"),
+        alt: element.getAttribute("alt"),
+      })),
+    );
+    expect(icons.length).toBeGreaterThanOrEqual(1);
+    for (const icon of icons) expect(icon.ariaHidden === "true" || icon.alt === "").toBe(true);
+  }
+  await expect(region.getByRole("img")).toHaveCount(0);
+
+  // The h2 comes before the list.
+  const headingBeforeList = await region.evaluate((section) => {
+    const heading = section.querySelector("h2");
+    const list = section.querySelector("ul");
+    return Boolean(heading && list && heading.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  expect(headingBeforeList).toBe(true);
+});
+
+test("HOME-08: skills grid columns", async ({ page }) => {
+  const cardTops = async (viewport: { width: number; height: number }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    return page
+      .getByRole("region", { name: "Featured Skills" })
+      .getByRole("listitem")
+      .evaluateAll((items) => items.map((item) => (item as HTMLElement).offsetTop));
+  };
+
+  const desktop = await cardTops({ width: 1440, height: 900 });
+  expect(desktop).toHaveLength(3);
+  expect(new Set(desktop).size).toBe(1);
+
+  const tablet = await cardTops({ width: 768, height: 1024 });
+  expect(tablet).toHaveLength(3);
+  expect(tablet[0]).toBe(tablet[1]);
+  expect(tablet[2]).toBeGreaterThan(tablet[1]);
+
+  const mobile = await cardTops({ width: 390, height: 844 });
+  expect(mobile).toHaveLength(3);
+  expect(mobile[0]).toBeLessThan(mobile[1]);
+  expect(mobile[1]).toBeLessThan(mobile[2]);
+});
+
+// home.md Behavior: keeps the reveal checks in SHELL-15/20/22 from passing vacuously.
+test("HOME: / has at least 2 reveal sections", async ({ page }) => {
+  await page.goto("/");
+  expect(await page.locator("[data-reveal]").count()).toBeGreaterThanOrEqual(2);
 });
