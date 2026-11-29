@@ -1,0 +1,66 @@
+import { expect, test } from "@playwright/test";
+import { profile } from "../../content/profile";
+
+test('HOME-01: one h1 reading "Hi, I\'m David Junior Frontend Developer"', async ({ page }) => {
+  await page.goto("/");
+  const heading = page.locator("h1");
+  await expect(heading).toHaveCount(1);
+  const text = (await heading.textContent())?.replace(/\s+/g, " ").trim();
+  expect(text).toBe("Hi, I'm David Junior Frontend Developer");
+  await expect(heading).toHaveAccessibleName("Hi, I'm David Junior Frontend Developer");
+});
+
+test("HOME-02: subtitle equals profile.tagline", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("h1 + p")).toHaveText(profile.tagline);
+});
+
+test("HOME-03: About Me then View Projects by Tab after the h1", async ({ page }) => {
+  await page.goto("/");
+  const aboutLink = page.getByRole("link", { name: "About Me", exact: true });
+  const projectsLink = page.getByRole("link", { name: "View Projects", exact: true });
+  await expect(aboutLink).toHaveAttribute("href", "/about");
+  await expect(projectsLink).toHaveAttribute("href", "/projects");
+
+  await page.locator("#main-content").focus();
+  await page.keyboard.press("Tab");
+  await expect(aboutLink).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(projectsLink).toBeFocused();
+});
+
+test("HOME-07: the h1 is visible in the first frame", async ({ page }) => {
+  await page.addInitScript(() => {
+    document.addEventListener("DOMContentLoaded", () => {
+      const heading = document.querySelector("h1");
+      if (!heading) return;
+      Object.assign(window, {
+        __heroFirstFrame: {
+          opacity: getComputedStyle(heading).opacity,
+          inReveal: heading.closest("[data-reveal]") !== null,
+        },
+      });
+    });
+  });
+  await page.goto("/");
+  const firstFrame = await page.evaluate(
+    () => (window as unknown as { __heroFirstFrame: { opacity: string; inReveal: boolean } }).__heroFirstFrame,
+  );
+  expect(firstFrame.opacity).toBe("1");
+  expect(firstFrame.inReveal).toBe(false);
+  expect(await page.locator("h1").getAttribute("class")).not.toMatch(/reveal|animate/);
+});
+
+test("HOME-09: hero buttons stack at 390 x 844 and nothing overflows", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const aboutBox = await page.getByRole("link", { name: "About Me", exact: true }).boundingBox();
+  const projectsBox = await page.getByRole("link", { name: "View Projects", exact: true }).boundingBox();
+  if (!aboutBox || !projectsBox) throw new Error("hero links not found");
+  expect(aboutBox.y + aboutBox.height).toBeLessThanOrEqual(projectsBox.y);
+  expect(aboutBox.x).toBe(projectsBox.x);
+  const noOverflow = await page.evaluate(
+    () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+  );
+  expect(noOverflow).toBe(true);
+});
