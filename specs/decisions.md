@@ -120,7 +120,7 @@ first, then the affected specs (see CLAUDE.md).
 ### D-42 The drawer is a native `<dialog>` with invoker commands and a CSS scroll lock, Proposed
 - **Alternatives:** a focus-trap library; a `div` with `role="dialog"` and `inert` management.
 - **Why:** no dependency, it opens without JS (`command="show-modal"`), focus restores to the invoker natively, and `html:has(dialog[open])`
-  locks scroll with no JS. The script adds the focus wrap, `aria-expanded`, the backdrop-click and invoker fallbacks, and closing at ≥ 1024 px.
+  locks scroll with no JS. The script adds the focus wrap, `aria-expanded`, the backdrop-click and invoker fallbacks, and closing at ≥ 1024 px. Closing at ≥ 1024 px is script-only: without JS, a drawer opened by the invoker stays open (still dismissible with Esc, backdrop or the close button) when the window is widened.
 
 ### D-19 Text color lightened from `#828895` to `#858B98`, Proposed
 - **Alternatives:** `#848A97` (smallest passing change, 4.57:1 on Gray, too little margin); avoid Text on Gray (hard to guarantee everywhere).

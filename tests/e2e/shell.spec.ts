@@ -499,12 +499,22 @@ test.describe("top bar and drawer", () => {
     await expect(page).toHaveURL("/");
   });
 
-  test("SHELL-09: no axe violations with the drawer open", async ({ page }) => {
-    await expectNoAxeViolations(page, "/", async (auditedPage) => {
-      if (auditedPage.viewportSize()!.width < 1024) await openDrawer(auditedPage);
+  for (const shellPage of SHELL_PAGES) {
+    test(`SHELL-09: no axe violations with the drawer open on ${shellPage.path}`, async ({ page }) => {
+      await expectNoAxeViolations(page, shellPage.path, async (auditedPage) => {
+        if (auditedPage.viewportSize()!.width < 1024) await openDrawer(auditedPage);
+      });
+    });
+  }
+});
+
+for (const shellPage of SHELL_PAGES) {
+  test(`SHELL-05: no axe violations in the collapsed rail on ${shellPage.path}`, async ({ page }) => {
+    await expectNoAxeViolations(page, shellPage.path, async (auditedPage) => {
+      if (auditedPage.viewportSize()!.width >= 1024) await collapseSidebar(auditedPage);
     });
   });
-});
+}
 
 type TargetSize = { label: string; width: number; height: number };
 

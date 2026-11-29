@@ -166,7 +166,7 @@ The first focusable element on every page: "Skip to content", visually hidden un
 
 ### Footer
 
-`surface` card, radius 16. Three columns ≥ 768 (stacked and centered below):
+`surface` card, radius 16. Three columns ≥ 768, each centered (stacked below):
 
 1. Name (`fg`) + role "Junior Frontend Developer" (`muted`)
 2. "Find me on" (`fg`) + links GitHub, LinkedIn, Telegram, Email (`muted`, underline on hover/focus)
