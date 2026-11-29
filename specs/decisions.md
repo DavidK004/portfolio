@@ -164,7 +164,7 @@ first, then the affected specs (see CLAUDE.md).
 - **Why:** E2E criteria iterate a page registry, and nav links to unbuilt routes use `prefetch={false}`, because a `<Link>` prefetch of a missing
   route logs "Failed to load resource: 404", which fails FOUND-02 and Lighthouse Best Practices (verified 2026-11-29). Each page spec turns
   prefetch on for its own item. Until each page lands, its nav link leads to the 404 page (in dev, the client marks the item current on that 404;
-  production keeps the prerendered state). This disappears as the pages land.
+  production keeps the prerendered state). This disappears as the pages land. In-page links to a nav route (e.g. the home hero's buttons) take their prefetch flag from the same nav item via `navPrefetch(href)`, so flipping the nav item is the only per-page step.
 
 ### D-44 Deployment walking skeleton before the page specs, David
 - **Alternatives:** OPS criteria last, as in the original recommended order; deploy to Coolify's `sslip.io` URL first.
