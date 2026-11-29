@@ -28,6 +28,10 @@ Design: `design/Projects.png`. Decisions: D-09.
 - Grid card: the whole card is a single link to `/projects/<slug>` (stretched title link), showing the first tag chip only. Hover/focus states per design-system.md.
 - Images: featured cover is priority-loaded; grid covers lazy-load with `sizes` matching the grid.
 - When this page lands, add it to `SHELL_PAGES` (`tests/e2e/support/pages.ts`) and `lighthouse/urls.cjs`, and set `prefetch: true` on its nav item in `src/lib/shell/navigation.ts` (D-41).
+- Headings: the featured card title is an `h2` (it sits directly under the `h1`); grid card titles are `h3` under "All Projects".
+- Header → featured card gap 40 px (ESTIMATED); featured card → "All Projects" 80 px (section gap). The "All Projects" section uses the scroll reveal.
+- PROJ-03 runs only while the content has exactly one project. PROJ-06, and the grid part of PROJ-07, run once it has at least 2 (PROJ-06)
+  or 1 (PROJ-07) non-featured projects. All of them count `content/projects/*.mdx`.
 
 ## Responsive rules
 
