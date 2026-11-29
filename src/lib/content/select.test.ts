@@ -7,6 +7,7 @@ import {
   pickFeaturedSkills,
   pickNonFeaturedProjects,
   pickOtherProjects,
+  pickSkillsByIds,
   skillsInCategory,
   sortExperience,
   sortProjects,
@@ -135,4 +136,17 @@ test("CONTENT-15: nonEmptyCategories drops empty ones, keeping declared order", 
 test("CONTENT-15: sortSkills orders by category then order; featured keeps that order", () => {
   expect(sortSkills(skills, categories).map((skill) => skill.id)).toEqual(["react", "ts", "node", "git", "vitest"]);
   expect(pickFeaturedSkills(skills, categories).map((skill) => skill.id)).toEqual(["react", "ts", "vitest"]);
+});
+
+test("pickSkillsByIds returns skills in the order of the ids", () => {
+  const [first, second, third] = [makeSkill({ id: "a" }), makeSkill({ id: "b" }), makeSkill({ id: "c" })];
+  expect(pickSkillsByIds([first, second, third], ["c", "a"])).toEqual([third, first]);
+});
+
+test("pickSkillsByIds with no ids returns []", () => {
+  expect(pickSkillsByIds([makeSkill({ id: "a" })], [])).toEqual([]);
+});
+
+test("pickSkillsByIds throws on an unknown id, naming it", () => {
+  expect(() => pickSkillsByIds([makeSkill({ id: "a" })], ["nope"])).toThrow(/Unknown skill id: nope/);
 });

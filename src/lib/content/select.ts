@@ -60,3 +60,12 @@ export function nonEmptyCategories(categories: SkillCategory[], skills: Skill[])
 export function pickFeaturedSkills(skills: Skill[], categories: SkillCategory[]): Skill[] {
   return sortSkills(skills, categories).filter((skill) => skill.featured);
 }
+
+export function pickSkillsByIds(skills: Skill[], ids: readonly string[]): Skill[] {
+  const skillsById = new Map(skills.map((skill) => [skill.id, skill]));
+  return ids.map((id) => {
+    const skill = skillsById.get(id);
+    if (!skill) throw new Error(`Unknown skill id: ${id}`);
+    return skill;
+  });
+}
