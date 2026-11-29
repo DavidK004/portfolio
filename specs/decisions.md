@@ -129,7 +129,8 @@ first, then the affected specs (see CLAUDE.md).
 ### D-46 Reveal hides only what is entirely below the viewport on mount, with a fully-visible fallback (amends D-43), Proposed
 - **Decision:** the server renders reveal sections visible. On mount, `<Reveal>` measures its element: if it's inside or above the viewport on mount (its top is above the bottom edge of the viewport), it's marked revealed and never hidden. Otherwise, entirely below the fold, it's hidden and observed by two observers: the D-43 trigger (`threshold: 0`, `rootMargin: 0 0 -15% 0`) and a fallback (`threshold: 1`, no margin). Whichever fires first reveals it, and both disconnect.
 - **Alternatives:** keep hiding every section from first paint via `[data-js]` (an `opacity: 0` cover in the first viewport only becomes the LCP candidate when it fades in after hydration, which risks HOME-11); a scroll listener that reveals at the page bottom (more JS, and it fires on every scroll).
-- **Why:** content already on screen never hides, flashes or waits for JS, so LCP is the server-rendered paint. A section at the bottom of a page that can't scroll its top past the trigger line is still revealed once it's fully visible. That case is reachable on tall or zoomed-out viewports, because the footer is short. Hiding below-the-fold content after first paint is invisible to the user.
+- **Why:** content already on screen never hides, flashes or waits for JS, so LCP is the server-rendered paint. A section at the bottom of a page that can't scroll its top past the trigger line is still revealed once it's fully visible. That case is reachable on tall or zoomed-out viewports, because the footer is short. Hiding below-the-fold content after first paint is invisible to the user. The LCP element on `/` is the eager Latest Project cover, which D-46 keeps visible on load.
+- **Known limitation:** on a reload mid-page, the browser may restore scroll after hydration, so a section above the restored position may already have been hidden and then fades in. That is cosmetic.
 
 ### D-19 Text color lightened from `#828895` to `#858B98`, Proposed
 - **Alternatives:** `#848A97` (smallest passing change, 4.57:1 on Gray, too little margin); avoid Text on Gray (hard to guarantee everywhere).
@@ -164,7 +165,7 @@ first, then the affected specs (see CLAUDE.md).
 - **Why:** E2E criteria iterate a page registry, and nav links to unbuilt routes use `prefetch={false}`, because a `<Link>` prefetch of a missing
   route logs "Failed to load resource: 404", which fails FOUND-02 and Lighthouse Best Practices (verified 2026-11-29). Each page spec turns
   prefetch on for its own item. Until each page lands, its nav link leads to the 404 page (in dev, the client marks the item current on that 404;
-  production keeps the prerendered state). This disappears as the pages land. In-page links to a nav route (e.g. the home hero's buttons) take their prefetch flag from the same nav item via `navPrefetch(href)`, so flipping the nav item is the only per-page step.
+  production keeps the prerendered state). This disappears as the pages land. In-page links to a nav route (e.g. the home hero's buttons) take their prefetch flag from the same nav item via `navPrefetch(href)`, so flipping the nav item is the only per-page step for nav links. In-page links to non-nav routes (e.g. "View Project" → `/projects/<slug>`) use `prefetch={false}` until that route's spec lands.
 
 ### D-44 Deployment walking skeleton before the page specs, David
 - **Alternatives:** OPS criteria last, as in the original recommended order; deploy to Coolify's `sslip.io` URL first.

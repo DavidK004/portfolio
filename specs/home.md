@@ -25,10 +25,11 @@ Design: `design/Home.png`. Shell: shell.md. Decisions: D-01, D-09, D-31.
 
 ## Behavior
 
-- The hero is the LCP element: server-rendered text, never animated in, Inter preloaded via `next/font`.
-- The h1 is one element with two lines (a `<br>` or block spans), read as "Hi, I'm David, Junior Frontend Developer". The Primary color on "David"
+- The hero text is server-rendered and never animated. The Latest Project cover is the LCP element (Lighthouse, mobile and desktop): it is
+  loaded eagerly with `fetchPriority="high"` and is never hidden on load (D-46). Inter is preloaded via `next/font`.
+- The h1 is one element with two lines (a `<br>` or block spans), read as "Hi, I'm David Junior Frontend Developer". The Primary color on "David"
   and "Frontend" is decorative.
-- Latest Project uses `getFeaturedProject()`: cover (priority-loaded, it's above the fold on large screens), title, up to 3 tag chips with
+- Latest Project uses `getFeaturedProject()`: cover (loaded eagerly with `fetchPriority="high"`, it's above the fold on large screens), title, up to 3 tag chips with
   icons, summary, and "View Project" linking to `/projects/<slug>`. If there are no projects, the whole section, heading included, is omitted.
 - Featured Skills uses `getFeaturedSkills()`: 3 skill cards (icon, category badge, name, description). Non-interactive.
 - Hero copy: line 1 is `uiStrings.home.heroGreeting`, line 2 is `profile.role`. The accent words (`heroGreetingAccent`, `heroRoleAccent`) must occur in their line, or the build fails. The two lines are joined by a space and a `<br>`, so the text and accessible name read with a space between them.
@@ -42,7 +43,7 @@ Design: `design/Home.png`. Shell: shell.md. Decisions: D-01, D-09, D-31.
 | Width | Hero | Project card | Skills grid |
 |---|---|---|---|
 | < 640 | display 40 px, buttons stacked full-width | cover on top; chips wrap; button full-width below summary | 1 column |
-| 640–1279 | display scales to 64 px at ≥ 1024; buttons side by side | button right of summary from 768 | 2 columns (3rd card wraps) |
+| 640–1279 | display 48 px at 640–1023, scales to 64 px at ≥ 1024; buttons side by side | button right of summary from 768 | 2 columns (3rd card wraps) |
 | ≥ 1280 | as design | as design | 3 columns |
 
 ## Content needed

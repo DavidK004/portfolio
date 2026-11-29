@@ -190,8 +190,11 @@ A button that navigates is an `<a>` styled as a button. Only actions are `<butto
 ### Project card (large, "featured")
 
 `surface` bg, 1 px `line` border, radius 16. Cover image 16:9 on top (`object-fit: cover`). Footer row: title (`card-title`)
-+ up to 3 chips (Home only) + summary (`subtitle`), with the "View Project" primary button on the right (stacked below on < 640).
-(ESTIMATED: Home.png, Projects.png.)
++ up to 3 chips (Home only) + summary (`subtitle`), with the "View Project" primary button stacked below the summary (full width < 640),
+to the right of the summary from 768 (home.md). (ESTIMATED: Home.png, Projects.png.)
+
+PROPOSED: the implementation lays the footer out as a title row, then a chips row, then summary + button, with the button aligned to the
+summary's bottom. This differs from design/Home.png, which puts the chips beside the title.
 
 ### Project card (grid)
 
