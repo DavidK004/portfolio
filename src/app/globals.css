@@ -83,3 +83,8 @@
     width: calc(1.5rem + 1px);
   }
 }
+
+/* Drawer scroll lock (D-42): no JS needed, the open modal dialog stops the document from scrolling. */
+html:has(#site-drawer[open]) {
+  overflow: hidden;
+}

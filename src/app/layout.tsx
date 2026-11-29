@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { SiteFooter } from "@/components/shell/site-footer";
+import { MobileNav } from "@/components/shell/mobile-nav";
+import { NavList } from "@/components/shell/nav-list";
+import { ProfileHeader } from "@/components/shell/profile-header";
 import { SkipLink } from "@/components/shell/skip-link";
 import { Sidebar } from "@/components/shell/sidebar";
 import { getProfile, getProjects } from "@/lib/content";
@@ -38,7 +41,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <SkipLink />
         <Sidebar profile={profile} projectSlugs={projectSlugs} />
         <div className="flex min-h-dvh min-w-0 flex-col">
-          {/* Task 7: <MobileNav … /> */}
+          <MobileNav
+            header={<ProfileHeader profile={profile} />}
+            nav={<NavList projectSlugs={projectSlugs} variant="drawer" />}
+          />
           <main id="main-content" tabIndex={-1} className="flex-1">
             {children}
           </main>

@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type BrowserContext, type Locator, type Page } from "@playwright/test";
+import { expectNoAxeViolations } from "./support/axe";
 import { SHELL_PAGES } from "./support/pages";
 import { profile } from "../../content/profile";
 
@@ -35,12 +36,15 @@ for (const shellPage of SHELL_PAGES) {
 
   test(`SHELL-04: the current nav item on ${shellPage.path}`, async ({ page }) => {
     await page.goto(shellPage.path);
-    const current = page.locator('nav[aria-label="Main"] [aria-current="page"]');
-    if (shellPage.currentNav === null) {
-      await expect(current).toHaveCount(0);
-    } else {
-      await expect(current).toHaveCount(1);
-      await expect(current).toHaveText(shellPage.currentNav);
+    // The sidebar and the drawer each render the nav, so check both copies separately.
+    for (const container of ["#site-sidebar", "#site-drawer"]) {
+      const current = page.locator(`${container} nav[aria-label="Main"] [aria-current="page"]`);
+      if (shellPage.currentNav === null) {
+        await expect(current).toHaveCount(0);
+      } else {
+        await expect(current).toHaveCount(1);
+        await expect(current).toHaveText(shellPage.currentNav);
+      }
     }
   });
 
@@ -291,3 +295,257 @@ test("SHELL-12: footer content and links", async ({ page }) => {
   await expect(footer.getByRole("link", { name: /^Telegram/ })).toHaveAttribute("href", profile.socials.telegram);
   await expect(footer.getByRole("link", { name: "Email" })).toHaveAttribute("href", `mailto:${profile.email}`);
 });
+
+const MOBILE = { width: 390, height: 844 };
+const DESKTOP = { width: 1440, height: 900 };
+// A point on the backdrop: right of the min(320px, 85vw) panel at 390 px.
+const BACKDROP_POINT = { x: 370, y: 400 };
+
+function menuButton(page: Page) {
+  // By attribute, not role: while the modal is open the button is inert.
+  return page.locator('header button[aria-controls="site-drawer"]');
+}
+
+function drawerIsOpen(page: Page) {
+  return page.locator("#site-drawer").evaluate((dialog: HTMLDialogElement) => dialog.open);
+}
+
+// The invoker command can open the dialog before hydration, but aria-expanded and the focus wrap need React,
+// so retry until the button reports the open state. A retry only clicks while the drawer is still closed.
+async function openDrawer(page: Page) {
+  await expect(async () => {
+    if (!(await drawerIsOpen(page))) await menuButton(page).click({ timeout: 1000 });
+    await expect(menuButton(page)).toHaveAttribute("aria-expanded", "true", { timeout: 1000 });
+  }).toPass();
+  await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
+}
+
+async function expectDrawerClosed(page: Page) {
+  await expect(page.locator("#site-drawer")).toBeHidden();
+  await expect(page.getByRole("button", { name: "Open menu" })).toBeFocused();
+  await expect(menuButton(page)).toHaveAttribute("aria-expanded", "false");
+}
+
+function activeIsInsideDrawer(page: Page) {
+  return page.evaluate(() => document.getElementById("site-drawer")!.contains(document.activeElement));
+}
+
+async function addTallContent(page: Page) {
+  await page.evaluate(() => {
+    const filler = document.createElement("div");
+    filler.style.height = "4000px";
+    document.querySelector("main")!.append(filler);
+  });
+}
+
+function scrollPosition(page: Page) {
+  return page.evaluate(() => window.scrollY);
+}
+
+// After a control scroll, wait out smooth scrolling and touch fling momentum, then return to the top.
+async function settleAndScrollToTop(page: Page) {
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        let previous = -1;
+        const check = () => {
+          if (window.scrollY === previous) resolve();
+          else {
+            previous = window.scrollY;
+            setTimeout(check, 150);
+          }
+        };
+        check();
+      }),
+  );
+  await page.evaluate(() => window.scrollTo(0, 0));
+  expect(await scrollPosition(page)).toBe(0);
+}
+
+test.describe("top bar and drawer", () => {
+  test.use({ viewport: MOBILE });
+
+  test("SHELL-08: the top bar shows the name and a menu button wired to the drawer", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("#site-sidebar")).toBeHidden();
+    const banner = page.getByRole("banner");
+    await expect(banner.getByText("David Katrinka")).toBeVisible();
+    const openMenu = banner.getByRole("button", { name: "Open menu" });
+    await expect(openMenu).toBeVisible();
+    await expect(openMenu).toHaveAttribute("aria-expanded", "false");
+    await expect(openMenu).toHaveAttribute("aria-controls", "site-drawer");
+    expect(await page.locator("#site-drawer").evaluate((element) => element.tagName)).toBe("DIALOG");
+  });
+
+  test("SHELL-09: the drawer opens as a modal with the nav, focuses the first link and traps Tab", async ({ page }) => {
+    await page.goto("/");
+    await openDrawer(page);
+    const dialog = page.getByRole("dialog", { name: "Menu" });
+    await expect(dialog.getByRole("link")).toHaveCount(NAV_LINKS.length);
+    await expect(dialog.getByRole("link", { name: "Home" })).toBeFocused();
+    for (let press = 0; press < 10; press += 1) {
+      await page.keyboard.press("Tab");
+      expect(await activeIsInsideDrawer(page), `after Tab ${press + 1}`).toBe(true);
+    }
+  });
+
+  test("Review Focus: Shift+Tab from the first drawer link wraps inside", async ({ page }) => {
+    await page.goto("/");
+    await openDrawer(page);
+    const dialog = page.getByRole("dialog", { name: "Menu" });
+    await expect(dialog.getByRole("link", { name: "Home" })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(dialog.getByRole("button", { name: "Close menu" })).toBeFocused();
+  });
+
+  test("SHELL-10: Esc closes the drawer and returns focus", async ({ page }) => {
+    await page.goto("/");
+    await openDrawer(page);
+    await page.keyboard.press("Escape");
+    await expectDrawerClosed(page);
+  });
+
+  test("SHELL-10: the close button closes the drawer and returns focus", async ({ page }) => {
+    await page.goto("/");
+    await openDrawer(page);
+    await page.getByRole("dialog", { name: "Menu" }).getByRole("button", { name: "Close menu" }).click();
+    await expectDrawerClosed(page);
+  });
+
+  test("SHELL-10: a backdrop click closes the drawer and returns focus", async ({ page }) => {
+    await page.goto("/");
+    await openDrawer(page);
+    await page.mouse.click(BACKDROP_POINT.x, BACKDROP_POINT.y);
+    await expectDrawerClosed(page);
+  });
+
+  test("SHELL-10: choosing a nav link navigates and closes the drawer", async ({ page }) => {
+    await page.goto("/");
+    await openDrawer(page);
+    await page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: "Home" }).click();
+    await expect(page.locator("#site-drawer")).toBeHidden();
+    await expect(page).toHaveURL("/");
+
+    const otherNavPages = SHELL_PAGES.filter(
+      (shellPage) => shellPage.path !== "/" && NAV_LINKS.some(({ href }) => href === shellPage.path),
+    );
+    for (const shellPage of otherNavPages) {
+      await page.goto("/");
+      await openDrawer(page);
+      const { name } = NAV_LINKS.find(({ href }) => href === shellPage.path)!;
+      await page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name }).click();
+      await expect(page).toHaveURL(shellPage.path);
+      await expect(page.locator("#site-drawer")).toBeHidden();
+    }
+  });
+
+  test("SHELL-11: the document doesn't scroll on wheel input while the drawer is open", async ({ page }) => {
+    await page.goto("/");
+    await addTallContent(page);
+    await page.mouse.move(BACKDROP_POINT.x, BACKDROP_POINT.y);
+    // Control: the page does scroll while the drawer is closed.
+    await page.mouse.wheel(0, 800);
+    await expect.poll(() => scrollPosition(page)).toBeGreaterThan(0);
+    await settleAndScrollToTop(page);
+
+    await openDrawer(page);
+    await page.mouse.move(BACKDROP_POINT.x, BACKDROP_POINT.y);
+    await page.mouse.wheel(0, 800);
+    await page.waitForTimeout(500);
+    expect(await scrollPosition(page)).toBe(0);
+  });
+
+  test("SHELL-11: the document doesn't scroll on touch input while the drawer is open", async ({ browser }) => {
+    const context: BrowserContext = await browser.newContext({ viewport: MOBILE, hasTouch: true, isMobile: true });
+    try {
+      const page = await context.newPage();
+      const session = await context.newCDPSession(page);
+      // Raw touch events: in this headless Chromium, synthesizeScrollGesture with gestureSourceType "touch" never scrolls,
+      // even with the drawer closed, so it couldn't tell a lock from a no-op.
+      const swipeUp = async () => {
+        const start = { x: BACKDROP_POINT.x, y: 700 };
+        await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [start] });
+        for (let step = 1; step <= 20; step += 1) {
+          await session.send("Input.dispatchTouchEvent", {
+            type: "touchMove",
+            touchPoints: [{ x: start.x, y: start.y - step * 30 }],
+          });
+        }
+        await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      };
+      await page.goto("/");
+      await addTallContent(page);
+      // Control: the same swipe scrolls while the drawer is closed.
+      await swipeUp();
+      await expect.poll(() => scrollPosition(page)).toBeGreaterThan(0);
+      await settleAndScrollToTop(page);
+
+      await openDrawer(page);
+      await swipeUp();
+      await page.waitForTimeout(500);
+      expect(await scrollPosition(page)).toBe(0);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("Review Focus: crossing 1024 px closes the drawer", async ({ page }) => {
+    await page.goto("/");
+    await openDrawer(page);
+    await page.setViewportSize(DESKTOP);
+    await expect(page.locator("#site-drawer")).not.toHaveAttribute("open");
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe("hidden");
+    await page.locator("#site-sidebar").getByRole("link", { name: "Home" }).click({ timeout: 2000 });
+    await expect(page).toHaveURL("/");
+  });
+
+  test("SHELL-09: no axe violations with the drawer open", async ({ page }) => {
+    await expectNoAxeViolations(page, "/", async (auditedPage) => {
+      if (auditedPage.viewportSize()!.width < 1024) await openDrawer(auditedPage);
+    });
+  });
+});
+
+type TargetSize = { label: string; width: number; height: number };
+
+// Every visible link and button in `scope`. Elements ≤ 1 px wide are the visually hidden skip link (or not rendered).
+function targetSizes(scope: Locator): Promise<TargetSize[]> {
+  return scope.locator("a, button").evaluateAll((elements) =>
+    elements
+      .map((element) => {
+        const box = element.getBoundingClientRect();
+        return { label: element.outerHTML.slice(0, 80), width: box.width, height: box.height };
+      })
+      .filter(({ width }) => width > 1),
+  );
+}
+
+function expectAtLeast(targets: TargetSize[], minimum: number) {
+  for (const { label, width, height } of targets) {
+    expect(width, label).toBeGreaterThanOrEqual(minimum);
+    expect(height, label).toBeGreaterThanOrEqual(minimum);
+  }
+}
+
+for (const shellPage of SHELL_PAGES) {
+  test(`SHELL-21: target sizes on ${shellPage.path}`, async ({ page }) => {
+    await page.setViewportSize(MOBILE);
+    await page.goto(shellPage.path);
+    const bannerTargets = await targetSizes(page.getByRole("banner"));
+    expect(bannerTargets.length).toBeGreaterThan(0);
+    expectAtLeast(bannerTargets, 44);
+    expectAtLeast(await targetSizes(page.getByRole("main")), 24);
+    expectAtLeast(await targetSizes(page.getByRole("contentinfo")), 24);
+
+    await openDrawer(page);
+    const drawerTargets = await targetSizes(page.getByRole("dialog", { name: "Menu" }));
+    expect(drawerTargets.length).toBe(NAV_LINKS.length + 1);
+    expectAtLeast(drawerTargets, 44);
+
+    await page.keyboard.press("Escape");
+    await page.setViewportSize(DESKTOP);
+    const sidebarTargets = await targetSizes(page.locator("#site-sidebar"));
+    expect(sidebarTargets.length).toBeGreaterThan(0);
+    expectAtLeast(sidebarTargets, 24);
+  });
+}
