@@ -1,7 +1,8 @@
 import { act, render } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-import { Reveal, REVEAL_ROOT_MARGIN } from "./reveal";
+import { Reveal } from "./reveal";
 
 type Callback = (entries: Array<{ isIntersecting: boolean }>) => void;
 
@@ -21,49 +22,98 @@ class FakeObserver {
   }
 }
 
+// The trigger line sits at 85% of a 1000 px viewport, so 850 px.
+function setTop(top: number) {
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ top } as DOMRect);
+}
+
 beforeEach(() => {
   observers.length = 0;
   vi.stubGlobal("IntersectionObserver", FakeObserver);
+  vi.stubGlobal("innerHeight", 1000);
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
-test("SHELL-15: Reveal starts unrevealed and observes once its top is 15% into the viewport", () => {
-  const { container } = render(<Reveal>content</Reveal>);
-  const wrapper = container.querySelector("[data-reveal]");
+function renderReveal() {
+  const view = render(<Reveal>content</Reveal>);
+  return { ...view, wrapper: view.container.querySelector("[data-reveal]") };
+}
+
+test("SHELL-15: Reveal renders pending on the server render", () => {
+  expect(renderToString(<Reveal>x</Reveal>)).toContain('data-reveal="pending"');
+});
+
+test("SHELL-22: a section past the trigger line on mount is revealed and never observed", () => {
+  setTop(849);
+  const { wrapper } = renderReveal();
 
   expect(wrapper).toHaveTextContent("content");
-  expect(wrapper).not.toHaveAttribute("data-revealed");
-  expect(REVEAL_ROOT_MARGIN).toBe("0px 0px -15% 0px");
-  expect(observers[0].options?.threshold).toBe(0);
-  expect(observers[0].options?.rootMargin).toBe("0px 0px -15% 0px");
-  expect(observers[0].observe).toHaveBeenCalledWith(wrapper);
+  expect(wrapper).toHaveAttribute("data-reveal", "revealed");
+  expect(observers.length).toBe(0);
 });
 
-test("SHELL-15: Reveal disconnects its observer on unmount", () => {
-  const { unmount } = render(<Reveal>content</Reveal>);
+test("SHELL-22: a section above the viewport on mount is revealed", () => {
+  setTop(-500);
+  const { wrapper } = renderReveal();
+
+  expect(wrapper).toHaveAttribute("data-reveal", "revealed");
+});
+
+test("SHELL-15: a section below the trigger line is hidden and observed twice", () => {
+  setTop(850);
+  const { wrapper } = renderReveal();
+
+  expect(wrapper).toHaveAttribute("data-reveal", "hidden");
+  expect(observers.length).toBe(2);
+  expect(observers[0].options).toEqual({ threshold: 0, rootMargin: "0px 0px -15% 0px" });
+  expect(observers[1].options).toEqual({ threshold: 1 });
+  expect(observers[0].observe).toHaveBeenCalledWith(wrapper);
+  expect(observers[1].observe).toHaveBeenCalledWith(wrapper);
+});
+
+test("SHELL-15: the trigger observer reveals once and disconnects both", () => {
+  setTop(850);
+  const { wrapper } = renderReveal();
+
+  act(() => observers[0].callback([{ isIntersecting: true }]));
+  expect(wrapper).toHaveAttribute("data-reveal", "revealed");
+  expect(observers[0].disconnect).toHaveBeenCalled();
+  expect(observers[1].disconnect).toHaveBeenCalled();
+
+  act(() => observers[0].callback([{ isIntersecting: false }]));
+  expect(wrapper).toHaveAttribute("data-reveal", "revealed");
+});
+
+test("SHELL-22: the fully-visible fallback reveals", () => {
+  setTop(850);
+  const { wrapper } = renderReveal();
+
+  act(() => observers[1].callback([{ isIntersecting: true }]));
+  expect(wrapper).toHaveAttribute("data-reveal", "revealed");
+  expect(observers[0].disconnect).toHaveBeenCalled();
+  expect(observers[1].disconnect).toHaveBeenCalled();
+
+  act(() => observers[1].callback([{ isIntersecting: false }]));
+  expect(wrapper).toHaveAttribute("data-reveal", "revealed");
+});
+
+test("SHELL-15: unmount disconnects both observers", () => {
+  setTop(850);
+  const { unmount } = renderReveal();
 
   unmount();
   expect(observers[0].disconnect).toHaveBeenCalled();
+  expect(observers[1].disconnect).toHaveBeenCalled();
 });
 
-test("SHELL-15: Reveal reveals once on intersection", () => {
-  const { container } = render(<Reveal>content</Reveal>);
-  const wrapper = container.querySelector("[data-reveal]");
-
-  act(() => observers[0].callback([{ isIntersecting: true }]));
-  expect(wrapper).toHaveAttribute("data-revealed");
-  expect(observers[0].disconnect).toHaveBeenCalled();
-
-  act(() => observers[0].callback([{ isIntersecting: false }]));
-  expect(wrapper).toHaveAttribute("data-revealed");
-});
-
-test("SHELL-15: Reveal without IntersectionObserver is revealed immediately", () => {
+test("SHELL-15: without IntersectionObserver the section is revealed", () => {
+  setTop(850);
   vi.stubGlobal("IntersectionObserver", undefined);
-  const { container } = render(<Reveal>content</Reveal>);
+  const { wrapper } = renderReveal();
 
-  expect(container.querySelector("[data-reveal]")).toHaveAttribute("data-revealed");
+  expect(wrapper).toHaveAttribute("data-reveal", "revealed");
 });

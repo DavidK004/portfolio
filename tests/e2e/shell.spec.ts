@@ -705,3 +705,73 @@ for (const shellPage of SHELL_PAGES) {
     }
   });
 }
+
+// SHELL-22 (D-46): a section already past the trigger line is never hidden, and one that can't reach it still shows.
+type RevealRecord = { target: Node; value: string | null };
+
+test("SHELL-22: reveal sections in the first viewport are never hidden on /", async ({ page }) => {
+  await page.addInitScript(() => {
+    const history: RevealRecord[] = [];
+    (window as unknown as { __revealHistory: RevealRecord[] }).__revealHistory = history;
+    new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        history.push({ target: mutation.target, value: mutation.oldValue });
+        history.push({ target: mutation.target, value: (mutation.target as Element).getAttribute("data-reveal") });
+      }
+    }).observe(document, { subtree: true, attributeFilter: ["data-reveal"], attributeOldValue: true });
+  });
+  await page.setViewportSize(DESKTOP);
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+
+  const inView = await page.evaluate(() => {
+    const history = (window as unknown as { __revealHistory: RevealRecord[] }).__revealHistory;
+    return [...document.querySelectorAll("[data-reveal]")]
+      .filter((element) => element.getBoundingClientRect().top < window.innerHeight * 0.85)
+      .map((element) => ({
+        values: history.filter((record) => record.target === element).map((record) => record.value),
+        opacity: getComputedStyle(element).opacity,
+      }));
+  });
+  expect(inView.length).toBeGreaterThanOrEqual(1);
+  for (const section of inView) {
+    expect(section.values).not.toContain("hidden");
+    expect(section.opacity).toBe("1");
+  }
+});
+
+test("SHELL-22: a reveal section at the bottom of a page that doesn't scroll is shown", async ({ page }) => {
+  await page.route("/", async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(
+      "</head>",
+      "<style>main{display:flex;flex-direction:column;justify-content:flex-end}</style></head>",
+    );
+    await route.fulfill({ response, body });
+  });
+  await page.setViewportSize({ width: 1440, height: 3200 });
+  await page.goto("/");
+
+  const layout = await page.evaluate(() => {
+    const sections = document.querySelectorAll("[data-reveal]");
+    const last = sections[sections.length - 1];
+    return {
+      scrollHeight: document.documentElement.scrollHeight,
+      innerHeight: window.innerHeight,
+      lastTop: last ? last.getBoundingClientRect().top : null,
+    };
+  });
+  // Preconditions, so a layout change fails loudly instead of passing vacuously.
+  expect(layout.scrollHeight).toBeLessThanOrEqual(layout.innerHeight);
+  expect(layout.lastTop).not.toBeNull();
+  expect(layout.lastTop).toBeGreaterThan(layout.innerHeight * 0.85);
+
+  await expect
+    .poll(() =>
+      page
+        .locator("[data-reveal]")
+        .last()
+        .evaluate((element) => getComputedStyle(element).opacity),
+    )
+    .toBe("1");
+});
