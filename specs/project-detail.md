@@ -78,15 +78,15 @@ The aside is named "Project details". The MDX body wrapper carries `data-prose`;
 
 All (e2e) unless marked otherwise. Tests use `/projects/portfolio`.
 
-- [ ] **DETAIL-01** `/projects/does-not-exist` responds with HTTP 404 and renders the same not-found page as `/this-page-does-not-exist` (Next's built-in one until not-found.md lands).
-- [ ] **DETAIL-02** The page has `h1` equal to the project title, followed by the summary.
-- [ ] **DETAIL-03** "View Project" links to `links.live` and "View Code" to `links.repo`, both following SHELL-13; with a fixture lacking `links.live`, "View Project" isn't rendered (unit, component render).
-- [ ] **DETAIL-04** The gallery renders one image per `gallery` entry, each with non-empty `alt`; with an empty gallery (fixture), no gallery element is rendered (unit).
-- [ ] **DETAIL-05** An `h2` "About the project" is followed by the MDX body rendered as HTML (at least one `<p>`), with no raw Markdown syntax visible.
-- [ ] **DETAIL-06** The `aside` contains headings "Skills", "Contributors", "Information"; one chip per tag in frontmatter order; one entry per contributor; the text "Started" followed by `formatLongDate(startedOn)`; and "Finished <date>" or "In progress".
-- [ ] **DETAIL-07** At 1440 × 900 the aside is to the right of the body (its `left` is greater than the body's `right`); at 390 × 844 it is below the body.
-- [ ] **DETAIL-08** (e2e) With the launch content, no "More Projects" heading is rendered. (unit, component render) With 4 projects as fixture data, it shows exactly the 3 other projects, newest first.
-- [ ] **DETAIL-09** `<title>` is "Portfolio · David Katrinka"; `og:image` points to an image that responds 200 with an `image/png` content type.
-- [ ] **DETAIL-10** axe reports no A/AA violations at 1440 × 900 and 390 × 844.
-- [ ] **DETAIL-11** (ci) Lighthouse ≥ 95 in all four categories, mobile and desktop.
-- [ ] **DETAIL-12** (build, e2e) `/projects/portfolio` is prerendered at build time (`.next/server/app/projects/portfolio.html` exists), and a request for an unknown slug writes no prerender output for it.
+- [x] **DETAIL-01** `/projects/does-not-exist` responds with HTTP 404 and renders the same not-found page as `/this-page-does-not-exist` (Next's built-in one until not-found.md lands).
+- [x] **DETAIL-02** The page has `h1` equal to the project title, followed by the summary.
+- [x] **DETAIL-03** "View Project" links to `links.live` and "View Code" to `links.repo`, both following SHELL-13; with a fixture lacking `links.live`, "View Project" isn't rendered (unit, component render).
+- [x] **DETAIL-04** The gallery renders one image per `gallery` entry, each with non-empty `alt`; with an empty gallery (fixture), no gallery element is rendered (unit).
+- [x] **DETAIL-05** An `h2` "About the project" is followed by the MDX body rendered as HTML (at least one `<p>`), with no raw Markdown syntax visible.
+- [x] **DETAIL-06** The `aside` contains headings "Skills", "Contributors", "Information"; one chip per tag in frontmatter order; one entry per contributor; the text "Started" followed by `formatLongDate(startedOn)`; and "Finished <date>" or "In progress".
+- [x] **DETAIL-07** At 1440 × 900 the aside is to the right of the body (its `left` is greater than the body's `right`); at 390 × 844 it is below the body.
+- [x] **DETAIL-08** (e2e) With the launch content, no "More Projects" heading is rendered. (unit, component render) With 4 projects as fixture data, it shows exactly the 3 other projects, newest first.
+- [x] **DETAIL-09** `<title>` is "Portfolio · David Katrinka"; `og:image` points to an image that responds 200 with an `image/png` content type.
+- [x] **DETAIL-10** axe reports no A/AA violations at 1440 × 900 and 390 × 844.
+- [x] **DETAIL-11** (ci) Lighthouse ≥ 95 in all four categories, mobile and desktop.
+- [x] **DETAIL-12** (build, e2e) `/projects/portfolio` is prerendered at build time (`.next/server/app/projects/portfolio.html` exists), and a request for an unknown slug writes no prerender output for it.
