@@ -64,3 +64,21 @@ test("HOME-09: hero buttons stack at 390 x 844 and nothing overflows", async ({ 
   );
   expect(noOverflow).toBe(true);
 });
+
+test("HOME-02: tagline is 16/24 muted and both button variants have the right text color", async ({ page }) => {
+  await page.goto("/");
+  const styles = await page.evaluate(() => {
+    const read = (selector: string) => {
+      const style = getComputedStyle(document.querySelector(selector)!);
+      return [style.fontSize, style.lineHeight, style.color, style.backgroundColor].join("|");
+    };
+    return {
+      tagline: read("h1 + p"),
+      primary: read('main a[href="/about"]'),
+      secondary: read('main a[href="/projects"]'),
+    };
+  });
+  expect(styles.tagline).toBe("16px|24px|rgb(133, 139, 152)|rgba(0, 0, 0, 0)");
+  expect(styles.primary).toBe("16px|24px|rgb(23, 23, 37)|rgb(85, 242, 132)");
+  expect(styles.secondary).toBe("16px|24px|rgb(255, 255, 255)|rgb(30, 30, 46)");
+});

@@ -19,7 +19,7 @@ export function HomeHero({ role, tagline }: { role: string; tagline: string }) {
         <span className="text-primary">{roleParts.accent}</span>
         {roleParts.after}
       </h1>
-      <p className="text-center font-semibold text-base/6 text-muted">{tagline}</p>
+      <p className="text-center text-[1rem]/6 font-semibold text-muted">{tagline}</p>
       <div className="flex w-full flex-col gap-4 sm:w-auto sm:flex-row sm:justify-center">
         <ButtonLink
           href="/about"

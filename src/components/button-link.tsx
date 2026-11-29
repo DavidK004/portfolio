@@ -4,7 +4,7 @@ import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
 import { Icon } from "@/components/icon";
 
 const BASE =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-base font-semibold leading-6 transition-[color,background-color,border-color] duration-150 lg:min-h-10";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[1rem]/6 font-semibold transition-[color,background-color,border-color] duration-150 lg:min-h-10";
 
 const VARIANTS = {
   primary: "bg-primary text-base hover:bg-primary-hover active:translate-y-px",
