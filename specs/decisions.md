@@ -189,6 +189,10 @@ first, then the affected specs (see CLAUDE.md).
     the token's `write` permission.
   - While polling, network errors, timeouts and 5xx are retried until the deadline (a busy VPS mid-build). Coolify's 4xx answers
     stop the job at once. Every API request times out after 15 s.
+  - Confirmed on Coolify 4.7.10 (2026-11-29, first deploy by hand): a finished deployment reports `status: "finished"`, the healthy
+    application reports top-level `status: "running:healthy"`, and with the dashboard healthcheck disabled Coolify uses the Dockerfile
+    `HEALTHCHECK` and removes the old container only after the new one is healthy. The `www` → apex and `http` → `https` redirects are
+    301 with **Redirect type: Permanent** (Coolify's default is Temporary).
 
 ### D-17 CI/CD: GitHub Actions verifies; deploy over Tailscale via the Coolify API; Coolify builds, David
 - **Alternatives:** Coolify auto-deploy via GitHub webhook (needs a public webhook path into Coolify and deploys even when CI is red);
