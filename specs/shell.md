@@ -39,7 +39,7 @@ Landmarks: skip link → `<nav aria-label="Main">` (inside the sidebar or drawer
   `status.availableForWork` is true, and is `aria-hidden` (D-35).
 - **External links** (socials, project live/repo) open in a new tab with `rel="noopener noreferrer"` and a visually hidden "(opens in new tab)".
   `mailto:` links don't open a new tab.
-- **Scroll reveal:** sections below the hero fade and rise once, when their top edge is 15% into the viewport (`rootMargin: 0 0 -15% 0`; design-system.md → Motion, D-43). No JS or reduced motion means no hidden state.
+- **Scroll reveal:** sections below the hero fade and rise once. A section inside or above the viewport when the page loads is never hidden. Otherwise it reveals when its top edge is 15% into the viewport (`rootMargin: 0 0 -15% 0`), or when it's fully visible, whichever comes first (design-system.md → Motion, D-43, D-46). No JS or reduced motion means no hidden state.
 - **Page titles:** `<Page> · David Katrinka`; Home is `David Katrinka · Junior Frontend Developer`.
 
 ## Responsive rules
@@ -91,3 +91,4 @@ All (e2e) unless marked otherwise. "Every page" is defined in Testing scope abov
 - [x] **SHELL-19** (unit, component render) The status line shows `status.text`; the dot renders only when `status.availableForWork` is true (fixtures for both values).
 - [x] **SHELL-20** With JavaScript disabled, every page's content is visible (no reveal section has opacity 0) and all nav links work.
 - [x] **SHELL-21** Interactive targets in the top bar and drawer are at least 44 × 44 CSS px; elsewhere at least 24 × 24 (WCAG 2.5.8).
+- [x] **SHELL-22** A reveal section that is inside or above the viewport on load is never hidden (its `data-reveal` never becomes `hidden`), and a reveal section that starts below the viewport but can't scroll up to the trigger line (the last section of a short page on a tall viewport) is shown once it's fully visible. (unit + e2e)

@@ -5,35 +5,47 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 // Reveals once the element's top edge is 15% into the viewport, whatever its height (D-43).
 export const REVEAL_ROOT_MARGIN = "0px 0px -15% 0px";
 
-// Fades and lifts its children in once, the first time their top edge is 15% into the viewport.
-// Hidden only while `html[data-js]` is set and motion is allowed (globals.css), so no-JS and reduced motion see everything.
+// Fallback for a section whose top can't reach the trigger line: reveal once it's fully visible (D-46).
+export const REVEAL_FALLBACK_THRESHOLD = 1;
+
+type RevealState = "pending" | "hidden" | "revealed";
+
+// Fades and lifts its children in once. The server render is "pending" (visible), so no-JS sees everything.
+// On mount, a section inside or above the viewport is revealed and never hidden. Only one entirely below the fold
+// is hidden, until its top edge is 15% into the viewport or it's fully visible, whichever comes first (D-43, D-46).
+// Only "hidden" with motion allowed is styled invisible (globals.css), so reduced motion sees everything.
 export function Reveal({ children, className }: { children: ReactNode; className?: string }) {
-  const [revealed, setRevealed] = useState(false);
+  const [state, setState] = useState<RevealState>("pending");
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const wrapper = wrapperRef.current;
     if (!wrapper) return;
-    if (typeof IntersectionObserver === "undefined") {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- no observer support: reveal on mount
-      setRevealed(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setRevealed(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0, rootMargin: REVEAL_ROOT_MARGIN },
+    // No observer support, or on screen (or above it) at mount: reveal now and never hide it (D-46).
+    const revealNow =
+      typeof IntersectionObserver === "undefined" || wrapper.getBoundingClientRect().top < window.innerHeight;
+    setState(revealNow ? "revealed" : "hidden");
+    if (revealNow) return;
+
+    const observers: IntersectionObserver[] = [];
+    const disconnectAll = () => {
+      for (const observer of observers) observer.disconnect();
+    };
+    const reveal = (entries: IntersectionObserverEntry[]) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      setState("revealed");
+      disconnectAll();
+    };
+    observers.push(
+      new IntersectionObserver(reveal, { threshold: 0, rootMargin: REVEAL_ROOT_MARGIN }),
+      new IntersectionObserver(reveal, { threshold: REVEAL_FALLBACK_THRESHOLD }),
     );
-    observer.observe(wrapper);
-    return () => observer.disconnect();
+    for (const observer of observers) observer.observe(wrapper);
+    return disconnectAll;
   }, []);
 
   return (
-    <div ref={wrapperRef} data-reveal data-revealed={revealed ? "" : undefined} className={className}>
+    <div ref={wrapperRef} data-reveal={state} className={className}>
       {children}
     </div>
   );

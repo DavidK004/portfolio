@@ -14,6 +14,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/contact", label: nav.contact, prefetch: false },
 ];
 
+/** Prefetch flag for any link to a nav route; the nav item is the single source (D-41). */
+export function navPrefetch(href: NavHref): boolean {
+  const item = NAV_ITEMS.find((candidate) => candidate.href === href);
+  if (!item) throw new Error(`Unknown nav href: ${href}`);
+  return item.prefetch;
+}
+
 const PROJECT_PREFIX = "/projects/";
 
 export function currentNavHref(pathname: string, projectSlugs: readonly string[]): NavHref | null {

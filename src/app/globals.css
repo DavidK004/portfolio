@@ -100,14 +100,16 @@ html:has(#site-drawer[open]) {
   overflow: hidden;
 }
 
-/* Scroll reveal (SHELL-15). Hidden only when JS ran and motion is allowed, so no-JS and reduced motion show everything. */
+/* Scroll reveal (SHELL-15, SHELL-22). Hidden only after <Reveal> mounts entirely below the viewport (D-46), and only when
+   motion is allowed, so no-JS and reduced motion show everything. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  [data-js] [data-reveal]:not([data-revealed]) {
+  [data-reveal="hidden"] {
     opacity: 0;
     translate: 0 12px;
   }
 
-  [data-reveal] {
+  /* Only the reveal animates; going pending -> hidden on mount is instant, so nothing fades out. */
+  [data-reveal="revealed"] {
     transition:
       opacity 400ms var(--ease-standard),
       translate 400ms var(--ease-standard);

@@ -63,7 +63,7 @@ Body line-height is set to 1.5 instead of the design's ~1.2 (D-23).
 
 | Style | Desktop size / line-height / weight | < 640 px | Source | Where read | Used for |
 |---|---|---|---|---|---|
-| `display` | 64 / 74 / 700 | 40 / 46 | ESTIMATED | Home.png hero, glyph bbox y 55–112, line pitch ~75 | hero h1 (two lines) |
+| `display` | 64 / 74 / 700 (48 / 56 at 640–1023, PROPOSED) | 40 / 46 | ESTIMATED | Home.png hero, glyph bbox y 55–112, line pitch ~75 | hero h1 (two lines) |
 | `h1` | 32 / 40 / 700 | 28 / 36 | ESTIMATED | Projects.png "Projects", Contact.png "Contact me", AboutMe.png "About me" (cap ≈ 22–23 px) | page titles |
 | `h2` | 32 / 40 / 700 | 28 / 36 | ESTIMATED | Home.png "Latest Project" bbox h 30 incl. descender | section headings |
 | `h3` | 20 / 28 / 700 | 20 / 28 | ESTIMATED | SingleProject.png "About the project" | sub-section headings |
@@ -126,10 +126,10 @@ Must reflow without horizontal scrolling down to **320 px** (SHELL-16).
 | `duration-base` | 250 ms (sidebar collapse, drawer) |
 | `duration-reveal` | 400 ms (scroll reveal) |
 | `ease` | `cubic-bezier(0.2, 0, 0, 1)` |
-| Reveal | opacity 0→1, translateY 12 px→0, once per element, once its top edge is 15% into the viewport (`rootMargin: 0 0 -15% 0`, D-43) |
+| Reveal | opacity 0→1, translateY 12 px→0, once per element. Hidden only if entirely below the viewport on mount; revealed when its top edge is 15% into the viewport (`rootMargin: 0 0 -15% 0`) or when fully visible (D-43, D-46) |
 
 With `prefers-reduced-motion: reduce`, all durations are 0 and reveal content is shown immediately.
-Without JS, reveal content is visible (the hidden state is only applied after JS adds a class to `<html>`).
+Without JS, reveal content is visible: the hidden state is only set by `<Reveal>` after it mounts.
 The hero, the first content above the fold, is never animated, so it doesn't delay LCP.
 
 ## Shared components
@@ -185,13 +185,16 @@ A button that navigates is an `<a>` styled as a button. Only actions are `<butto
 
 ### Tag chip / category badge
 
-`chip` bg, `fg` text, `chip` text style, pill, padding 4 × 10, optional 12 px skill icon. Non-interactive. (ESTIMATED: Home.png, SingleProject.png.)
+`chip` bg, `fg` text, `chip` text style, pill, padding 4 × 10, optional 12 px skill icon. The 12 px icon is the tag skill's icon (same rule as the skill card). Non-interactive. (ESTIMATED: Home.png, SingleProject.png.)
 
 ### Project card (large, "featured")
 
 `surface` bg, 1 px `line` border, radius 16. Cover image 16:9 on top (`object-fit: cover`). Footer row: title (`card-title`)
-+ up to 3 chips (Home only) + summary (`subtitle`), with the "View Project" primary button on the right (stacked below on < 640).
-(ESTIMATED: Home.png, Projects.png.)
++ up to 3 chips (Home only) + summary (`subtitle`), with the "View Project" primary button stacked below the summary (full width < 640),
+to the right of the summary from 768 (home.md). (ESTIMATED: Home.png, Projects.png.)
+
+PROPOSED: the implementation lays the footer out as a title row, then a chips row, then summary + button, with the button aligned to the
+summary's bottom. This differs from design/Home.png, which puts the chips beside the title.
 
 ### Project card (grid)
 
@@ -202,7 +205,7 @@ stretched over the card, and the chip is not separately focusable. Hover: border
 ### Skill card
 
 `surface` bg, radius 20, padding 16. 56 px icon tile (radius 12, 1 px `line` border) top-left, category badge top-right,
-name (`card-title`), one-line description (`small` `muted`). Non-interactive. (ESTIMATED: Home.png, AboutMe.png.)
+name (`card-title`), one-line description (`small` `muted`). Icon 32 px in `fg`: the Simple Icons logo, the local `.svg`, or the generic icon Font Awesome `faCode` (PROPOSED) when the skill has no `icon`. Decorative. Non-interactive. (ESTIMATED: Home.png, AboutMe.png.)
 
 ### Tabs (About → My Skills)
 

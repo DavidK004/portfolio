@@ -10,6 +10,7 @@ import {
   pickFeaturedSkills,
   pickNonFeaturedProjects,
   pickOtherProjects,
+  pickSkillsByIds,
   skillsInCategory,
   sortExperience,
   sortProjects,
@@ -17,6 +18,7 @@ import {
 } from "./select";
 
 export * from "./shared";
+export { simpleIconPath } from "./simple-icons";
 
 // The one cache boundary for content (D-40). Everything below derives from it with pure helpers.
 async function getContentGraph(): Promise<ContentGraph> {
@@ -44,6 +46,10 @@ export async function getSkills(category?: string): Promise<Skill[]> {
 export async function getFeaturedSkills(): Promise<Skill[]> {
   const { skillCategories, skills } = await getContentGraph();
   return pickFeaturedSkills(skills, skillCategories);
+}
+
+export async function getSkillsByIds(ids: readonly string[]): Promise<Skill[]> {
+  return pickSkillsByIds((await getContentGraph()).skills, ids);
 }
 
 export async function getExperience(): Promise<Experience[]> {

@@ -11,6 +11,16 @@ export const uiStrings = {
     menuDialogLabel: "Menu",
     opensInNewTab: "(opens in new tab)",
   },
+  home: {
+    aboutMe: "About Me",
+    viewProjects: "View Projects",
+    latestProject: "Latest Project",
+    viewProject: "View Project",
+    featuredSkills: "Featured Skills",
+    heroGreeting: "Hi, I'm David",
+    heroGreetingAccent: "David",
+    heroRoleAccent: "Frontend",
+  },
   footer: {
     findMeOn: "Find me on",
     builtUsing: "Built using",
