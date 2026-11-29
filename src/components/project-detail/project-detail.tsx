@@ -30,7 +30,7 @@ export function ProjectDetail({
             <h2 id="about-project-heading" className="text-xl/7 font-bold text-fg">
               {uiStrings.projectDetail.aboutProject}
             </h2>
-            <div data-prose className="flex flex-col gap-4">
+            <div data-prose className="flex flex-col gap-4 break-words">
               {body}
             </div>
           </section>

@@ -21,7 +21,8 @@ export function MdxLink({ href, children, ...props }: ComponentProps<"a">) {
   );
 }
 
-// The keys `p` and `a` are HTML tag names that MDX looks up; they cannot be renamed.
+// The keys `p` and `a` are HTML tag names that MDX looks up; they cannot be renamed (D-30).
+// Long words and URLs wrap through `break-words` on the `[data-prose]` wrapper, which every element inherits.
 /* eslint-disable id-length */
 export const MDX_ELEMENTS: MDXComponents = {
   h3: ({ children, ...props }) => (
@@ -29,14 +30,12 @@ export const MDX_ELEMENTS: MDXComponents = {
       {children}
     </h3>
   ),
-  p: (props) => <p className="text-[1rem]/6 break-words text-muted" {...props} />,
+  p: (props) => <p className="text-[1rem]/6 text-muted" {...props} />,
   ul: (props) => <ul className="flex list-disc flex-col gap-2 pl-6 marker:text-muted" {...props} />,
   ol: (props) => <ol className="flex list-decimal flex-col gap-2 pl-6 marker:text-muted" {...props} />,
   li: (props) => <li {...props} />,
   a: MdxLink,
-  code: (props) => (
-    <code className="rounded bg-field px-1.5 py-0.5 font-mono text-[0.875em] break-words text-fg" {...props} />
-  ),
+  code: (props) => <code className="rounded bg-field px-1.5 py-0.5 font-mono text-[0.875em] text-fg" {...props} />,
   pre: (props) => (
     <pre
       // A scrollable region must be reachable by keyboard so its overflow can be read.

@@ -105,8 +105,10 @@ test("DETAIL-06: without finishedOn it says In progress", () => {
 test("DETAIL-05: About the project is an h2 followed by the body", () => {
   const view = renderDetail();
   expect(view.getByRole("heading", { level: 2, name: "About the project" })).toBeDefined();
-  const prose = view.getByText("Body text").closest("[data-prose]");
+  const region = view.getByRole("region", { name: "About the project" });
+  const prose = within(region).getByText("Body text").closest("[data-prose]");
   expect(prose).not.toBeNull();
+  expect(region.contains(prose)).toBe(true);
 });
 
 test("DETAIL-08: More Projects shows the 3 other projects newest first", () => {
