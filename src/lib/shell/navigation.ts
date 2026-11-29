@@ -6,10 +6,10 @@ export type NavItem = { href: NavHref; label: string; prefetch: boolean };
 
 const { nav } = uiStrings.shell;
 
-// Only the home link prefetches (D-41).
+// Built pages prefetch; the rest link to the 404 page until their spec lands (D-41).
 export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/", label: nav.home, prefetch: true },
-  { href: "/projects", label: nav.projects, prefetch: false },
+  { href: "/projects", label: nav.projects, prefetch: true },
   { href: "/about", label: nav.about, prefetch: false },
   { href: "/contact", label: nav.contact, prefetch: false },
 ];
