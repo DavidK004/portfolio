@@ -706,7 +706,7 @@ for (const shellPage of SHELL_PAGES) {
   });
 }
 
-// SHELL-22 (D-46): a section already past the trigger line is never hidden, and one that can't reach it still shows.
+// SHELL-22 (D-46): a section on screen at mount is never hidden, and one that can't reach the trigger line still shows.
 type RevealRecord = { target: Node; value: string | null };
 
 test("SHELL-22: reveal sections in the first viewport are never hidden on /", async ({ page }) => {
@@ -727,7 +727,7 @@ test("SHELL-22: reveal sections in the first viewport are never hidden on /", as
   const inView = await page.evaluate(() => {
     const history = (window as unknown as { __revealHistory: RevealRecord[] }).__revealHistory;
     return [...document.querySelectorAll("[data-reveal]")]
-      .filter((element) => element.getBoundingClientRect().top < window.innerHeight * 0.85)
+      .filter((element) => element.getBoundingClientRect().top < window.innerHeight)
       .map((element) => ({
         values: history.filter((record) => record.target === element).map((record) => record.value),
         opacity: getComputedStyle(element).opacity,

@@ -22,7 +22,7 @@ class FakeObserver {
   }
 }
 
-// The trigger line sits at 85% of a 1000 px viewport, so 850 px.
+// The viewport is 1000 px tall, so a top of 1000 px or more is entirely below the fold.
 function setTop(top: number) {
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ top } as DOMRect);
 }
@@ -47,8 +47,8 @@ test("SHELL-15: Reveal renders pending on the server render", () => {
   expect(renderToString(<Reveal>x</Reveal>)).toContain('data-reveal="pending"');
 });
 
-test("SHELL-22: a section past the trigger line on mount is revealed and never observed", () => {
-  setTop(849);
+test("SHELL-22: a section on screen at mount is revealed and never observed", () => {
+  setTop(999);
   const { wrapper } = renderReveal();
 
   expect(wrapper).toHaveTextContent("content");
@@ -63,8 +63,8 @@ test("SHELL-22: a section above the viewport on mount is revealed", () => {
   expect(wrapper).toHaveAttribute("data-reveal", "revealed");
 });
 
-test("SHELL-15: a section below the trigger line is hidden and observed twice", () => {
-  setTop(850);
+test("SHELL-15: a section below the viewport is hidden and observed twice", () => {
+  setTop(1000);
   const { wrapper } = renderReveal();
 
   expect(wrapper).toHaveAttribute("data-reveal", "hidden");
@@ -76,7 +76,7 @@ test("SHELL-15: a section below the trigger line is hidden and observed twice", 
 });
 
 test("SHELL-15: the trigger observer reveals once and disconnects both", () => {
-  setTop(850);
+  setTop(1000);
   const { wrapper } = renderReveal();
 
   act(() => observers[0].callback([{ isIntersecting: true }]));
@@ -89,7 +89,7 @@ test("SHELL-15: the trigger observer reveals once and disconnects both", () => {
 });
 
 test("SHELL-22: the fully-visible fallback reveals", () => {
-  setTop(850);
+  setTop(1000);
   const { wrapper } = renderReveal();
 
   act(() => observers[1].callback([{ isIntersecting: true }]));
@@ -102,7 +102,7 @@ test("SHELL-22: the fully-visible fallback reveals", () => {
 });
 
 test("SHELL-15: unmount disconnects both observers", () => {
-  setTop(850);
+  setTop(1000);
   const { unmount } = renderReveal();
 
   unmount();
@@ -111,7 +111,7 @@ test("SHELL-15: unmount disconnects both observers", () => {
 });
 
 test("SHELL-15: without IntersectionObserver the section is revealed", () => {
-  setTop(850);
+  setTop(1000);
   vi.stubGlobal("IntersectionObserver", undefined);
   const { wrapper } = renderReveal();
 
