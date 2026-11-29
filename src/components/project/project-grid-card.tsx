@@ -7,8 +7,12 @@ import type { Project, Skill } from "@/lib/content";
 /** One grid card: a project and the skill of its first tag. */
 export type ProjectGridItem = { project: Project; tag: Skill };
 
-/** 348 px cards from 1280; two columns from 768; one full-width column below (design-system → Project card (grid)). */
-export const PROJECT_GRID_SIZES = "(min-width: 1280px) 348px, (min-width: 768px) calc(50vw - 5rem), calc(100vw - 2rem)";
+/**
+ * Rendered card widths: 348 px once the 796 px grid fits (from 844 without the sidebar; with the expanded sidebar from
+ * 1164, so 1024–1163 overshoots by ≤ 70 px), two columns of 50vw − 74px from 768, one column inside the page padding below.
+ */
+export const PROJECT_GRID_SIZES =
+  "(min-width: 844px) 348px, (min-width: 768px) calc(50vw - 74px), (min-width: 640px) calc(100vw - 3rem), calc(100vw - 2rem)";
 
 /**
  * Project card (grid): the whole card is one link, the title link stretched over it. The chip sits outside the link,

@@ -4,7 +4,6 @@ import { expect, test } from "vitest";
 import { pickFeaturedProject, pickNonFeaturedProjects, pickSkillsByIds } from "../../lib/content/select";
 import type { Project } from "@/lib/content/shared";
 import { makeProject, makeSkill } from "../../../tests/fixtures/content";
-import { PROJECT_GRID_SIZES } from "../project/project-grid-card";
 import { ProjectsOverview } from "./projects-overview";
 
 const skills = [makeSkill({ id: "react" }), makeSkill({ id: "typescript" }), makeSkill({ id: "git" })];
@@ -76,7 +75,11 @@ test("PROJ-07: grid covers lazy-load with grid sizes", () => {
   expect(gridImages).toHaveLength(3);
   for (const image of gridImages) {
     expect(image.getAttribute("loading")).toBe("lazy");
-    expect(image.getAttribute("sizes")).toBe(PROJECT_GRID_SIZES);
+    // Hand-derived from the layout: cards hit 348 px at 844 (24 px page padding, 100 px gap, 796 px grid); two columns
+    // of 50vw − 74px from 768; one column inside 24 px (sm) or 16 px padding below.
+    expect(image.getAttribute("sizes")).toBe(
+      "(min-width: 844px) 348px, (min-width: 768px) calc(50vw - 74px), (min-width: 640px) calc(100vw - 3rem), calc(100vw - 2rem)",
+    );
   }
   const featuredImage = within(view.getAllByRole("article")[0]).getByRole("img");
   expect(featuredImage.getAttribute("loading")).not.toBe("lazy");
