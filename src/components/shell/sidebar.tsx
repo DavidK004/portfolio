@@ -1,4 +1,5 @@
 import type { Profile } from "@/lib/content/shared";
+import { CollapseButton } from "./collapse-button";
 import { NavList } from "./nav-list";
 import { ProfileHeader } from "./profile-header";
 
@@ -7,13 +8,13 @@ export function Sidebar({ profile, projectSlugs }: { profile: Profile; projectSl
   return (
     <header
       id="site-sidebar"
-      className="hidden rounded-2xl border border-line bg-surface px-4 py-6 lg:sticky lg:top-6 lg:mt-6 lg:ml-6 lg:block lg:w-70 lg:self-start"
+      className="hidden rounded-2xl border border-line bg-surface px-4 py-6 lg:sticky lg:top-6 lg:z-10 lg:mt-6 lg:ml-6 lg:block lg:w-70 lg:self-start lg:transition-[width] lg:duration-250 lg:ease-standard motion-reduce:lg:transition-none lg:sidebar-collapsed:w-18"
     >
-      <div className="flex items-center gap-2">
-        <div className="min-w-0 flex-1">
+      <div className="flex items-center gap-2 lg:sidebar-collapsed:flex-col lg:sidebar-collapsed:gap-4">
+        <div className="min-w-0 flex-1 lg:sidebar-collapsed:flex-none">
           <ProfileHeader profile={profile} />
         </div>
-        {/* Task 5: <CollapseButton /> */}
+        <CollapseButton />
       </div>
       <div className="mt-10">
         <NavList projectSlugs={projectSlugs} variant="sidebar" />

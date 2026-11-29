@@ -5,9 +5,13 @@ export function StatusLine({ status }: { status: Profile["status"] }) {
   return (
     <p className="flex items-center gap-1.5 text-sm text-muted">
       {status.availableForWork && (
-        <span data-status-dot aria-hidden="true" className="size-2 shrink-0 rounded-full bg-status" />
+        <span
+          data-status-dot
+          aria-hidden="true"
+          className="size-2 shrink-0 rounded-full bg-status lg:sidebar-collapsed:absolute lg:sidebar-collapsed:top-8 lg:sidebar-collapsed:left-8 lg:sidebar-collapsed:ring-2 lg:sidebar-collapsed:ring-surface"
+        />
       )}
-      <span>{status.text}</span>
+      <span className="lg:sidebar-collapsed:sr-only">{status.text}</span>
     </p>
   );
 }

@@ -3,7 +3,7 @@
 import { faAddressCard, faFolder, faHouse, faUser, type IconDefinition } from "@fortawesome/free-solid-svg-icons";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { MouseEvent } from "react";
+import type { FocusEvent, KeyboardEvent, MouseEvent } from "react";
 import { Icon } from "@/components/icon";
 import { uiStrings } from "@/lib/content/shared";
 import { currentNavHref, NAV_ITEMS, type NavHref } from "@/lib/shell/navigation";
@@ -17,6 +17,15 @@ const NAV_ICONS: Record<NavHref, IconDefinition> = {
 
 function closeSurroundingDialog(event: MouseEvent<HTMLAnchorElement>): void {
   event.currentTarget.closest("dialog")?.close();
+}
+
+// Rail tooltips (WCAG 1.4.13): Escape dismisses the tooltip until the pointer or focus leaves the link.
+function dismissTooltipOnEscape(event: KeyboardEvent<HTMLAnchorElement>): void {
+  if (event.key === "Escape") event.currentTarget.dataset.tooltipDismissed = "";
+}
+
+function restoreTooltip(event: FocusEvent<HTMLAnchorElement> | MouseEvent<HTMLAnchorElement>): void {
+  delete event.currentTarget.dataset.tooltipDismissed;
 }
 
 export function NavList({ projectSlugs, variant }: { projectSlugs: readonly string[]; variant: "sidebar" | "drawer" }) {
@@ -34,8 +43,11 @@ export function NavList({ projectSlugs, variant }: { projectSlugs: readonly stri
                 prefetch={item.prefetch ? undefined : false}
                 aria-current={isCurrent ? "page" : undefined}
                 onClick={variant === "drawer" ? closeSurroundingDialog : undefined}
+                onKeyDown={dismissTooltipOnEscape}
+                onBlur={restoreTooltip}
+                onMouseLeave={restoreTooltip}
                 data-nav-link
-                className={`flex h-12 items-center gap-3 rounded-xl px-4 text-sm font-semibold text-fg transition-colors duration-150 ease-standard ${
+                className={`relative flex h-12 items-center gap-3 rounded-xl px-4 text-sm font-semibold text-fg transition-colors duration-150 ease-standard lg:sidebar-collapsed:justify-center lg:sidebar-collapsed:px-0 ${
                   isCurrent ? "bg-base" : "hover:bg-field"
                 }`}
               >

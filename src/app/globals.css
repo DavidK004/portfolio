@@ -39,3 +39,35 @@
     outline-offset: 2px;
   }
 }
+
+/* Rail tooltips (D-16, WCAG 1.4.13): the nav label is the tooltip. Hidden visually but still the accessible name. */
+@media (width >= 64rem) {
+  [data-sidebar="collapsed"] #site-sidebar [data-nav-label] {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 1.5rem);
+    translate: 0 -50%;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  [data-sidebar="collapsed"]
+    #site-sidebar
+    [data-nav-link]:is(:hover, :focus-visible):not([data-tooltip-dismissed])
+    [data-nav-label] {
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.5rem;
+    background-color: var(--color-surface);
+    color: var(--color-fg);
+    z-index: 20;
+  }
+}
