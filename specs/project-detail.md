@@ -38,11 +38,12 @@ The aside is named "Project details". The MDX body wrapper carries `data-prose`;
 ## Behavior
 
 - Static page per slug (`generateStaticParams`). An unknown slug is rendered on request: the page looks the slug up first and calls `notFound()`, which gives HTTP 404 and the not-found page (D-47). `dynamicParams` isn't used.
-- Runtime 404s for unknown slugs are never written to disk: the custom ISR cache handler (`src/server/isr-cache-handler.ts`) skips not-found responses (D-47).
+- Runtime 404s for unknown slugs are never written to disk or kept in memory: the custom ISR cache handler (`src/server/isr-cache-handler.ts`) skips not-found responses and drops their entry from Next's cache-control map (D-47).
 - "View Project" (primary, eye icon) → `links.live`; "View Code" (secondary, code icon) → `links.repo`. Each renders only if its link exists.
   Both are external links (new tab).
 - Gallery: `gallery` images in a 2-column grid, each with `alt`, lazy-loaded except the first two. No lightbox (D-33). Omitted if the gallery is empty.
 - Body: the MDX content rendered with the site's typography (paragraphs, lists, links, inline code, code blocks, h3).
+  A body `#` or `##` heading (outside fenced code) fails content loading, naming the file and line, because the page owns `h1` and `h2` (`findBodyHeadingProblems`, `src/lib/content/projects.ts`).
 - Side card (`<aside>`):
   - Skills: every tag as a chip with its icon.
   - Contributors: names, linked when `url` is set.
@@ -65,14 +66,14 @@ The aside is named "Project details". The MDX body wrapper carries `data-prose`;
 
 | Field | Status |
 |---|---|
-| title | in `portfolio.mdx`; review flags in content.md |
-| summary | in `portfolio.mdx`; review flags in content.md |
-| tags | in `portfolio.mdx`; review flags in content.md |
-| startedOn / finishedOn | in `portfolio.mdx`; review flags in content.md |
-| contributors | in `portfolio.mdx`; review flags in content.md |
+| title | in `portfolio.mdx` |
+| summary | in `portfolio.mdx`; **[check]** awaiting David's review (content.md) |
+| tags | in `portfolio.mdx` |
+| startedOn / finishedOn | in `portfolio.mdx`; **[check]** start date awaiting David's review (content.md) |
+| contributors | in `portfolio.mdx` |
 | links | repo = https://github.com/DavidK004/portfolio (public); `links.live` is omitted until the domain exists, so "View Project" is hidden (D-09) |
 | cover + up to 4 gallery images, with alt text | interim (D-38): the Figma exports, `design/Home.png` as cover and Projects, SingleProject, AboutMe, Contact as gallery, with alt text naming them as designs; replaced by real screenshots before launch |
-| body | in `portfolio.mdx`; review flags in content.md |
+| body | in `portfolio.mdx` |
 
 ## Acceptance criteria
 
