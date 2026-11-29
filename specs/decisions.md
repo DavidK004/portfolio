@@ -132,6 +132,12 @@ first, then the affected specs (see CLAUDE.md).
 - **Why:** content already on screen never hides, flashes or waits for JS, so LCP is the server-rendered paint. A section at the bottom of a page that can't scroll its top past the trigger line is still revealed once it's fully visible. That case is reachable on tall or zoomed-out viewports, because the footer is short. Hiding below-the-fold content after first paint is invisible to the user. The LCP element on `/` is the eager Latest Project cover, which D-46 keeps visible on load.
 - **Known limitation:** on a reload mid-page, the browser may restore scroll after hydration, so a section above the restored position may already have been hidden and then fades in. That is cosmetic.
 
+### D-47 Unknown project slugs 404 through `notFound()`, not `dynamicParams`, Proposed
+- **Context:** `dynamicParams` isn't available with `cacheComponents` (`node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/02-route-segment-config/dynamicParams.md`: "`dynamicParams` is not available when Cache Components is enabled"). So `dynamicParams = false` can't be used on `/projects/[slug]`.
+- **Decision:** don't export `dynamicParams`. An unknown slug is rendered on request. The page, `generateMetadata` and `opengraph-image` each call `getProjectBySlug(slug)` first and call `notFound()` on `null`, before `getProjectBody` / `getOtherProjects`, which throw on unknown slugs. `notFound()` runs before streaming starts, so the status is 404. `generateStaticParams` returns one entry per project. Under `ensureStatic = "navigation"` it must return at least one, so a content tree with zero projects fails the build. That is acceptable, because D-09 ships one project.
+- **Alternatives:** turning Cache Components off (loses D-40); a `[slug]` sample param that always 404s (hides a broken content tree).
+- **Why:** the 404 comes from the same lookup that the page needs anyway, and a broken content tree fails loudly at build time instead of shipping a site with no project pages.
+
 ### D-19 Text color lightened from `#828895` to `#858B98`, Proposed
 - **Alternatives:** `#848A97` (smallest passing change, 4.57:1 on Gray, too little margin); avoid Text on Gray (hard to guarantee everywhere).
 - **Why:** 4.63:1 on Gray and 5.18:1 on Base, visually indistinguishable from the original.

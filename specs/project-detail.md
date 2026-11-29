@@ -1,6 +1,6 @@
 # Project detail (`/projects/[slug]`)
 
-Design: `design/SingleProject.png`. Decisions: D-09, D-27, D-33, D-38.
+Design: `design/SingleProject.png`. Decisions: D-09, D-27, D-33, D-38, D-47.
 
 ## Layout (≥ 1280)
 
@@ -23,9 +23,21 @@ Design: `design/SingleProject.png`. Decisions: D-09, D-27, D-33, D-38.
                        footer
 ```
 
+Sizes (ESTIMATED from SingleProject.png at 1440):
+
+- The content column is `max-w-225` (900 px), centered. The `h1` is left-aligned (`1.75rem/2.25rem` bold, `2rem/2.5rem` from 640).
+- Gallery tiles are 430 × 300 (`aspect-[43/30]`), radius 16, gap 40. The images are full-page designs, so they use `object-cover object-top`.
+- The side card is 310 px wide (`xl:grid-cols-[minmax(0,1fr)_19.375rem]`, `xl:gap-12`), `surface` bg, radius 16, padding 16, no border.
+- The vertical gap between header, gallery and body row is 40. From the top block to "More Projects" it is 80.
+
+Heading outline: `h1` project title, then `h2` "About the project" (`h3` style, left-aligned), then the MDX `###` as `h3`, then the aside's `h3`s (`h4` style),
+then `h2` "More Projects" (centered section heading), then the grid card titles as `h3`.
+
+The aside is named "Project details". The MDX body wrapper carries `data-prose`; inline links inside it are exempt from SHELL-21's 24 px check (WCAG 2.5.8 inline exception).
+
 ## Behavior
 
-- Static page per slug (`generateStaticParams`), `dynamicParams = false`. An unknown slug renders the 404 page with HTTP 404.
+- Static page per slug (`generateStaticParams`). An unknown slug is rendered on request: the page looks the slug up first and calls `notFound()`, which gives HTTP 404 and the not-found page (D-47). `dynamicParams` isn't used.
 - "View Project" (primary, eye icon) → `links.live`; "View Code" (secondary, code icon) → `links.repo`. Each renders only if its link exists.
   Both are external links (new tab).
 - Gallery: `gallery` images in a 2-column grid, each with `alt`, lazy-loaded except the first two. No lightbox (D-33). Omitted if the gallery is empty.
@@ -52,20 +64,20 @@ Design: `design/SingleProject.png`. Decisions: D-09, D-27, D-33, D-38.
 
 | Field | Status |
 |---|---|
-| title | "Portfolio" (or your preferred name) |
-| summary | to write, ≤ 120 chars, e.g. "This site: Next.js, TypeScript and Tailwind, tested with Playwright and deployed via Coolify." |
-| tags | proposed: next-js, react, typescript, tailwind-css, playwright |
-| startedOn / finishedOn | to fill (start: 2026-11-28?) |
-| contributors | David Katrinka (https://github.com/DavidK004) |
+| title | in `portfolio.mdx`; review flags in content.md |
+| summary | in `portfolio.mdx`; review flags in content.md |
+| tags | in `portfolio.mdx`; review flags in content.md |
+| startedOn / finishedOn | in `portfolio.mdx`; review flags in content.md |
+| contributors | in `portfolio.mdx`; review flags in content.md |
 | links | repo = https://github.com/DavidK004/portfolio (public); `links.live` is omitted until the domain exists, so "View Project" is hidden (D-09) |
 | cover + up to 4 gallery images, with alt text | interim (D-38): the Figma exports, `design/Home.png` as cover and Projects, SingleProject, AboutMe, Contact as gallery, with alt text naming them as designs; replaced by real screenshots before launch |
-| body | to write: goal, design → spec → TDD workflow, architecture, accessibility and performance results, CI/CD over Tailscale, what you learned |
+| body | in `portfolio.mdx`; review flags in content.md |
 
 ## Acceptance criteria
 
 All (e2e) unless marked otherwise. Tests use `/projects/portfolio`.
 
-- [ ] **DETAIL-01** `/projects/does-not-exist` responds with HTTP 404 and renders the not-found page.
+- [ ] **DETAIL-01** `/projects/does-not-exist` responds with HTTP 404 and renders the same not-found page as `/this-page-does-not-exist` (Next's built-in one until not-found.md lands).
 - [ ] **DETAIL-02** The page has `h1` equal to the project title, followed by the summary.
 - [ ] **DETAIL-03** "View Project" links to `links.live` and "View Code" to `links.repo`, both following SHELL-13; with a fixture lacking `links.live`, "View Project" isn't rendered (unit, component render).
 - [ ] **DETAIL-04** The gallery renders one image per `gallery` entry, each with non-empty `alt`; with an empty gallery (fixture), no gallery element is rendered (unit).
@@ -76,3 +88,4 @@ All (e2e) unless marked otherwise. Tests use `/projects/portfolio`.
 - [ ] **DETAIL-09** `<title>` is "Portfolio · David Katrinka"; `og:image` points to an image that responds 200 with an `image/png` content type.
 - [ ] **DETAIL-10** axe reports no A/AA violations at 1440 × 900 and 390 × 844.
 - [ ] **DETAIL-11** (ci) Lighthouse ≥ 95 in all four categories, mobile and desktop.
+- [ ] **DETAIL-12** (build, e2e) `/projects/portfolio` is prerendered at build time (`.next/server/app/projects/portfolio.html` exists), and a request for an unknown slug writes no prerender output for it.

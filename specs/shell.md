@@ -90,5 +90,5 @@ All (e2e) unless marked otherwise. "Every page" is defined in Testing scope abov
 - [x] **SHELL-18** Each page's `<title>` matches the pattern above and is unique across pages.
 - [x] **SHELL-19** (unit, component render) The status line shows `status.text`; the dot renders only when `status.availableForWork` is true (fixtures for both values).
 - [x] **SHELL-20** With JavaScript disabled, every page's content is visible (no reveal section has opacity 0) and all nav links work.
-- [x] **SHELL-21** Interactive targets in the top bar and drawer are at least 44 × 44 CSS px; elsewhere at least 24 × 24 (WCAG 2.5.8).
+- [x] **SHELL-21** Interactive targets in the top bar and drawer are at least 44 × 44 CSS px; elsewhere at least 24 × 24 (WCAG 2.5.8). Inline links in body text (`[data-prose]`, computed `display: inline`) are exempt (WCAG 2.5.8 inline exception).
 - [x] **SHELL-22** A reveal section that is inside or above the viewport on load is never hidden (its `data-reveal` never becomes `hidden`), and a reveal section that starts below the viewport but can't scroll up to the trigger line (the last section of a short page on a tall viewport) is shown once it's fully visible. (unit + e2e)

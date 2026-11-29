@@ -228,6 +228,16 @@ At ≥ 768 it looks like the design's table row, with columns Logo / Employer / 
 
 Icon (24 px) above a text label (`small` `muted`). The label is the accessible name. (ESTIMATED: AboutMe.png "Contact Me" row.)
 
+### Side card (project detail)
+
+`surface` bg, radius 16, padding 16, no border. Headings use the `h4` style. Skills are chips with icons. Contributor names are `muted`
+and underlined when linked. (ESTIMATED: SingleProject.png.)
+
+### Prose (MDX body)
+
+`body` paragraphs and `h3` headings. Lists have `muted` markers. Links are `fg` and underlined (hover `primary`). Inline code is `fg` on `field`.
+Code blocks sit on `field` with a `line` border, radius 16, and scroll horizontally.
+
 ### Section heading
 
 `h2` centered (Home, Projects, About sections) or left-aligned (project detail "About the project" uses `h3` size as an `h2` element).

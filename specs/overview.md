@@ -77,7 +77,7 @@ GitHub Actions (ephemeral tag:ci node) ──Tailscale──▶ Coolify API (dep
 |---|---|---|
 | `/` | home.md | static |
 | `/projects` | projects.md | static |
-| `/projects/[slug]` | project-detail.md | static (`generateStaticParams`, `dynamicParams = false`) |
+| `/projects/[slug]` | project-detail.md | static (`generateStaticParams`; unknown slugs → `notFound()`, D-47) |
 | `/about` | about.md | static |
 | `/contact` | contact.md | static page + Server Action |
 | not found | not-found.md | static, HTTP 404 |
