@@ -161,6 +161,25 @@ first, then the affected specs (see CLAUDE.md).
   prefetch on for its own item. Until each page lands, its nav link leads to the 404 page (in dev, the client marks the item current on that 404;
   production keeps the prerendered state). This disappears as the pages land.
 
+### D-44 Deployment walking skeleton before the page specs, David
+- **Alternatives:** OPS criteria last, as in the original recommended order; deploy to Coolify's `sslip.io` URL first.
+- **Why:** every later spec then ships through the real pipeline, and DNS, TLS and Coolify problems surface while the app is small.
+  Consequences: the step-0 placeholder home and D-41's nav links to the 404 page are public on `davidkatrinka.com` until the pages land.
+  They're honest but sparse, and not indexed (`ALLOW_INDEXING=false`, D-13). The `sslip.io` phase is skipped.
+
+### D-45 Deploy job: environment-scoped secrets, POST + polling, health and smoke gates, Proposed
+- **Alternatives:** repository-level secrets; building the Docker image in `verify` too; Coolify's own healthcheck (needs curl or wget in
+  the image); `tailscale serve` HTTPS in front of the Coolify API; a Coolify **Allowed IPs** list.
+- **Why:**
+  - Secrets live in the GitHub environment `production`, limited to `main`, so no other branch's workflow can read them.
+  - The job calls `POST /api/v1/deploy` (the method Coolify's API reference documents), polls `GET /api/v1/deployments/{uuid}` to a
+    terminal status, then requires the application status to be healthy (OPS-06). A smoke check then requires the public site to serve
+    the commit over valid TLS (OPS-10).
+  - The Coolify token has only `deploy` + `read`, is scoped to the portfolio resource, and expires after 1 year.
+  - The API is reached over plain HTTP on the VPS's tailnet port 8000. WireGuard already encrypts it, so `tailscale serve` would add a
+    moving part for no gain. **Allowed IPs** stays empty: port 8000 is unreachable off the tailnet, and the ACL is the boundary.
+  - `verify` doesn't build the Docker image. A failed Coolify build keeps the old container running and turns the deploy job red.
+
 ### D-17 CI/CD: GitHub Actions verifies; deploy over Tailscale via the Coolify API; Coolify builds, David
 - **Alternatives:** Coolify auto-deploy via GitHub webhook (needs a public webhook path into Coolify and deploys even when CI is red);
   build the image in Actions and push it to GHCR for Coolify to pull (deploys exactly the tested build, but adds registry setup).
