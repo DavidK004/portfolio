@@ -740,38 +740,38 @@ test("SHELL-22: reveal sections in the first viewport are never hidden on /", as
   }
 });
 
-test("SHELL-22: a reveal section at the bottom of a page that doesn't scroll is shown", async ({ page }) => {
+test("SHELL-22: the last reveal section of a short page on a tall viewport is shown once fully visible", async ({
+  page,
+}) => {
+  // Bottom-align the content in a main 200 px taller than the viewport, so the last section starts below the fold
+  // but the page barely scrolls. At max scroll the section's top is innerHeight − footer − section, so it stays
+  // below the 85% trigger line whenever the footer plus the section are shorter than 15% of the viewport.
   await page.route("/", async (route) => {
     const response = await route.fetch();
     const body = (await response.text()).replace(
       "</head>",
-      "<style>main{display:flex;flex-direction:column;justify-content:flex-end}</style></head>",
+      "<style>main{display:flex;flex-direction:column;justify-content:flex-end;min-height:calc(100dvh + 200px)}</style></head>",
     );
     await route.fulfill({ response, body });
   });
   await page.setViewportSize({ width: 1440, height: 3200 });
   await page.goto("/");
+  await page.waitForLoadState("networkidle");
 
-  const layout = await page.evaluate(() => {
-    const sections = document.querySelectorAll("[data-reveal]");
-    const last = sections[sections.length - 1];
-    return {
-      scrollHeight: document.documentElement.scrollHeight,
-      innerHeight: window.innerHeight,
-      lastTop: last ? last.getBoundingClientRect().top : null,
-    };
-  });
+  const lastSection = page.locator("[data-reveal]").last();
+  const geometry = () =>
+    lastSection.evaluate((element) => ({ top: element.getBoundingClientRect().top, innerHeight: window.innerHeight }));
+
   // Preconditions, so a layout change fails loudly instead of passing vacuously.
-  expect(layout.scrollHeight).toBeLessThanOrEqual(layout.innerHeight);
-  expect(layout.lastTop).not.toBeNull();
-  expect(layout.lastTop).toBeGreaterThan(layout.innerHeight * 0.85);
+  await expect(lastSection).toBeAttached();
+  const atLoad = await geometry();
+  expect(atLoad.top).toBeGreaterThan(atLoad.innerHeight);
+  await expect(lastSection).toHaveAttribute("data-reveal", "hidden");
 
-  await expect
-    .poll(() =>
-      page
-        .locator("[data-reveal]")
-        .last()
-        .evaluate((element) => getComputedStyle(element).opacity),
-    )
-    .toBe("1");
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+  const atBottom = await geometry();
+  // Still below the trigger line at max scroll, so only the fully-visible fallback can reveal it.
+  expect(atBottom.top).toBeGreaterThan(atBottom.innerHeight * 0.85);
+
+  await expect.poll(() => lastSection.evaluate((element) => getComputedStyle(element).opacity)).toBe("1");
 });
