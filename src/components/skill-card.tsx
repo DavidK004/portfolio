@@ -2,6 +2,10 @@ import { CHIP_CLASS_NAME } from "@/components/chip";
 import { SkillIcon } from "@/components/skill-icon";
 import type { Skill } from "@/lib/content";
 
+/** The skill card grid (Home → Featured Skills, About → My Skills): 250 px cards, 1 / 2 (≥ 640) / 3 (≥ 1280) columns. */
+export const SKILL_GRID_CLASS_NAME =
+  "mx-auto grid w-full max-w-[52.875rem] grid-cols-1 gap-x-12 gap-y-8 sm:grid-cols-2 xl:grid-cols-3";
+
 /** Skill card (design-system → Skill card): icon tile, category badge, name, description. Non-interactive. */
 export function SkillCard({
   skill,

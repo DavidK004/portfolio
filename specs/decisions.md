@@ -153,6 +153,12 @@ first, then the affected specs (see CLAUDE.md).
 - **Alternatives:** re-running failed jobs (hides the flake until the next merge); reverting AVIF (D-48 needs it on `/projects/portfolio`, and the slow value was there before AVIF); devtools or provided throttling (changes what the ≥ 95 gate measures).
 - **Why:** the gate should measure the page's steady state. A cold image encode happens once per image and width after each deploy, which is not what a visitor normally gets. Five runs also make the median less sensitive to the timing race. Cost: about 2–3 more minutes of CI, and the gate no longer catches a slow first-request encode (D-48 records that cost).
 
+### D-50 Progressive enhancement through `html[data-js]`, not a post-hydration re-render, Proposed
+- **Context:** about.md needs no-JS fallbacks: every skill category stacked under an `h3`, and every experience entry expanded. The skills section sits in the first viewport at 1440 × 900.
+- **Decision:** the server renders the JS layout (tablist, first tab selected, entries collapsed). The `js:` Tailwind variant (`html[data-js]`, set by the `<head>` script before first paint) hides inactive tab panels and collapsed experience details, shows the tablist and the chevrons, and turns the category `h3`s into `sr-only`. Without `data-js`, everything is stacked and visible. The HTML React hydrates is the HTML that was painted, so nothing moves on hydration.
+- **Alternatives:** render the stacked sections, then switch to tabs in `useEffect` (moves cards inside the first viewport, which costs CLS); `@media (scripting: none)` (Safari < 17 ignores it, so those browsers would show the tabs and every panel at once).
+- **Why:** no layout shift, no Lighthouse cost, and the no-JS fallback needs no extra markup. Cost: a browser that runs the `<head>` script but never hydrates (a failed chunk download) shows the first tab and collapsed entries without working controls.
+
 ### D-19 Text color lightened from `#828895` to `#858B98`, Proposed
 - **Alternatives:** `#848A97` (smallest passing change, 4.57:1 on Gray, too little margin); avoid Text on Gray (hard to guarantee everywhere).
 - **Why:** 4.63:1 on Gray and 5.18:1 on Base, visually indistinguishable from the original.

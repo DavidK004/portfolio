@@ -438,6 +438,22 @@ test.describe("top bar and drawer", () => {
     await expectDrawerClosed(page);
   });
 
+  test("SHELL-10: focus returns to the menu button without Element.checkVisibility (Safari < 17.4)", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Reflect.deleteProperty(Element.prototype, "checkVisibility");
+    });
+    // The native dialog restores focus by itself, so the visible symptom is only the uncaught TypeError.
+    const pageErrors: string[] = [];
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+    await page.goto("/");
+    await openDrawer(page);
+    await page.keyboard.press("Escape");
+    await expectDrawerClosed(page);
+    expect(pageErrors).toEqual([]);
+  });
+
   test("SHELL-10: the close button closes the drawer and returns focus", async ({ page }) => {
     await page.goto("/");
     await openDrawer(page);
