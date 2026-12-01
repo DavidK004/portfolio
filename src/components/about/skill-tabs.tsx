@@ -79,7 +79,7 @@ export function SkillTabs({ tabs }: { tabs: SkillTab[] }) {
                   tabIndex={selected ? 0 : -1}
                   onClick={() => setSelectedIndex(index)}
                   onKeyDown={handleKeyDown}
-                  className={`min-h-11 border-b-2 px-5 text-[1rem]/6 font-semibold whitespace-nowrap text-fg transition-colors duration-150 hover:bg-field focus-visible:-outline-offset-2 lg:min-h-10 ${
+                  className={`min-h-11 border-b-2 px-5 text-[1rem]/6 font-semibold whitespace-nowrap text-fg transition-[background-color] duration-150 hover:bg-field focus-visible:-outline-offset-2 lg:min-h-10 ${
                     selected ? "border-tab-indicator" : "border-transparent"
                   }`}
                 >

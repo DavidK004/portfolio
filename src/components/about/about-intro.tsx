@@ -9,7 +9,7 @@ import { uiStrings, type Profile } from "@/lib/content";
 import { isHttpsUrl } from "@/lib/urls";
 
 const SOCIAL_LINK_CLASS_NAME =
-  "flex min-h-11 min-w-16 flex-col items-center gap-1 text-[0.875rem]/5 text-muted transition-colors duration-150 hover:text-fg";
+  "flex min-h-11 min-w-16 flex-col items-center gap-1 text-[0.875rem]/5 text-muted transition-[color] duration-150 hover:text-fg";
 
 function SocialLabel({ icon, label }: { icon: IconDefinition; label: string }) {
   return (

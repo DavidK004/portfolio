@@ -27,6 +27,7 @@ export function MobileNav({ header, nav }: { header: ReactNode; nav: ReactNode }
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return undefined;
+    const desktop = window.matchMedia(DESKTOP_QUERY);
 
     function handleToggle(event: Event): void {
       const isOpen = (event as ToggleEvent).newState === "open";
@@ -36,7 +37,8 @@ export function MobileNav({ header, nav }: { header: ReactNode; nav: ReactNode }
     function handleClose(): void {
       setOpen(false);
       const menuButton = menuButtonRef.current;
-      if (menuButton?.checkVisibility()) {
+      // The menu button is shown below 1024 px. A media query, not checkVisibility(), which Safari < 17.4 lacks.
+      if (menuButton && !desktop.matches) {
         menuButton.focus();
         return;
       }
@@ -58,7 +60,6 @@ export function MobileNav({ header, nav }: { header: ReactNode; nav: ReactNode }
     function handleClick(event: MouseEvent): void {
       if (event.target === dialog) dialog?.close();
     }
-    const desktop = window.matchMedia(DESKTOP_QUERY);
     function handleViewportChange(event: MediaQueryListEvent): void {
       if (event.matches) dialog?.close();
     }

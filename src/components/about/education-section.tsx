@@ -19,7 +19,7 @@ export function EducationSection({ entries }: { entries: Education[] }) {
               alt={entry.logo.alt}
               width={220}
               height={123}
-              className="h-auto w-55 shrink-0 self-center rounded-2xl"
+              className="h-[7.6875rem] w-55 shrink-0 self-center rounded-2xl object-contain"
             />
             <div className="flex min-w-0 flex-col gap-1 break-words">
               <h3 className="text-[1rem]/6 font-semibold text-fg">{entry.institution}</h3>

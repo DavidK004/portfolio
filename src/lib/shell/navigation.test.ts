@@ -12,12 +12,13 @@ test("SHELL-03: nav items, labels and hrefs in order", () => {
 });
 
 test("SHELL-03: only the nav items of built pages prefetch (D-41)", () => {
-  expect(NAV_ITEMS.filter(({ prefetch }) => prefetch).map(({ href }) => href)).toEqual(["/", "/projects"]);
+  expect(NAV_ITEMS.filter(({ prefetch }) => prefetch).map(({ href }) => href)).toEqual(["/", "/projects", "/about"]);
 });
 
 test("SHELL-03: navPrefetch reads the nav item's prefetch flag", () => {
   expect(navPrefetch("/")).toBe(true);
-  expect(navPrefetch("/about")).toBe(false);
+  expect(navPrefetch("/about")).toBe(true);
+  expect(navPrefetch("/contact")).toBe(false);
 });
 
 test.each([

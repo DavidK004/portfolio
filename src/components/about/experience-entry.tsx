@@ -29,7 +29,7 @@ export function ExperienceEntry({
         aria-expanded={expanded}
         aria-controls={detailsId}
         onClick={() => setExpanded((previous) => !previous)}
-        className={`${EXPERIENCE_ROW_CLASS_NAME} w-full py-4 text-left text-[1rem]/6 font-semibold text-muted transition-colors duration-150 hover:bg-field focus-visible:-outline-offset-2`}
+        className={`${EXPERIENCE_ROW_CLASS_NAME} w-full py-4 text-left text-[1rem]/6 font-semibold text-muted transition-[background-color] duration-150 hover:bg-field focus-visible:-outline-offset-2`}
       >
         {summary}
         <Icon
