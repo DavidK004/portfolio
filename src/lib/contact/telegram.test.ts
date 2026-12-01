@@ -27,7 +27,8 @@ describe("formatTelegramText", () => {
 
 describe("sendTelegramMessage", () => {
   it("CONTACT-12: sendMessage request shape", async () => {
-    const fetchImpl = vi.fn<typeof fetch>(async () => new Response("{}", { status: 200 }));
+    const response = new Response("{}", { status: 200 });
+    const fetchImpl = vi.fn<typeof fetch>(async () => response);
     const result = await sendTelegramMessage({
       baseUrl: "http://mock/",
       token: TOKEN,
@@ -36,6 +37,8 @@ describe("sendTelegramMessage", () => {
       fetchImpl,
     });
     expect(result).toBe(true);
+    // The body is released (cancelled), never read.
+    expect(response.bodyUsed).toBe(true);
     const [url, init] = fetchImpl.mock.calls[0];
     expect(url).toBe("http://mock/botT0K3N/sendMessage");
     expect(init?.method).toBe("POST");

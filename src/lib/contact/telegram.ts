@@ -37,6 +37,8 @@ export async function sendTelegramMessage({
       body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
       signal: AbortSignal.timeout(timeoutMs),
     });
+    // Release the connection without reading the body (it is never logged).
+    await response.body?.cancel().catch(() => undefined);
     if (response.ok) return true;
     console.error("[contact] Telegram sendMessage failed", { reason: "http", status: response.status });
     return false;

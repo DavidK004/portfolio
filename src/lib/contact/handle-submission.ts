@@ -18,7 +18,7 @@ function readField(formData: FormData, key: string): string {
 
 export async function handleContactSubmission(
   formData: FormData,
-  deps: ContactDependencies,
+  dependencies: ContactDependencies,
 ): Promise<ContactActionState> {
   const values: ContactValues = {
     name: readField(formData, "name"),
@@ -35,10 +35,10 @@ export async function handleContactSubmission(
   const elapsedText = readField(formData, "elapsedMs");
   const elapsedMs = /^\d+$/.test(elapsedText) ? Number(elapsedText) : null;
   const isHoneypotFilled = readField(formData, "website").trim() !== "";
-  if (isHoneypotFilled || (elapsedMs !== null && elapsedMs < deps.minSubmitMs)) return sent;
+  if (isHoneypotFilled || (elapsedMs !== null && elapsedMs < dependencies.minSubmitMs)) return sent;
 
-  if (!deps.rateLimiter.attempt(deps.clientIp)) return { status: "rate-limited", values };
+  if (!dependencies.rateLimiter.attempt(dependencies.clientIp)) return { status: "rate-limited", values };
 
-  const delivered = await deps.deliver(formatTelegramText(data, new Date(deps.now())));
+  const delivered = await dependencies.deliver(formatTelegramText(data, new Date(dependencies.now())));
   return delivered ? sent : { status: "failed", values };
 }

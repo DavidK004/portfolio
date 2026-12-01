@@ -163,6 +163,12 @@ test("CONTACT-08: Telegram 500 shows the failed alert, keeps inputs and focus", 
   await expectFailedAlert(page);
   await expectValuesKept(page);
   await expect(sendButton(page)).toBeFocused();
+
+  // A later submit stopped by client validation clears the stale alert.
+  await nameField(page).fill("");
+  await sendButton(page).click();
+  await expect(page.locator("#contact-name-error")).toHaveText(strings.errors.name);
+  await expect(failedAlert(page)).toBeEmpty();
 });
 
 test("CONTACT-08: a Telegram timeout shows the failed alert", async ({ page }) => {

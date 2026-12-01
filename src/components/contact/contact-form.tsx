@@ -153,6 +153,9 @@ export function ContactForm({ email }: { email: string }) {
     event.preventDefault();
     // D-52: the button is only aria-disabled while sending, so a second submit is ignored here.
     if (isPending) return;
+    // A new attempt clears the outcome of the previous one, so a stale failed/rate-limited alert doesn't stay up when
+    // client validation stops this submit.
+    setClientState(IDLE_STATE);
     const result = validateContact(values);
     if (!result.success) {
       showErrors(result.fieldErrors);
