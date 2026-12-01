@@ -9,6 +9,7 @@ import { resetMock, setTelegramBehavior, telegramRequests } from "./support/mock
 const PATH = "/contact";
 const strings = uiStrings.contact;
 const FIELDS = ["name", "email", "message"] as const;
+const TIME_ON_FORM_MS = 1500;
 const VALID = { name: "Jane Doe", email: "jane@company.com", message: "Hello David, this is an E2E message." };
 
 // The mock Telegram server is shared state, so the tests run one at a time.
@@ -199,15 +200,24 @@ test("CONTACT-09: a filled honeypot sends nothing", async ({ page }) => {
 });
 
 test("CONTACT-10: a visitor who leaves and returns keeps the time already spent on the form", async ({ page }) => {
+  const actionPosts: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "POST" && new URL(request.url()).pathname === PATH) {
+      actionPosts.push(request.postData() ?? "");
+    }
+  });
   await gotoHydrated(page);
   await fillValid(page);
+  // E2E runs with CONTACT_MIN_SUBMIT_MS=0, so the delivery alone can't show a restarted clock; elapsedMs can.
+  // The visitor spends a known time on the form before leaving (a fixed wait is the point of this test).
+  await page.waitForTimeout(TIME_ON_FORM_MS);
 
   // Client-side navigation away and back: Next keeps the left page hidden in <Activity> and re-runs its effects.
-  const nav = page.getByRole("navigation", { name: "Main" });
-  await nav.getByRole("link", { name: "About me", exact: true }).click();
+  const mainNavigation = page.getByRole("navigation", { name: "Main" });
+  await mainNavigation.getByRole("link", { name: "About me", exact: true }).click();
   await expect(page).toHaveURL(/\/about$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("About me");
-  await nav.getByRole("link", { name: "Contact", exact: true }).click();
+  await mainNavigation.getByRole("link", { name: "Contact", exact: true }).click();
   await expect(page).toHaveURL(/\/contact$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Contact me");
 
@@ -215,6 +225,12 @@ test("CONTACT-10: a visitor who leaves and returns keeps the time already spent 
   await sendButton(page).click();
   await expect(page.getByRole("heading", { name: strings.sentHeading })).toBeVisible();
   expect(await telegramRequests(page.request)).toHaveLength(1);
+
+  expect(actionPosts).toHaveLength(1);
+  // The action posts multipart form data; React prefixes each FormData key with the argument's id ("_1_elapsedMs").
+  const elapsedMs = /name="(?:_\d+_)?elapsedMs"\r\n\r\n(\d+)\r\n/.exec(actionPosts[0])?.[1];
+  expect(elapsedMs, "elapsedMs field in the action request").toBeDefined();
+  expect(Number(elapsedMs)).toBeGreaterThanOrEqual(TIME_ON_FORM_MS);
 });
 
 test("CONTACT-13: without JS a valid submission is delivered and an invalid one is re-rendered with errors", async ({
