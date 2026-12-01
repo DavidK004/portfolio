@@ -208,13 +208,13 @@ Workflow `ci.yml`, triggered on `pull_request` and on `push` to `main`. Its step
 (`ci:prelaunch`, `ci:launch`), so local and CI order can't drift:
 
 - **verify** (Ubuntu, Node 24, pnpm cache):
-  `pnpm install --frozen-lockfile` → `pnpm lint` → `pnpm typecheck` → `pnpm test` → two production builds → E2E → Lighthouse → secret-leak check (CONTACT-17).
-  - **Build A** ("pre-launch"): `ALLOW_INDEXING=false`, no `UMAMI_WEBSITE_ID`. `pnpm test:e2e` runs the full suite against it.
+  `pnpm install --frozen-lockfile` → `pnpm lint` → `pnpm typecheck` → `pnpm test` → two production builds → E2E → Lighthouse, and a secret-leak check after each build (CONTACT-17).
+  - **Build A** ("pre-launch"): `ALLOW_INDEXING=false`, no `UMAMI_WEBSITE_ID`. `pnpm test:e2e` runs the full suite against it. Both builds get dummy `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID`.
   - **Build B** ("launch"): `ALLOW_INDEXING=true`, dummy `UMAMI_WEBSITE_ID`, `SITE_URL=http://127.0.0.1:3100` (a real, reachable origin, so
     canonical URLs work and CONTENT-16's `portfolio.example` check stays meaningful). The Playwright tests tagged `@launch` (SEO-03 true branch,
     SEO-06, ANALYTICS-02/04/05) and `pnpm lhci` run against it, so the SEO audit reflects production.
   - Both run with a local mock server (`tests/mock-server`) that stands in for the Telegram API and for Umami (`/script.js` returns an empty
-    script, `/api/send` returns 200). This avoids console errors that would cost Best Practices points.
+    script, `/api/send` returns 200). This avoids console errors that would cost Best Practices points. It runs on `:3101`.
   - `verify` builds with `SOURCE_COMMIT=${{ github.sha }}`, so the OPS-03 version meta is tested.
 - **deploy**: `needs: verify`, only on `push` to `main`, `concurrency: deploy` (no parallel deploys; a running deploy is never
   cancelled, a superseded pending one is), `environment: production`. Steps: tailnet join (`tag:ci`) → Coolify API reachability

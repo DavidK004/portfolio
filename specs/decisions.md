@@ -87,6 +87,18 @@ first, then the affected specs (see CLAUDE.md).
 - **Alternatives:** placeholder-only (as designed, fails WCAG 1.3.1 / 3.3.2 because placeholders disappear); floating labels.
 - **Why:** simplest accessible option. Placeholders remain as example text.
 
+### D-51 Minimum-time check uses time on the form measured on the client, Proposed
+- **Context:** the spec stamped `renderedAt` on the server render, but `/contact` is prerendered (D-40), so the "server render" is the build. Next also rejects `Date.now()` during prerender. And comparing a client timestamp with the server clock silently drops real messages from visitors whose clock runs ahead (D-06 forbids silent loss).
+- **Decision:** the client records `performance.now()` on mount, and on submit sends `elapsedMs` = time since mount. The server drops (`sent`, no Telegram) when `elapsedMs < CONTACT_MIN_SUBMIT_MS`. A missing or invalid `elapsedMs` (no JS, or a submission replayed before hydration) skips this check; the honeypot and the rate limit still apply.
+- **Alternatives:** a server timestamp (impossible on a static page; needs a dynamic hole); a signed token from a route handler (an extra request and secret for little gain over the honeypot).
+- **Why:** a duration has no clock to disagree about, and the page stays fully prerendered.
+
+### D-52 The JS path calls the Server Action from `onSubmit`, Proposed
+- **Context:** `<form action={sendContactMessage}>` alone resets uncontrolled fields after submission, cannot be blocked by client validation, and turns a transport error into an error boundary.
+- **Decision:** `useActionState(sendContactMessage)` only supplies the no-JS `<form action>` and its server-rendered result. With JS, `onSubmit` prevents the default, validates, and calls the action in `startTransition`. While sending, the button is `aria-disabled` instead of `disabled`, so keyboard focus stays on it (a disabled focused button drops focus to `<body>`), and `onSubmit` ignores a second submit.
+- **Alternatives:** `<form action>` for both paths (the problems above); a native `disabled` button (loses focus).
+- **Why:** React resets uncontrolled forms after a `<form action>` submission, client validation must block the request (CONTACT-04), and a thrown transport error must become `failed`, not an error boundary.
+
 ## Analytics and SEO
 
 ### D-11 Umami, self-hosted on Coolify, proxied through the site, David
