@@ -87,12 +87,16 @@ export function ContactForm({ email }: { email: string }) {
   const pendingAnnouncementRef = useRef("");
   const announceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sentHeadingRef = useRef<HTMLHeadingElement>(null);
+  const handledStatusRef = useRef<ContactActionState["status"] | null>(null);
 
-  // Time on the form starts at mount (D-51). A pending counter announcement is dropped on unmount.
+  // Next hides pages in <Activity> (cacheComponents) instead of unmounting them: hiding runs this cleanup but keeps
+  // state and refs, and showing the page runs the effect again. So only the first mount starts the clock (D-51),
+  // and the cleanup resets the timer ref, or later announcements would never be scheduled.
   useEffect(() => {
-    mountedAtRef.current = performance.now();
+    mountedAtRef.current ??= performance.now();
     return () => {
       if (announceTimerRef.current !== null) clearTimeout(announceTimerRef.current);
+      announceTimerRef.current = null;
     };
   }, []);
 
@@ -104,7 +108,10 @@ export function ContactForm({ email }: { email: string }) {
     document.getElementById(fieldId(field))?.focus();
   }, [errors]);
 
+  // Focus the heading only when the status changes to "sent", not each time a hidden page is shown again.
   useEffect(() => {
+    if (state.status === handledStatusRef.current) return;
+    handledStatusRef.current = state.status;
     if (state.status === "sent") sentHeadingRef.current?.focus();
   }, [state.status]);
 
@@ -160,7 +167,8 @@ export function ContactForm({ email }: { email: string }) {
     startTransition(async () => {
       let nextState: ContactActionState;
       try {
-        nextState = await sendContactMessage(state, formData);
+        // The action ignores the previous state, so don't post the earlier values back.
+        nextState = await sendContactMessage(IDLE_STATE, formData);
       } catch {
         // D-52: a transport error becomes "failed", not an error boundary.
         nextState = { status: "failed", values: submittedValues };

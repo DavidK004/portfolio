@@ -26,7 +26,9 @@ At < 640 the fields are full width (max 340 px from 640 up, as designed).
 
 Sizes (ESTIMATED from `Contact.png`, labels added per D-21):
 
-- Header → form `gap-10`. Form `mx-auto flex w-full flex-col gap-6 sm:max-w-85` (340 px from 640). Field group `flex flex-col gap-2`.
+- Header → form `gap-10`. Column `mx-auto flex w-full flex-col sm:max-w-85` (340 px from 640) on a wrapper `div` that holds the form
+  (or the success panel) plus the status and alert live regions (`not-empty:mt-6`, so empty regions add no gap). The form itself is
+  `flex flex-col gap-6`. Field group `flex flex-col gap-2`.
 - Label `text-[0.875rem]/5 font-semibold text-fg`.
 - Input `h-14 w-full rounded-full border border-line-strong bg-field px-6 text-[1rem]/6 text-fg placeholder:text-muted`; invalid `border-danger`.
   Textarea: same, but `min-h-28 rounded-[20px] py-4 resize-y`.
