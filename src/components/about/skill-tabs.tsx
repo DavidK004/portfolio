@@ -37,6 +37,8 @@ export function SkillTabs({ tabs }: { tabs: SkillTab[] }) {
     const scroller = scrollerRef.current;
     if (!scroller) return;
     measureOverflow();
+    // Without ResizeObserver the cue is measured once and on scroll only.
+    if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measureOverflow);
     observer.observe(scroller);
     return () => observer.disconnect();
