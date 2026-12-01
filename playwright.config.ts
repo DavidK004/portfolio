@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { DUMMY_TELEGRAM_BOT_TOKEN, DUMMY_TELEGRAM_CHAT_ID, MOCK_SERVER_URL } from "./tests/mock-server/config.ts";
 
 const port = 3100;
 const baseURL = `http://127.0.0.1:${port}`;
@@ -20,12 +21,25 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
     },
   ],
-  // An array so later specs can append the Telegram/Umami mock server.
   webServer: [
+    {
+      command: "node tests/mock-server/server.ts",
+      url: `${MOCK_SERVER_URL}/__mock/health`,
+      reuseExistingServer: false,
+      timeout: 10_000,
+    },
     {
       command: "pnpm start",
       url: baseURL,
-      env: { PORT: String(port) },
+      env: {
+        PORT: String(port),
+        TELEGRAM_API_BASE_URL: MOCK_SERVER_URL,
+        TELEGRAM_BOT_TOKEN: DUMMY_TELEGRAM_BOT_TOKEN,
+        TELEGRAM_CHAT_ID: DUMMY_TELEGRAM_CHAT_ID,
+        CONTACT_MIN_SUBMIT_MS: "0",
+        // Every E2E submission comes from 127.0.0.1; CONTACT-11 is a unit test.
+        CONTACT_RATE_LIMIT_MAX: "1000",
+      },
       // Never reuse: a leftover server on :3100 would be an older build. Startup takes under a second.
       reuseExistingServer: false,
       timeout: 60_000,
