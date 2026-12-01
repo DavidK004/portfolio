@@ -49,8 +49,11 @@ export function SkillTabs({ tabs }: { tabs: SkillTab[] }) {
     if (nextIndex === null) return;
     event.preventDefault();
     setSelectedIndex(nextIndex);
-    // Focusing the tab also scrolls it into view inside the tab bar.
-    tabRefs.current[nextIndex]?.focus();
+    // focus() alone doesn't reliably scroll an overflowing tab bar, so scroll explicitly; the bar's scroll padding
+    // keeps the tab clear of the edge fades.
+    const tab = tabRefs.current[nextIndex];
+    tab?.focus({ preventScroll: true });
+    tab?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 
   return (
@@ -60,7 +63,7 @@ export function SkillTabs({ tabs }: { tabs: SkillTab[] }) {
           ref={scrollerRef}
           onScroll={measureOverflow}
           style={{ maskImage: edgeFade(overflow.start, overflow.end) }}
-          className="max-w-full overflow-x-auto rounded-full bg-surface"
+          className="max-w-full scroll-px-8 overflow-x-auto rounded-full bg-surface"
         >
           <div role="tablist" aria-labelledby="skills-heading" className="flex w-max">
             {tabs.map((tab, index) => {

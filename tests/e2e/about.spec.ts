@@ -134,6 +134,26 @@ for (const viewport of [DESKTOP, MOBILE]) {
     await expectSelected(0);
     await page.keyboard.press("End");
     await expectSelected(last);
+
+    // Step through every tab: the focused one must be inside the tab bar and clear of the 2 rem edge fades.
+    await page.keyboard.press("Home");
+    for (let index = 1; index <= last; index += 1) {
+      await page.keyboard.press("ArrowRight");
+      await expectSelected(index);
+      await expect
+        .poll(() =>
+          tabs.nth(index).evaluate((tab) => {
+            const scroller = tab.closest('[role="tablist"]')!.parentElement!;
+            const fade = parseFloat(getComputedStyle(document.documentElement).fontSize) * 2;
+            const outer = scroller.getBoundingClientRect();
+            const inner = tab.getBoundingClientRect();
+            const fadeStart = scroller.scrollLeft > 1 ? fade : 0;
+            const fadeEnd = scroller.scrollWidth - scroller.scrollLeft - scroller.clientWidth > 1 ? fade : 0;
+            return inner.left >= outer.left + fadeStart - 1 && inner.right <= outer.right - fadeEnd + 1;
+          }),
+        )
+        .toBe(true);
+    }
   });
 }
 
@@ -215,6 +235,19 @@ test("ABOUT-10: the column header shows at 1440; fields stack at 390", async ({ 
   await expect(header).toBeVisible();
   await expect(header).toHaveAttribute("aria-hidden", "true");
   await expect(header).toHaveText(/Employer\s*Duration\s*Position/);
+  for (const viewport of [DESKTOP, TABLET]) {
+    await page.setViewportSize(viewport);
+    const first = experienceButtons(page).first();
+    for (const [label, field] of [
+      ["Employer", "employer"],
+      ["Duration", "duration"],
+      ["Position", "position"],
+    ] as const) {
+      const column = await box(header.getByText(label, { exact: true }));
+      const value = await box(first.locator(`[data-field="${field}"]`));
+      expect(Math.abs(column.x - value.x), `${label} column at ${viewport.width}`).toBeLessThanOrEqual(1);
+    }
+  }
 
   await page.setViewportSize(MOBILE);
   await expect(header).toBeHidden();

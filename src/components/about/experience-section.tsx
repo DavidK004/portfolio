@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Chip } from "@/components/chip";
-import { EXPERIENCE_ROW_CLASS_NAME, ExperienceEntry } from "@/components/about/experience-entry";
+import { ExperienceEntry } from "@/components/about/experience-entry";
+import { EXPERIENCE_ROW_CLASS_NAME } from "@/components/about/experience-row";
 import { SectionHeading } from "@/components/section-heading";
 import { formatMonthRange, uiStrings, type Experience, type Skill } from "@/lib/content";
 
