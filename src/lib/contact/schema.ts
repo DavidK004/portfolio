@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { uiStrings } from "@/lib/content/shared";
-import type { ContactField, ContactFieldErrors, ContactValues } from "./types";
+import { MESSAGE_MAX_LENGTH, type ContactField, type ContactFieldErrors, type ContactValues } from "./types";
 
 // D-29: the CSP has no 'unsafe-eval'. Without jitless, building the first z.object() probes `new Function("")`, which the
 // browser reports as a CSP violation even though Zod catches the error. Must run before any schema below is built.
@@ -8,10 +8,20 @@ z.config({ jitless: true });
 
 const { errors } = uiStrings.contact;
 
+// Multipart posts (the action's fetch and the no-JS form) turn each line break into "\r\n", while the textarea and the
+// client counter count "\n". Normalising first makes client and server count the same length.
+function normaliseLineBreaks(value: string): string {
+  return value.replace(/\r\n?/g, "\n");
+}
+
+function normalisedString() {
+  return z.string().overwrite(normaliseLineBreaks).trim();
+}
+
 export const contactSchema = z.object({
-  name: z.string().trim().min(2, errors.name).max(100, errors.name),
-  email: z.string().trim().max(254, errors.email).pipe(z.email(errors.email)),
-  message: z.string().trim().min(10, errors.message).max(2000, errors.message),
+  name: normalisedString().min(2, errors.name).max(100, errors.name),
+  email: normalisedString().max(254, errors.email).pipe(z.email(errors.email)),
+  message: normalisedString().min(10, errors.message).max(MESSAGE_MAX_LENGTH, errors.message),
 });
 
 export function validateContact(

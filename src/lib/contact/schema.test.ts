@@ -30,6 +30,24 @@ describe("validateContact", () => {
     }
   });
 
+  it("CONTACT-03: a line break counts as one character, as the client counter does", () => {
+    // Textareas and FormData use "\n", but multipart posts (the action fetch and the no-JS form) deliver "\r\n".
+    const paragraphs = (firstLength: number, lineBreak: string) =>
+      "a".repeat(firstLength) + `${lineBreak}${"a".repeat(180)}`.repeat(10);
+    const atLimit = paragraphs(190, "\r\n");
+    expect(atLimit).toHaveLength(2010);
+    const result = validateContact({ ...valid, message: atLimit });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.message).toBe(paragraphs(190, "\n"));
+      expect(result.data.message).toHaveLength(2000);
+    }
+    const overLimit = validateContact({ ...valid, message: paragraphs(191, "\r\n") });
+    expect(!overLimit.success && overLimit.fieldErrors.message).toBe(MESSAGE_ERROR);
+    const lone = validateContact({ ...valid, message: "Hello\rDavid\r\n!" });
+    expect(lone.success && lone.data.message).toBe("Hello\nDavid\n!");
+  });
+
   it("CONTACT-03: emails", () => {
     expect(validateContact({ ...valid, email: "jane@company.com" }).success).toBe(true);
     const addressOfLength = (length: number) => {
