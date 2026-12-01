@@ -11,4 +11,5 @@ export const SHELL_PAGES: ShellPage[] = [
   { path: "/projects", title: "Projects · David Katrinka", currentNav: "Projects" },
   { path: "/projects/portfolio", title: "Portfolio · David Katrinka", currentNav: "Projects" },
   { path: "/about", title: "About me · David Katrinka", currentNav: "About me" },
+  { path: "/contact", title: "Contact me · David Katrinka", currentNav: "Contact" },
 ];
