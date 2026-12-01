@@ -43,7 +43,7 @@ Sizes (ESTIMATED from `Contact.png`, labels added per D-21):
 
 ### Form
 
-- `<form action={sendContactMessage}>` (Server Action), `noValidate` with JS present (custom messages), native `required` without JS.
+- `<form action>` from `useActionState(sendContactMessage)` for the no-JS path; with JS, `onSubmit` validates and calls the action (D-52). `noValidate` with JS present (custom messages), native `required` without JS.
 - Fields:
   - Name: `autocomplete="name"`.
   - Email: `type="email" autocomplete="email"`.
@@ -108,7 +108,7 @@ and store `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` in Coolify (runtime secrets)
 ## Testing notes
 
 E2E runs against a local mock Telegram server (`TELEGRAM_API_BASE_URL`) that records requests and can be switched to fail, with
-`CONTACT_MIN_SUBMIT_MS=0` except in CONTACT-10, and a low rate limit in CONTACT-11. The rate limiter takes an injectable clock for unit tests.
+`CONTACT_MIN_SUBMIT_MS=0` and `CONTACT_RATE_LIMIT_MAX=1000` (all E2E submissions share 127.0.0.1). CONTACT-10 and CONTACT-11 are unit tests: the handler takes the minimum time as input and the rate limiter takes an injectable clock.
 
 ## Acceptance criteria
 
@@ -117,7 +117,7 @@ E2E runs against a local mock Telegram server (`TELEGRAM_API_BASE_URL`) that rec
 - [ ] **CONTACT-03** (unit) The schema accepts boundary values (name 2 and 100 chars, message 10 and 2000 chars after trim) and rejects 1/101 and 9/2001, invalid emails (`a@`, `a b@c.d`) and emails over 254 chars, with the messages in the table.
 - [ ] **CONTACT-04** (e2e) Submitting the empty form makes no network request to the action, shows 3 error messages, sets `aria-invalid="true"` on all three fields with `aria-describedby` pointing to their messages, and focuses Name.
 - [ ] **CONTACT-05** (unit) The action called with invalid data returns `status: "invalid"` with field errors, and the Telegram client isn't called.
-- [ ] **CONTACT-06** (e2e) During submission (mock delays 1 s) the button is disabled and reads "Sending…", and the status region contains "Sending your message…".
+- [ ] **CONTACT-06** (e2e) During submission (mock delays 1 s) the button is `aria-disabled` and reads "Sending…", and the status region contains "Sending your message…".
 - [ ] **CONTACT-07** (e2e) A valid submission makes the mock receive exactly one `sendMessage` with the configured `chat_id`, no `parse_mode`, and text containing the name, email and message; the success heading "Message sent" appears and has focus.
 - [ ] **CONTACT-08** (e2e) When the mock returns 500 (and separately when it doesn't respond within 10 s), an alert with "couldn't be sent" and a `mailto:` link to the profile email appears, and the typed values remain in the fields.
 - [ ] **CONTACT-09** (unit + e2e) With the honeypot filled, the action returns `status: "sent"` and the Telegram client/mock receives nothing.
