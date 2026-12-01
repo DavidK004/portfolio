@@ -114,21 +114,21 @@ E2E runs against a local mock Telegram server (`TELEGRAM_API_BASE_URL`) that rec
 
 ## Acceptance criteria
 
-- [ ] **CONTACT-01** (e2e) The page has `h1` "Contact me" followed by the subtitle.
-- [ ] **CONTACT-02** (e2e) Name, Email and Message each have a visible `<label>` programmatically associated with the field (accessible names "Name", "Email", "Message"); Name has `autocomplete="name"`, Email has `type="email"` and `autocomplete="email"`.
-- [ ] **CONTACT-03** (unit) The schema accepts boundary values (name 2 and 100 chars, message 10 and 2000 chars after trim) and rejects 1/101 and 9/2001, invalid emails (`a@`, `a b@c.d`) and emails over 254 chars, with the messages in the table.
-- [ ] **CONTACT-04** (e2e) Submitting the empty form makes no network request to the action, shows 3 error messages, sets `aria-invalid="true"` on all three fields with `aria-describedby` pointing to their messages, and focuses Name.
-- [ ] **CONTACT-05** (unit) The action called with invalid data returns `status: "invalid"` with field errors, and the Telegram client isn't called.
-- [ ] **CONTACT-06** (e2e) During submission (mock delays 1 s) the button is `aria-disabled` and reads "Sending…", and the status region contains "Sending your message…".
-- [ ] **CONTACT-07** (e2e) A valid submission makes the mock receive exactly one `sendMessage` with the configured `chat_id`, no `parse_mode`, and text containing the name, email and message; the success heading "Message sent" appears and has focus.
-- [ ] **CONTACT-08** (e2e) When the mock returns 500 (and separately when it doesn't respond within 10 s), an alert with "couldn't be sent" and a `mailto:` link to the profile email appears, and the typed values remain in the fields.
-- [ ] **CONTACT-09** (unit + e2e) With the honeypot filled, the action returns `status: "sent"` and the Telegram client/mock receives nothing.
-- [ ] **CONTACT-10** (unit) A submission whose `elapsedMs` is below `CONTACT_MIN_SUBMIT_MS` returns `status: "sent"` without calling Telegram; one at or above it is sent; one without `elapsedMs` is sent (D-51).
-- [ ] **CONTACT-11** (unit) With max 5 per 3600 s, the 6th valid submission from the same IP within the window returns `status: "rate-limited"` without calling Telegram; after the window slides past the oldest attempt (injected clock), a submission is accepted; a different IP isn't affected.
-- [ ] **CONTACT-12** (unit) The Telegram text follows the format above, uses UTC ISO 8601, is at most 4096 characters for a 2000-character message with 100-character name and 254-character email, and passes user input through verbatim (no HTML/Markdown escaping needed, since there is no `parse_mode`).
-- [ ] **CONTACT-13** (e2e) With JavaScript disabled, a valid submission still reaches the mock, and the server-rendered page shows the "Message sent" state.
-- [ ] **CONTACT-14** (e2e) The computed border color of each input is `#6B6B8A` (contrast ≥ 3:1 against the page and field backgrounds).
-- [ ] **CONTACT-15** (e2e) axe reports no A/AA violations at 1440 × 900 and 390 × 844, in the idle state, the invalid state and the failed state.
-- [ ] **CONTACT-16** (e2e) The honeypot field isn't reachable by Tab and isn't exposed in the accessibility tree.
-- [ ] **CONTACT-17** (ci) After `pnpm build:prelaunch` and `pnpm build:launch` (dummy secret values), no file under `.next/static` and no prerendered page file under `.next/server/app` (`.html`, `.rsc`, `.meta`, `.body`, `.segments/**`) contains the value of `TELEGRAM_BOT_TOKEN` or `TELEGRAM_CHAT_ID`.
-- [ ] **CONTACT-18** (ci) Lighthouse ≥ 95 in all four categories, mobile and desktop.
+- [x] **CONTACT-01** (e2e) The page has `h1` "Contact me" followed by the subtitle.
+- [x] **CONTACT-02** (e2e) Name, Email and Message each have a visible `<label>` programmatically associated with the field (accessible names "Name", "Email", "Message"); Name has `autocomplete="name"`, Email has `type="email"` and `autocomplete="email"`.
+- [x] **CONTACT-03** (unit) The schema accepts boundary values (name 2 and 100 chars, message 10 and 2000 chars after trim) and rejects 1/101 and 9/2001, invalid emails (`a@`, `a b@c.d`) and emails over 254 chars, with the messages in the table.
+- [x] **CONTACT-04** (e2e) Submitting the empty form makes no network request to the action, shows 3 error messages, sets `aria-invalid="true"` on all three fields with `aria-describedby` pointing to their messages, and focuses Name.
+- [x] **CONTACT-05** (unit) The action called with invalid data returns `status: "invalid"` with field errors, and the Telegram client isn't called.
+- [x] **CONTACT-06** (e2e) During submission (mock delays 1 s) the button is `aria-disabled` and reads "Sending…", and the status region contains "Sending your message…".
+- [x] **CONTACT-07** (e2e) A valid submission makes the mock receive exactly one `sendMessage` with the configured `chat_id`, no `parse_mode`, and text containing the name, email and message; the success heading "Message sent" appears and has focus.
+- [x] **CONTACT-08** (e2e) When the mock returns 500 (and separately when it doesn't respond within 10 s), an alert with "couldn't be sent" and a `mailto:` link to the profile email appears, and the typed values remain in the fields.
+- [x] **CONTACT-09** (unit + e2e) With the honeypot filled, the action returns `status: "sent"` and the Telegram client/mock receives nothing.
+- [x] **CONTACT-10** (unit) A submission whose `elapsedMs` is below `CONTACT_MIN_SUBMIT_MS` returns `status: "sent"` without calling Telegram; one at or above it is sent; one without `elapsedMs` is sent (D-51).
+- [x] **CONTACT-11** (unit) With max 5 per 3600 s, the 6th valid submission from the same IP within the window returns `status: "rate-limited"` without calling Telegram; after the window slides past the oldest attempt (injected clock), a submission is accepted; a different IP isn't affected.
+- [x] **CONTACT-12** (unit) The Telegram text follows the format above, uses UTC ISO 8601, is at most 4096 characters for a 2000-character message with 100-character name and 254-character email, and passes user input through verbatim (no HTML/Markdown escaping needed, since there is no `parse_mode`).
+- [x] **CONTACT-13** (e2e) With JavaScript disabled, a valid submission still reaches the mock, and the server-rendered page shows the "Message sent" state.
+- [x] **CONTACT-14** (e2e) The computed border color of each input is `#6B6B8A` (contrast ≥ 3:1 against the page and field backgrounds).
+- [x] **CONTACT-15** (e2e) axe reports no A/AA violations at 1440 × 900 and 390 × 844, in the idle state, the invalid state and the failed state.
+- [x] **CONTACT-16** (e2e) The honeypot field isn't reachable by Tab and isn't exposed in the accessibility tree.
+- [x] **CONTACT-17** (ci) After `pnpm build:prelaunch` and `pnpm build:launch` (dummy secret values), no file under `.next/static` and no prerendered page file under `.next/server/app` (`.html`, `.rsc`, `.meta`, `.body`, `.segments/**`) contains the value of `TELEGRAM_BOT_TOKEN` or `TELEGRAM_CHAT_ID`.
+- [x] **CONTACT-18** (ci) Lighthouse ≥ 95 in all four categories, mobile and desktop.
