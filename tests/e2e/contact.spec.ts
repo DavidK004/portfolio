@@ -3,6 +3,7 @@ import { profile } from "../../content/profile";
 import { uiStrings } from "../../content/ui-strings";
 import { DUMMY_TELEGRAM_BOT_TOKEN, DUMMY_TELEGRAM_CHAT_ID } from "../mock-server/config.ts";
 import { expectNoAxeViolations } from "./support/axe";
+import { cspViolations, recordCspViolations } from "./support/csp";
 import { resetMock, setTelegramBehavior, telegramRequests } from "./support/mock-telegram";
 
 const PATH = "/contact";
@@ -283,4 +284,13 @@ test("CONTACT-16: the honeypot is not tabbable and not exposed", async ({ page }
     .locator("#contact-website")
     .evaluate((element) => element.closest('[aria-hidden="true"]') !== null);
   expect(hiddenAncestor).toBe(true);
+});
+
+test("CONTACT-18: no CSP violation on load or after an invalid submit", async ({ page }) => {
+  await recordCspViolations(page);
+  await gotoHydrated(page);
+  await page.waitForLoadState("networkidle");
+  await sendButton(page).click();
+  await expect(page.locator("#contact-message-error")).toBeVisible();
+  expect(await cspViolations(page)).toEqual([]);
 });

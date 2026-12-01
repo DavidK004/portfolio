@@ -2,6 +2,10 @@ import { z } from "zod";
 import { uiStrings } from "@/lib/content/shared";
 import type { ContactField, ContactFieldErrors, ContactValues } from "./types";
 
+// D-29: the CSP has no 'unsafe-eval'. Without jitless, building the first z.object() probes `new Function("")`, which the
+// browser reports as a CSP violation even though Zod catches the error. Must run before any schema below is built.
+z.config({ jitless: true });
+
 const { errors } = uiStrings.contact;
 
 export const contactSchema = z.object({
