@@ -100,17 +100,17 @@ No-JS fallbacks follow D-50: the server renders the JS layout, and CSS under `ht
 
 All (e2e) unless marked otherwise.
 
-- [ ] **ABOUT-01** The page has `h1` "About me" followed by the `profile.about` paragraph.
-- [ ] **ABOUT-02** "View CV" links to `profile.cvPath`, follows SHELL-13, and a request to that URL returns 200 with `content-type: application/pdf`.
-- [ ] **ABOUT-03** The portrait image has the `alt` from `profile.photo.alt` (non-empty).
-- [ ] **ABOUT-04** The social row contains exactly 4 links named GitHub, LinkedIn, Telegram, Email, with hrefs from profile (`mailto:` for Email).
-- [ ] **ABOUT-05** The skills section has one `tablist` with one `tab` per non-empty category in declared order; the first tab has `aria-selected="true"`, and the visible `tabpanel` lists exactly that category's skills.
-- [ ] **ABOUT-06** With focus on the first tab: ArrowRight selects and focuses the second tab; ArrowLeft from the first selects the last; End selects the last; Home selects the first; only the selected tab has `tabindex="0"`.
-- [ ] **ABOUT-07** With JavaScript disabled, every category's skills are visible under an `h3` with the category name.
-- [ ] **ABOUT-08** Experience entries are in newest-first order; each toggle button's accessible name contains the employer, position and `formatMonthRange` duration.
-- [ ] **ABOUT-09** Each toggle starts with `aria-expanded="false"` and its highlights hidden; Enter or Space sets `aria-expanded="true"` and shows the highlights list and tech chips; a second activation hides them.
-- [ ] **ABOUT-10** At 1440 × 900 the "Employer / Duration / Position" header row is visible; at 390 × 844 it isn't, and each entry's fields are stacked vertically.
-- [ ] **ABOUT-11** The education card shows the institution, field, `formatYearRange` years and description, and the logo `alt` equals the institution name.
-- [ ] **ABOUT-12** The skills grid shows 3 columns at 1440 × 900, 2 at 768 × 1024, 1 at 390 × 844.
-- [ ] **ABOUT-13** axe reports no A/AA violations at 1440 × 900 and 390 × 844, with all experience entries expanded and with each tab selected in turn.
-- [ ] **ABOUT-14** (ci) Lighthouse ≥ 95 in all four categories, mobile and desktop.
+- [x] **ABOUT-01** The page has `h1` "About me" followed by the `profile.about` paragraph.
+- [x] **ABOUT-02** "View CV" links to `profile.cvPath`, follows SHELL-13, and a request to that URL returns 200 with `content-type: application/pdf`.
+- [x] **ABOUT-03** The portrait image has the `alt` from `profile.photo.alt` (non-empty).
+- [x] **ABOUT-04** The social row contains exactly 4 links named GitHub, LinkedIn, Telegram, Email, with hrefs from profile (`mailto:` for Email).
+- [x] **ABOUT-05** The skills section has one `tablist` with one `tab` per non-empty category in declared order; the first tab has `aria-selected="true"`, and the visible `tabpanel` lists exactly that category's skills.
+- [x] **ABOUT-06** With focus on the first tab: ArrowRight selects and focuses the second tab; ArrowLeft from the first selects the last; End selects the last; Home selects the first; only the selected tab has `tabindex="0"`.
+- [x] **ABOUT-07** With JavaScript disabled, every category's skills are visible under an `h3` with the category name.
+- [x] **ABOUT-08** Experience entries are in newest-first order; each toggle button's accessible name contains the employer, position and `formatMonthRange` duration.
+- [x] **ABOUT-09** Each toggle starts with `aria-expanded="false"` and its highlights hidden; Enter or Space sets `aria-expanded="true"` and shows the highlights list and tech chips; a second activation hides them.
+- [x] **ABOUT-10** At 1440 × 900 the "Employer / Duration / Position" header row is visible; at 390 × 844 it isn't, and each entry's fields are stacked vertically.
+- [x] **ABOUT-11** The education card shows the institution, field, `formatYearRange` years and description, and the logo `alt` equals the institution name.
+- [x] **ABOUT-12** The skills grid shows 3 columns at 1440 × 900, 2 at 768 × 1024, 1 at 390 × 844.
+- [x] **ABOUT-13** axe reports no A/AA violations at 1440 × 900 and 390 × 844, with all experience entries expanded and with each tab selected in turn.
+- [x] **ABOUT-14** (ci) Lighthouse ≥ 95 in all four categories, mobile and desktop.
