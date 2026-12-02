@@ -70,4 +70,16 @@ describe("CI workflow", () => {
     expect(runs.at(-1)).toBe("node scripts/deploy/smoke.ts");
     expect(runs.at(-2)).toBe("node scripts/deploy/deploy.ts");
   });
+
+  it("CONTACT-17: both test builds bake in the dummy secrets and are checked", () => {
+    const { scripts } = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")) as {
+      scripts: Record<string, string>;
+    };
+    for (const name of ["build:prelaunch", "build:launch"]) {
+      expect(scripts[name]).toContain("TELEGRAM_BOT_TOKEN=000000000:dummy-telegram-bot-token");
+      expect(scripts[name]).toContain("TELEGRAM_CHAT_ID=-1009876543210");
+    }
+    expect(scripts["ci:prelaunch"]).toContain("pnpm build:prelaunch && pnpm check:secrets &&");
+    expect(scripts["ci:launch"]).toContain("pnpm build:launch && pnpm check:secrets &&");
+  });
 });

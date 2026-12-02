@@ -11,7 +11,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/", label: nav.home, prefetch: true },
   { href: "/projects", label: nav.projects, prefetch: true },
   { href: "/about", label: nav.about, prefetch: true },
-  { href: "/contact", label: nav.contact, prefetch: false },
+  { href: "/contact", label: nav.contact, prefetch: true },
 ];
 
 /** Prefetch flag for any link to a nav route; the nav item is the single source (D-41). */

@@ -17,10 +17,11 @@
     "format": "prettier --write .",
     "test:e2e": "playwright test",
     "lhci": "node lighthouse/run.ts",
-    "build:prelaunch": "ALLOW_INDEXING=false UMAMI_WEBSITE_ID= pnpm build",
-    "build:launch": "ALLOW_INDEXING=true UMAMI_WEBSITE_ID=00000000-0000-4000-8000-000000000000 SITE_URL=http://127.0.0.1:3100 pnpm build",
-    "ci:prelaunch": "pnpm build:prelaunch && pnpm test:e2e --grep-invert @launch",
-    "ci:launch": "pnpm build:launch && pnpm test:e2e --grep @launch --pass-with-no-tests && pnpm lhci",
+    "check:secrets": "node scripts/check-secret-leak.ts",
+    "build:prelaunch": "TELEGRAM_BOT_TOKEN=000000000:dummy-telegram-bot-token TELEGRAM_CHAT_ID=-1009876543210 ALLOW_INDEXING=false UMAMI_WEBSITE_ID= pnpm build",
+    "build:launch": "TELEGRAM_BOT_TOKEN=000000000:dummy-telegram-bot-token TELEGRAM_CHAT_ID=-1009876543210 ALLOW_INDEXING=true UMAMI_WEBSITE_ID=00000000-0000-4000-8000-000000000000 SITE_URL=http://127.0.0.1:3100 pnpm build",
+    "ci:prelaunch": "pnpm build:prelaunch && pnpm check:secrets && pnpm test:e2e --grep-invert @launch",
+    "ci:launch": "pnpm build:launch && pnpm check:secrets && pnpm test:e2e --grep @launch --pass-with-no-tests && pnpm lhci",
     "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm ci:prelaunch && pnpm ci:launch"
   },
   "dependencies": {

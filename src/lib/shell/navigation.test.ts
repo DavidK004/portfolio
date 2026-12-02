@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { currentNavHref, NAV_ITEMS, navPrefetch } from "./navigation";
+import { currentNavHref, NAV_ITEMS, type NavHref, navPrefetch } from "./navigation";
 
 test("SHELL-03: nav items, labels and hrefs in order", () => {
   expect(NAV_ITEMS.map(({ href, label }) => [href, label])).toEqual([
@@ -12,13 +12,19 @@ test("SHELL-03: nav items, labels and hrefs in order", () => {
 });
 
 test("SHELL-03: only the nav items of built pages prefetch (D-41)", () => {
-  expect(NAV_ITEMS.filter(({ prefetch }) => prefetch).map(({ href }) => href)).toEqual(["/", "/projects", "/about"]);
+  expect(NAV_ITEMS.filter(({ prefetch }) => prefetch).map(({ href }) => href)).toEqual([
+    "/",
+    "/projects",
+    "/about",
+    "/contact",
+  ]);
 });
 
 test("SHELL-03: navPrefetch reads the nav item's prefetch flag", () => {
   expect(navPrefetch("/")).toBe(true);
   expect(navPrefetch("/about")).toBe(true);
-  expect(navPrefetch("/contact")).toBe(false);
+  expect(navPrefetch("/contact")).toBe(true);
+  expect(() => navPrefetch("/unknown" as NavHref)).toThrow("Unknown nav href: /unknown");
 });
 
 test.each([

@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { expectNoAxeViolations } from "./support/axe";
+import { cspViolations, recordCspViolations } from "./support/csp";
+import { SHELL_PAGES } from "./support/pages";
 
 test("FOUND-02: home loads without console errors or third-party requests", async ({ page, baseURL }) => {
   const siteOrigin = new URL(baseURL!).origin;
@@ -24,4 +26,14 @@ test("FOUND-02: home loads without console errors or third-party requests", asyn
 
 test("FOUND-02: home has no axe violations at desktop and mobile sizes", async ({ page }) => {
   await expectNoAxeViolations(page, "/");
+});
+
+test("FOUND-02: no CSP violations on any registered page", async ({ page }) => {
+  await recordCspViolations(page);
+  for (const shellPage of SHELL_PAGES) {
+    // The init script runs again on each navigation, so each page starts with an empty list.
+    await page.goto(shellPage.path);
+    await page.waitForLoadState("networkidle");
+    expect(await cspViolations(page), shellPage.path).toEqual([]);
+  }
 });
