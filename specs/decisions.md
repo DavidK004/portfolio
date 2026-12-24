@@ -99,6 +99,15 @@ first, then the affected specs (see CLAUDE.md).
 - **Alternatives:** `<form action>` for both paths (the problems above); a native `disabled` button (loses focus).
 - **Why:** React resets uncontrolled forms after a `<form action>` submission, client validation must block the request (CONTACT-04), and a thrown transport error must become `failed`, not an error boundary.
 
+### D-53 The 404 page's robots tag and title come from Next's 404 handling, Proposed
+- **Context:** the built-in 404 had two robots tags (Next's injected `noindex` and the layout's `noindex, nofollow` when indexing is off), two `<title>` elements, and global inline `body` styles.
+- **Decision:** root `app/not-found.tsx` exports `metadata = { title, robots: null }`.
+  - `robots: null` drops the layout's robots tag, so only the `noindex` Next injects for every 404 response remains. That satisfies "noindex regardless of `ALLOW_INDEXING`" with one tag.
+  - The unknown-slug 404's title arrives with the streamed metadata, not in the first HTML. This is accepted: the page is `noindex`, and browsers show the right title.
+  - The test registry marks 404 pages `notFound: true`. Those are excluded from the title-uniqueness check and from SEO-03, and NF-03 covers their robots tag.
+- **Alternatives:** `robots: { index: false, follow: false }` (two tags); `global-not-found.js` (experimental; bypasses the shell, but the spec wants the 404 inside it).
+- **Why:** one robots tag and one title, no global styles, and the 404 stays inside the shell.
+
 ## Analytics and SEO
 
 ### D-11 Umami, self-hosted on Coolify, proxied through the site, David
@@ -114,6 +123,9 @@ first, then the affected specs (see CLAUDE.md).
 
 ### D-28 Lighthouse SEO category not asserted for the 404 URL, Proposed
 - **Why:** Lighthouse's SEO audit fails any non-2xx status by design. The other three categories are still asserted at ≥ 95.
+- Lighthouse aborts on non-2xx responses, so `collect.settings.ignoreStatusCode` is `true`. This is safe for the indexable URLs, because their SEO assertion (`http-status-code`) still fails a page that stops returning 2xx.
+- Assertions move to an `assertMatrix`: the indexable URLs assert all four categories, and the 404 URL asserts three.
+- The 404 page's Best Practices sits at 0.96, because `errors-in-console` always reports the document's own 404 (measured 2026-12-24). That leaves one point of margin.
 
 ## UI and design deviations
 
