@@ -26,7 +26,7 @@
 
 ## Global Constraints
 
-- Description length 50–160 characters (SEO-01). Canonical = `alternates.canonical` = the path. `metadataBase` resolves it, so `/` gives `<SITE_URL>/` and `/about` gives `<SITE_URL>/about` (no trailing slash).
+- Description length 50–160 characters (SEO-01). Canonical = `alternates.canonical` = the path. `metadataBase` resolves it, so `/` gives the bare `<SITE_URL>` and `/about` gives `<SITE_URL>/about` (no trailing slash). The home URL is the bare origin everywhere: canonical, og:url, sitemap `<loc>`, JSON-LD `url` (ruling after Task 2).
 - `og:title` = the full document title (`"Projects · David Katrinka"`; on `/` the root default `"David Katrinka · Junior Frontend Developer"`). `og:url` = the canonical. `og:type` is `website`, or `article` on `/projects/<slug>`. `twitter:card` = `summary_large_image`.
 - OG images: 1200 × 630 PNG via `renderOgImage`. The byline is always `` `${profile.name} · ${profile.role}` ``.
 - The root layout keeps `metadataBase`, `title`, `description` and `robots`, and gets no `openGraph` or `alternates`. Pages set those, so the 404 inherits no canonical.
@@ -133,7 +133,7 @@
 
 - [ ] **Step 1: Write failing unit tests** (`SEO-02:`):
   - Origin `https://x.test`, one project `{ slug: "a", startedOn: "2026-01-01" }` and one with `finishedOn: "2026-03-01"`.
-  - The entries are, in order: `https://x.test/`, `/projects`, `/about`, `/contact`, then `https://x.test/projects/<slug>` for each project.
+  - The entries are, in order: `https://x.test` (bare origin, same as the canonical), `/projects`, `/about`, `/contact`, then `https://x.test/projects/<slug>` for each project.
   - Static entries have `lastModified === buildDate`. Project entries use `finishedOn ?? startedOn`.
 - [ ] **Step 2: Run** `pnpm test -t SEO-02`. Expected: FAIL.
 - [ ] **Step 3: Implement** `sitemapEntries`. Then `app/sitemap.ts`: `sitemapEntries({ origin: siteUrl(process.env), buildDate: process.env.BUILD_DATE!, projects: await getProjects() })`. Throw if `BUILD_DATE` is unset, so a broken config fails the build.
@@ -153,7 +153,7 @@
 
 **Interfaces:**
 - Produces:
-  - `personJsonLd(profile: Profile, origin: string)`. Shape: `{ "@context": "https://schema.org", "@type": "Person", name, jobTitle: role, url: origin + "/", image: origin + avatar.src, sameAs: https socials, email }`.
+  - `personJsonLd(profile: Profile, origin: string)`. Shape: `{ "@context": "https://schema.org", "@type": "Person", name, jobTitle: role, url: origin, image: origin + avatar.src, sameAs: https socials, email }`.
   - `creativeWorkJsonLd(project: Project, profile: Profile, origin: string)`. Shape: `{ "@context", "@type": "CreativeWork", name: title, description: summary, dateCreated: startedOn, author: { "@type": "Person", name, url }, url: origin + "/projects/" + slug, codeRepository?: links.repo }`.
   - `serializeJsonLd(data: object): string`.
   - `<JsonLd data={object} />`, a server component rendering `<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }} />`.
