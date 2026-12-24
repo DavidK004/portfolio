@@ -128,3 +128,31 @@ test("SEO-05: / and /about have one Person, the project page a CreativeWork", as
   const [work] = await jsonLdBlocks("/projects/portfolio");
   expect(work).toMatchObject({ "@type": "CreativeWork", name: "Portfolio" });
 });
+
+test("SEO-07: favicon, apple-touch-icon and manifest", async ({ page, request }) => {
+  await page.goto("/");
+
+  const svgIcon = page.locator('link[rel="icon"][type="image/svg+xml"]');
+  await expect(svgIcon).toHaveCount(1);
+  const svgResponse = await request.get((await svgIcon.getAttribute("href"))!);
+  expect(svgResponse.status()).toBe(200);
+
+  const appleHref = await page.locator('link[rel="apple-touch-icon"]').getAttribute("href");
+  expect(appleHref).toBeTruthy();
+  const appleResponse = await request.get(appleHref!);
+  expect(appleResponse.status()).toBe(200);
+  expect(appleResponse.headers()["content-type"]).toMatch(/^image\/png/);
+  expect(pngSize(await appleResponse.body())).toEqual({ width: 180, height: 180 });
+
+  const manifestHref = await page.locator('link[rel="manifest"]').getAttribute("href");
+  expect(manifestHref).toBeTruthy();
+  const manifestResponse = await request.get(manifestHref!);
+  expect(manifestResponse.status()).toBe(200);
+  expect((await manifestResponse.json()).theme_color).toBe("#171725");
+
+  for (const href of await page
+    .locator('link[rel~="icon"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""))) {
+    expect(href).not.toContain("favicon.ico");
+  }
+});
