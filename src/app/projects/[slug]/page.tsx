@@ -2,7 +2,15 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageContent } from "@/components/page-content";
 import { MORE_PROJECTS_LIMIT, ProjectDetail } from "@/components/project-detail/project-detail";
-import { getOtherProjects, getProjectBody, getProjectBySlug, getProjects, getSkillsByIds } from "@/lib/content";
+import {
+  getOtherProjects,
+  getProjectBody,
+  getProjectBySlug,
+  getProfile,
+  getProjects,
+  getSkillsByIds,
+} from "@/lib/content";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 // No `dynamicParams` under Cache Components. `src/proxy.ts` answers unknown slugs first (D-54); `notFound()` is the fallback.
 // `ensureStatic = "navigation"` needs at least one entry here, which D-09's launch project guarantees.
@@ -12,9 +20,12 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/projects/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const project = await getProjectBySlug(slug);
+  const [project, profile] = await Promise.all([getProjectBySlug(slug), getProfile()]);
   if (!project) notFound();
-  return { title: project.title, description: project.summary };
+  return pageMetadata(
+    { path: `/projects/${project.slug}`, title: project.title, description: project.summary, type: "article" },
+    profile,
+  );
 }
 
 export default async function ProjectPage({ params }: PageProps<"/projects/[slug]">) {

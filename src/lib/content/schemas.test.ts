@@ -176,3 +176,12 @@ test("CONTENT-01: formatIssuePath", () => {
   expect(formatIssuePath([])).toBe("(root)");
   expect(formatIssuePath([0, "name"])).toBe("[0].name");
 });
+
+test("SEO-01: a project summary under 50 characters fails, 50 passes", () => {
+  const { slug: _slug, ...short } = makeProject({ slug: "demo", summary: "x".repeat(49) });
+  void _slug;
+  expectFailure(projectFrontmatterSchema, short, "content/projects/demo.mdx", "summary");
+  const { slug: _slugOk, ...exact } = makeProject({ slug: "demo", summary: "x".repeat(50) });
+  void _slugOk;
+  expect(parseContent(projectFrontmatterSchema, exact, "content/projects/demo.mdx")).toEqual(exact);
+});

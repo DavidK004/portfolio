@@ -110,7 +110,7 @@ export const educationSchema = zod
 export const projectFrontmatterSchema = zod
   .strictObject({
     title: text,
-    summary: text.max(120),
+    summary: text.min(50).max(120),
     featured: zod.boolean().optional(),
     startedOn: calendarDate,
     finishedOn: calendarDate.optional(),

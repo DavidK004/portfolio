@@ -31,3 +31,22 @@ test(
     }
   },
 );
+
+test(
+  "SEO-01: every indexable page has a unique title, a 50–160 character description and its canonical",
+  { tag: "@launch" },
+  async ({ page, baseURL }) => {
+    const titles: string[] = [];
+    for (const { path } of INDEXABLE_PAGES) {
+      await page.goto(path);
+      titles.push(await page.title());
+      const description = (await page.locator('meta[name="description"]').getAttribute("content")) ?? "";
+      expect(description.length, `${path} description length`).toBeGreaterThanOrEqual(50);
+      expect(description.length, `${path} description length`).toBeLessThanOrEqual(160);
+      // SITE_URL + path, no trailing slash: the home page's canonical is the bare origin (seo-analytics.md).
+      const expected = new URL(path, baseURL).href.replace(/\/$/, "");
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", expected);
+    }
+    expect(new Set(titles).size).toBe(titles.length);
+  },
+);

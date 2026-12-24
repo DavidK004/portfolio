@@ -9,8 +9,15 @@ import {
   getSkillsByIds,
   uiStrings,
 } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = { title: uiStrings.about.title };
+export async function generateMetadata(): Promise<Metadata> {
+  const profile = await getProfile();
+  return pageMetadata(
+    { path: "/about", title: uiStrings.about.title, description: uiStrings.seo.aboutDescription },
+    profile,
+  );
+}
 
 export default async function AboutPage() {
   const [profile, categories, experience, education] = await Promise.all([
