@@ -1,7 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, sep } from "node:path";
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { expectNoAxeViolations } from "./support/axe";
+import { expectWorkingOgImage } from "./support/og";
 
 const PATH = "/projects/portfolio";
 
@@ -172,20 +173,6 @@ test("DETAIL-10: no axe violations at 1440 × 900 and 390 × 844", async ({ page
 test("DETAIL-12: the page is prerendered at build time", () => {
   expect(existsSync(join(process.cwd(), ".next/server/app/projects/portfolio.html"))).toBe(true);
 });
-
-// Build A has no SITE_URL, so metadataBase is the placeholder origin; Build B sets SITE_URL to the test server.
-async function expectWorkingOgImage(page: Page, request: APIRequestContext, origin: string) {
-  await page.goto(PATH);
-  await expect(page).toHaveTitle("Portfolio · David Katrinka");
-  const content = await page.locator('meta[property="og:image"]').getAttribute("content");
-  expect(content).toBeTruthy();
-  const imageUrl = new URL(content!);
-  expect(imageUrl.origin).toBe(origin);
-  // The same path is served by the test server, whatever the origin.
-  const response = await request.get(imageUrl.pathname + imageUrl.search);
-  expect(response.status()).toBe(200);
-  expect(response.headers()["content-type"]).toMatch(/^image\/png/);
-}
 
 test("DETAIL-09: title and a working og:image on the placeholder origin", async ({ page, request }) => {
   await expectWorkingOgImage(page, request, "https://portfolio.example");

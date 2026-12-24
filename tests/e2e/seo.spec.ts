@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pngSize } from "./support/og";
 import { INDEXABLE_PAGES } from "./support/pages";
 
 test("SEO-03: with indexing off, robots.txt disallows everything and every page is noindex", async ({
@@ -48,5 +49,33 @@ test(
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", expected);
     }
     expect(new Set(titles).size).toBe(titles.length);
+  },
+);
+
+test(
+  "SEO-04: every indexable page has og:title, og:description, og:url, og:image and twitter:card, and the image is a 1200 × 630 PNG",
+  { tag: "@launch" },
+  async ({ page, request }) => {
+    for (const { path } of INDEXABLE_PAGES) {
+      await page.goto(path);
+      const content = async (selector: string) => (await page.locator(selector).getAttribute("content")) ?? "";
+      for (const selector of [
+        'meta[property="og:title"]',
+        'meta[property="og:description"]',
+        'meta[property="og:url"]',
+        'meta[property="og:image"]',
+        'meta[name="twitter:card"]',
+      ]) {
+        expect(await content(selector), `${path} ${selector}`).not.toBe("");
+      }
+      const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
+      expect(await content('meta[property="og:url"]'), `${path} og:url`).toBe(canonical);
+
+      const imageUrl = new URL(await content('meta[property="og:image"]'));
+      const response = await request.get(imageUrl.pathname + imageUrl.search);
+      expect(response.status(), `${path} image status`).toBe(200);
+      expect(response.headers()["content-type"], `${path} image type`).toMatch(/^image\/png/);
+      expect(pngSize(await response.body()), `${path} image size`).toEqual({ width: 1200, height: 630 });
+    }
   },
 );
