@@ -107,3 +107,24 @@ test(
     for (const { path } of NOT_FOUND_PAGES) expect(locations).not.toContain(`${baseURL}${path}`);
   },
 );
+
+test("SEO-05: / and /about have one Person, the project page a CreativeWork", async ({ page }) => {
+  async function jsonLdBlocks(path: string): Promise<Record<string, unknown>[]> {
+    await page.goto(path);
+    const texts = await page.locator('script[type="application/ld+json"]').allTextContents();
+    return texts.map((text) => JSON.parse(text));
+  }
+
+  for (const path of ["/", "/about"]) {
+    const blocks = await jsonLdBlocks(path);
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0]).toMatchObject({
+      "@type": "Person",
+      name: "David Katrinka",
+      jobTitle: "Junior Frontend Developer",
+    });
+  }
+
+  const [work] = await jsonLdBlocks("/projects/portfolio");
+  expect(work).toMatchObject({ "@type": "CreativeWork", name: "Portfolio" });
+});

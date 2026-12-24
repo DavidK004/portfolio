@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { AboutOverview } from "@/components/about/about-overview";
+import { JsonLd } from "@/components/json-ld";
+import { siteUrl } from "@/lib/indexing";
 import {
   getEducation,
   getExperience,
@@ -9,6 +11,7 @@ import {
   getSkillsByIds,
   uiStrings,
 } from "@/lib/content";
+import { personJsonLd } from "@/lib/seo/json-ld";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -31,11 +34,14 @@ export default async function AboutPage() {
     Promise.all(experience.map((entry) => getSkillsByIds(entry.tech))),
   ]);
   return (
-    <AboutOverview
-      profile={profile}
-      skillGroups={categories.map((category, index) => ({ category, skills: categorySkills[index] }))}
-      experience={experience.map((entry, index) => ({ entry, techSkills: techSkills[index] }))}
-      education={education}
-    />
+    <>
+      <JsonLd data={personJsonLd(profile, siteUrl({ SITE_URL: process.env.SITE_URL }))} />
+      <AboutOverview
+        profile={profile}
+        skillGroups={categories.map((category, index) => ({ category, skills: categorySkills[index] }))}
+        experience={experience.map((entry, index) => ({ entry, techSkills: techSkills[index] }))}
+        education={education}
+      />
+    </>
   );
 }
