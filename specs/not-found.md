@@ -44,10 +44,10 @@ None beyond the UI strings above (you may reword them).
 
 All (e2e) unless marked otherwise.
 
-- [ ] **NF-01** `GET /this-page-does-not-exist` returns HTTP 404 and renders `h1` "Page not found".
-- [ ] **NF-02** The page contains links "Back to Home" → `/` and "View Projects" → `/projects`, plus the normal nav and footer.
-- [ ] **NF-03** `<title>` is "Page not found · David Katrinka", and a robots `noindex` meta tag is present even when `ALLOW_INDEXING=true`.
-- [ ] **NF-04** The decorative "404" is hidden from assistive technology (`aria-hidden="true"`).
-- [ ] **NF-05** axe reports no A/AA violations at 1440 × 900 and 390 × 844.
-- [ ] **NF-06** (ci) Lighthouse ≥ 95 for Performance, Accessibility and Best Practices, mobile and desktop (SEO exempt, D-28).
-- [ ] **NF-07** After loading a 404 URL, following "Back to Home", then going back and forward, body's computed background-color and color equal those of a fresh load of /, and no 404 response contains an inline body style rule.
+- [x] **NF-01** `GET /this-page-does-not-exist` returns HTTP 404 and renders `h1` "Page not found".
+- [x] **NF-02** The page contains links "Back to Home" → `/` and "View Projects" → `/projects`, plus the normal nav and footer.
+- [x] **NF-03** `<title>` is "Page not found · David Katrinka", and a robots `noindex` meta tag is present even when `ALLOW_INDEXING=true`.
+- [x] **NF-04** The decorative "404" is hidden from assistive technology (`aria-hidden="true"`).
+- [x] **NF-05** axe reports no A/AA violations at 1440 × 900 and 390 × 844.
+- [x] **NF-06** (ci) Lighthouse ≥ 95 for Performance, Accessibility and Best Practices, mobile and desktop (SEO exempt, D-28).
+- [x] **NF-07** After loading a 404 URL, following "Back to Home", then going back and forward, body's computed background-color and color equal those of a fresh load of /, and no 404 response contains an inline body style rule.
