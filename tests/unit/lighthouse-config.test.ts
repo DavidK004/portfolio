@@ -6,8 +6,14 @@ const configPath = require.resolve("../../lighthouse/lighthouserc.cjs");
 
 type LighthouseConfig = {
   ci: {
-    collect: { url: string[]; numberOfRuns: number; settings: { preset?: string } };
-    assert: { assertions: Record<string, unknown> };
+    collect: {
+      url: string[];
+      numberOfRuns: number;
+      settings: { preset?: string; ignoreStatusCode?: boolean };
+    };
+    assert: {
+      assertMatrix: { matchingUrlPattern: string; aggregationMethod?: string; assertions: Record<string, unknown> }[];
+    };
   };
 };
 
@@ -18,16 +24,45 @@ function loadConfig(preset: "mobile" | "desktop"): LighthouseConfig {
 }
 
 const CATEGORIES = ["performance", "accessibility", "best-practices", "seo"];
+const MINIMUM = ["error", { minScore: 0.95 }];
+const ORIGIN = "http://127.0.0.1:3100";
+const NOT_FOUND_URL = `${ORIGIN}/this-page-does-not-exist`;
+const { indexable } = require("../../lighthouse/urls.cjs") as { indexable: string[] };
+
+function entriesMatching(config: LighthouseConfig, url: string) {
+  return config.ci.assert.assertMatrix.filter((entry) => new RegExp(entry.matchingUrlPattern).test(url));
+}
 
 describe.each(["mobile", "desktop"] as const)("Lighthouse config (%s)", (preset) => {
-  test(`OPS-08: Lighthouse asserts ≥ 0.95 in all four categories on ${preset}`, () => {
-    const { ci } = loadConfig(preset);
-    for (const category of CATEGORIES) {
-      expect(ci.assert.assertions[`categories:${category}`]).toEqual(["error", { minScore: 0.95 }]);
+  test(`OPS-08: every indexable URL asserts ≥ 0.95 in all four categories on ${preset}`, () => {
+    const config = loadConfig(preset);
+    const { ci } = config;
+    for (const path of indexable) {
+      const url = `${ORIGIN}${path}`;
+      expect(ci.collect.url).toContain(url);
+      const entries = entriesMatching(config, url);
+      expect(entries).toHaveLength(1);
+      expect(entries[0].aggregationMethod).toBe("median-run");
+      for (const category of CATEGORIES) {
+        expect(entries[0].assertions[`categories:${category}`]).toEqual(MINIMUM);
+      }
     }
     expect(ci.collect.numberOfRuns).toBe(5); // D-49
     expect(ci.collect.url.length).toBeGreaterThan(0);
-    for (const url of ci.collect.url) expect(url.startsWith("http://127.0.0.1:3100/")).toBe(true);
+    for (const url of ci.collect.url) expect(url.startsWith(`${ORIGIN}/`)).toBe(true);
     expect(ci.collect.settings.preset).toBe(preset === "desktop" ? "desktop" : undefined);
+  });
+
+  test(`NF-06: the 404 URL asserts three categories and skips SEO (D-28) on ${preset}`, () => {
+    const config = loadConfig(preset);
+    expect(config.ci.collect.url).toContain(NOT_FOUND_URL);
+    const entries = entriesMatching(config, NOT_FOUND_URL);
+    expect(entries).toHaveLength(1);
+    expect(entries[0].aggregationMethod).toBe("median-run");
+    for (const category of ["performance", "accessibility", "best-practices"]) {
+      expect(entries[0].assertions[`categories:${category}`]).toEqual(MINIMUM);
+    }
+    expect(entries[0].assertions).not.toHaveProperty("categories:seo");
+    expect(config.ci.collect.settings.ignoreStatusCode).toBe(true);
   });
 });
