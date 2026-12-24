@@ -1,6 +1,6 @@
 # Project detail (`/projects/[slug]`)
 
-Design: `design/SingleProject.png`. Decisions: D-09, D-27, D-33, D-38, D-47.
+Design: `design/SingleProject.png`. Decisions: D-09, D-27, D-33, D-38, D-54.
 
 ## Layout (≥ 1280)
 
@@ -37,8 +37,8 @@ The aside is named "Project details". The MDX body wrapper carries `data-prose`;
 
 ## Behavior
 
-- Static page per slug (`generateStaticParams`). An unknown slug is rendered on request: the page looks the slug up first and calls `notFound()`, which gives HTTP 404 and the not-found page (D-47). `dynamicParams` isn't used.
-- Runtime 404s for unknown slugs are never written to disk or kept in memory: the custom ISR cache handler (`src/server/isr-cache-handler.ts`) skips not-found responses and drops their entry from Next's cache-control map (D-47).
+- Static page per slug (`generateStaticParams`). An unknown slug never reaches the page: `src/proxy.ts` rewrites it to the prerendered 404, which is server-rendered with HTTP 404 (D-54). `notFound()` stays in the page, `generateMetadata` and `opengraph-image` as a fallback. `dynamicParams` isn't used.
+- Nothing is rendered or written to disk or memory for an unknown slug, because the proxy answers first (D-54).
 - "View Project" (primary, eye icon) → `links.live`; "View Code" (secondary, code icon) → `links.repo`. Each renders only if its link exists.
   Both are external links (new tab).
 - Gallery: `gallery` images in a 2-column grid, each with `alt`, lazy-loaded except the first two. No lightbox (D-33). Omitted if the gallery is empty.

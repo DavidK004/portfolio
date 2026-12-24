@@ -63,6 +63,7 @@ Two audiences:
                        public internet (80/443; 22 key-only SSH, D-34)
 Browser ──HTTPS──▶ Coolify proxy ──▶ portfolio container (next start, standalone, non-root)
                                       ├─ prerendered pages (all routes are static)
+                                      ├─ proxy.ts: unknown /projects/<slug> → prerendered 404 (D-54)
                                       ├─ Server Action "sendContactMessage" ──HTTPS──▶ api.telegram.org
                                       └─ /stats/* route handler ──Coolify network──▶ umami ──▶ umami-postgres
 
@@ -77,7 +78,7 @@ GitHub Actions (ephemeral tag:ci node) ──Tailscale──▶ Coolify API (dep
 |---|---|---|
 | `/` | home.md | static |
 | `/projects` | projects.md | static |
-| `/projects/[slug]` | project-detail.md | static (`generateStaticParams`; unknown slugs → `notFound()`, D-47) |
+| `/projects/[slug]` | project-detail.md | static (`generateStaticParams`; unknown slugs → 404 via `src/proxy.ts`, D-54) |
 | `/about` | about.md | static |
 | `/contact` | contact.md | static page + Server Action |
 | not found | not-found.md | static, HTTP 404 |
