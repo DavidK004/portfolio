@@ -53,6 +53,16 @@ describe.each(["mobile", "desktop"] as const)("Lighthouse config (%s)", (preset)
     expect(ci.collect.settings.preset).toBe(preset === "desktop" ? "desktop" : undefined);
   });
 
+  test(`OPS-08: every collected URL and any other URL matches exactly one entry, so nothing fails open on ${preset}`, () => {
+    const config = loadConfig(preset);
+    for (const url of config.ci.collect.url) expect(entriesMatching(config, url), url).toHaveLength(1);
+    const entries = entriesMatching(config, `${ORIGIN}/somewhere/`);
+    expect(entries).toHaveLength(1);
+    for (const category of CATEGORIES) {
+      expect(entries[0].assertions[`categories:${category}`]).toEqual(MINIMUM);
+    }
+  });
+
   test(`NF-06: the 404 URL asserts three categories and skips SEO (D-28) on ${preset}`, () => {
     const config = loadConfig(preset);
     expect(config.ci.collect.url).toContain(NOT_FOUND_URL);
