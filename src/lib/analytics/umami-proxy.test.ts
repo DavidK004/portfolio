@@ -117,11 +117,16 @@ describe("umami proxy", () => {
     ["PUT", ["script.js"]],
     ["PUT", ["api", "send"]],
     ["DELETE", ["api", "send"]],
+    ["OPTIONS", ["api", "send"]],
+    ["HEAD", ["script.js"]],
   ])("ANALYTICS-03: %s %j is a 404 and never reaches upstream", async (method, path) => {
     const { calls, fetchMock } = recordingFetch(scriptResponse);
     const proxy = createUmamiProxy({ upstreamUrl: UPSTREAM, fetch: fetchMock });
     const response = await proxy(
-      new Request("http://site.test/stats/x", { method, body: method === "GET" ? undefined : "{}" }),
+      new Request("http://site.test/stats/x", {
+        method,
+        body: method === "GET" || method === "HEAD" ? undefined : "{}",
+      }),
       path,
     );
     expect(response.status).toBe(404);

@@ -10,4 +10,13 @@ async function handler(request: Request, { params }: { params: Promise<{ path: s
   return proxy(request, path);
 }
 
-export { handler as GET, handler as POST, handler as PUT, handler as PATCH, handler as DELETE };
+// Every method is routed here (D-58): Next would otherwise auto-answer OPTIONS with 204 instead of 404.
+export {
+  handler as GET,
+  handler as POST,
+  handler as PUT,
+  handler as PATCH,
+  handler as DELETE,
+  handler as HEAD,
+  handler as OPTIONS,
+};
