@@ -38,7 +38,7 @@ The aside is named "Project details". The MDX body wrapper carries `data-prose`;
 ## Behavior
 
 - Static page per slug (`generateStaticParams`). An unknown slug never reaches the page: `src/proxy.ts` rewrites it to the prerendered 404, which is server-rendered with HTTP 404 (D-54). `notFound()` stays in the page, `generateMetadata` and `opengraph-image` as a fallback. `dynamicParams` isn't used.
-- Nothing is rendered or written to disk or memory for an unknown slug, because the proxy answers first (D-54).
+- Nothing is rendered or written to disk or memory for an unknown slug, because the proxy answers first (D-54). The slug list is read once when `next.config` loads, so under `pnpm dev` a newly added `content/projects/<slug>.mdx` 404s until the dev server restarts; production can't drift, because the build reads the same directory.
 - "View Project" (primary, eye icon) → `links.live`; "View Code" (secondary, code icon) → `links.repo`. Each renders only if its link exists.
   Both are external links (new tab).
 - Gallery: `gallery` images in a 2-column grid, each with `alt`, lazy-loaded except the first two. No lightbox (D-33). Omitted if the gallery is empty.
@@ -79,7 +79,7 @@ The aside is named "Project details". The MDX body wrapper carries `data-prose`;
 
 All (e2e) unless marked otherwise. Tests use `/projects/portfolio`.
 
-- [x] **DETAIL-01** `/projects/does-not-exist` responds with HTTP 404 and renders the same not-found page as `/this-page-does-not-exist` (Next's built-in one until not-found.md lands).
+- [x] **DETAIL-01** `/projects/does-not-exist` responds with HTTP 404 and renders the same not-found page as `/this-page-does-not-exist`.
 - [x] **DETAIL-02** The page has `h1` equal to the project title, followed by the summary.
 - [x] **DETAIL-03** "View Project" links to `links.live` and "View Code" to `links.repo`, both following SHELL-13; with a fixture lacking `links.live`, "View Project" isn't rendered (unit, component render).
 - [x] **DETAIL-04** The gallery renders one image per `gallery` entry, each with non-empty `alt`; with an empty gallery (fixture), no gallery element is rendered (unit).

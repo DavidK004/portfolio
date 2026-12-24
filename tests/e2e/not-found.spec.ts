@@ -92,14 +92,19 @@ test("NF-07: leaving the 404 page client-side keeps the site's body colours", as
   await page.goto("/");
   const baseline = await readColours();
 
+  for (const { path } of NOT_FOUND_PAGES) {
+    await page.goto(path);
+    // A sentinel on window survives only a client-side navigation; a full document load would drop it.
+    await page.evaluate(() => Object.assign(window, { notFoundProbe: true }));
+    await page.getByRole("main").getByRole("link", { name: "Back to Home" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    expect(await page.evaluate(() => "notFoundProbe" in window), path).toBe(true);
+    expect(await readColours(), path).toEqual(baseline);
+  }
+
   await page.goto("/this-page-does-not-exist");
-  // A sentinel on window survives only a client-side navigation; a full document load would drop it.
-  await page.evaluate(() => Object.assign(window, { notFoundProbe: true }));
   await page.getByRole("main").getByRole("link", { name: "Back to Home" }).click();
   await expect(page).toHaveURL(/\/$/);
-  expect(await page.evaluate(() => "notFoundProbe" in window)).toBe(true);
-  expect(await readColours()).toEqual(baseline);
-
   await page.goBack();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
   await page.goForward();
