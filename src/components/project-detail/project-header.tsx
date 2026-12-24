@@ -1,6 +1,7 @@
 import { faCode, faEye } from "@fortawesome/free-solid-svg-icons";
 import { ExternalButtonLink } from "@/components/button-link";
 import { HEADING_SIZE_CLASS_NAME } from "@/components/section-heading";
+import { umamiEventAttributes } from "@/lib/analytics/events";
 import { uiStrings, type Project } from "@/lib/content";
 import { isHttpsUrl } from "@/lib/urls";
 
@@ -18,12 +19,24 @@ export function ProjectHeader({ project }: { project: Project }) {
       {liveUrl !== null || repoUrl !== null ? (
         <div className="flex flex-col gap-3 sm:flex-row md:shrink-0">
           {liveUrl !== null ? (
-            <ExternalButtonLink href={liveUrl} variant="primary" icon={faEye} className="w-full sm:w-auto">
+            <ExternalButtonLink
+              href={liveUrl}
+              variant="primary"
+              icon={faEye}
+              className="w-full sm:w-auto"
+              analytics={umamiEventAttributes("project-live", { slug: project.slug })}
+            >
               {uiStrings.projects.viewProject}
             </ExternalButtonLink>
           ) : null}
           {repoUrl !== null ? (
-            <ExternalButtonLink href={repoUrl} variant="secondary" icon={faCode} className="w-full sm:w-auto">
+            <ExternalButtonLink
+              href={repoUrl}
+              variant="secondary"
+              icon={faCode}
+              className="w-full sm:w-auto"
+              analytics={umamiEventAttributes("project-code", { slug: project.slug })}
+            >
               {uiStrings.projectDetail.viewCode}
             </ExternalButtonLink>
           ) : null}

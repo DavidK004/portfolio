@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { SHELL_PAGES } from "./support/pages";
 
@@ -50,4 +52,61 @@ test("ANALYTICS-02: one deferred first-party script, no other origin, no cookies
   expect(responses.filter((response) => response.setCookie !== null)).toEqual([]);
   const scriptResponse = responses.find((response) => new URL(response.url).pathname === "/stats/script.js");
   expect(scriptResponse?.status).toBe(200);
+});
+
+const PROFILE_EMAIL = /^\s*email:\s*"([^"]+)"/m.exec(
+  readFileSync(join(process.cwd(), "content/profile.ts"), "utf8"),
+)?.[1];
+const projectFrontmatter = /^export const frontmatter = \{[\s\S]*?^\};/m.exec(
+  readFileSync(join(process.cwd(), "content/projects/portfolio.mdx"), "utf8"),
+)?.[0];
+const hasLiveLink = /\blive:/.test(projectFrontmatter ?? "");
+
+const NETWORKS = [
+  { name: "GitHub", network: "github" },
+  { name: "LinkedIn", network: "linkedin" },
+  { name: "Telegram", network: "telegram" },
+  { name: "Email", network: "email" },
+] as const;
+
+test("ANALYTICS-04: tracked links carry their data-umami attributes", async ({ page }) => {
+  test.slow();
+  expect(PROFILE_EMAIL).toBeTruthy();
+
+  await page.goto("/about");
+  const scopes = [page.locator("footer"), page.getByRole("region", { name: "Contact me" })];
+  for (const scope of scopes) {
+    for (const { name, network } of NETWORKS) {
+      const link = scope.getByRole("link", { name: new RegExp(`^${name}`) });
+      await expect(link, name).toHaveAttribute("data-umami-event", "social-click");
+      await expect(link, name).toHaveAttribute("data-umami-event-network", network);
+    }
+  }
+  await expect(page.getByRole("link", { name: /^View CV/ })).toHaveAttribute("data-umami-event", "cv-open");
+
+  await page.goto("/projects/portfolio");
+  const viewCode = page.getByRole("link", { name: /^View Code/ });
+  await expect(viewCode).toHaveAttribute("data-umami-event", "project-code");
+  await expect(viewCode).toHaveAttribute("data-umami-event-slug", "portfolio");
+  if (hasLiveLink) {
+    const viewProject = page.getByRole("link", { name: /^View Project/ });
+    await expect(viewProject).toHaveAttribute("data-umami-event", "project-live");
+    await expect(viewProject).toHaveAttribute("data-umami-event-slug", "portfolio");
+  } else {
+    await expect(page.locator('[data-umami-event="project-live"]')).toHaveCount(0);
+  }
+
+  for (const path of ["/", "/about", "/projects/portfolio"]) {
+    await page.goto(path);
+    const leaked = await page.evaluate(
+      (email) =>
+        [...document.querySelectorAll("*")].filter((element) =>
+          element
+            .getAttributeNames()
+            .some((name) => name.startsWith("data-umami-event-") && element.getAttribute(name) === email),
+        ).length,
+      PROFILE_EMAIL!,
+    );
+    expect(leaked, path).toBe(0);
+  }
 });

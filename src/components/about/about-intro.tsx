@@ -5,6 +5,7 @@ import { buttonClassName } from "@/components/button-link";
 import { ExternalLink } from "@/components/external-link";
 import { Icon } from "@/components/icon";
 import { HEADING_SIZE_CLASS_NAME } from "@/components/section-heading";
+import { umamiEventAttributes, type SocialNetwork } from "@/lib/analytics/events";
 import { uiStrings, type Profile } from "@/lib/content";
 import { isHttpsUrl } from "@/lib/urls";
 
@@ -27,9 +28,19 @@ function SocialLabel({ icon, label }: { icon: IconDefinition; label: string }) {
 export function AboutIntro({ profile }: { profile: Profile }) {
   const { about, footer } = uiStrings;
   const socials = [
-    { label: footer.socials.github, href: profile.socials.github, icon: faGithub },
-    { label: footer.socials.linkedin, href: profile.socials.linkedin, icon: faLinkedin },
-    { label: footer.socials.telegram, href: profile.socials.telegram, icon: faTelegram },
+    { label: footer.socials.github, href: profile.socials.github, icon: faGithub, network: "github" as SocialNetwork },
+    {
+      label: footer.socials.linkedin,
+      href: profile.socials.linkedin,
+      icon: faLinkedin,
+      network: "linkedin" as SocialNetwork,
+    },
+    {
+      label: footer.socials.telegram,
+      href: profile.socials.telegram,
+      icon: faTelegram,
+      network: "telegram" as SocialNetwork,
+    },
   ].flatMap((social) => (isHttpsUrl(social.href) ? [{ ...social, href: social.href }] : []));
 
   return (
@@ -51,7 +62,7 @@ export function AboutIntro({ profile }: { profile: Profile }) {
           href={profile.cvPath}
           target="_blank"
           rel="noopener noreferrer"
-          data-umami-event="cv-open"
+          {...umamiEventAttributes("cv-open")}
           className={buttonClassName("primary", "w-full sm:w-auto")}
         >
           <Icon icon={faFile} className="size-4 shrink-0" />
@@ -67,15 +78,23 @@ export function AboutIntro({ profile }: { profile: Profile }) {
           {about.contactMe}
         </h2>
         <ul className="grid grid-cols-2 gap-4 sm:flex">
-          {socials.map(({ label, href, icon }) => (
+          {socials.map(({ label, href, icon, network }) => (
             <li key={label}>
-              <ExternalLink href={href} className={SOCIAL_LINK_CLASS_NAME}>
+              <ExternalLink
+                href={href}
+                className={SOCIAL_LINK_CLASS_NAME}
+                analytics={umamiEventAttributes("social-click", { network })}
+              >
                 <SocialLabel icon={icon} label={label} />
               </ExternalLink>
             </li>
           ))}
           <li>
-            <a href={`mailto:${profile.email}`} className={SOCIAL_LINK_CLASS_NAME}>
+            <a
+              href={`mailto:${profile.email}`}
+              className={SOCIAL_LINK_CLASS_NAME}
+              {...umamiEventAttributes("social-click", { network: "email" })}
+            >
               <SocialLabel icon={faAt} label={footer.socials.email} />
             </a>
           </li>
