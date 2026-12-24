@@ -6,6 +6,7 @@ import { NavList } from "@/components/shell/nav-list";
 import { ProfileHeader } from "@/components/shell/profile-header";
 import { SkipLink } from "@/components/shell/skip-link";
 import { Sidebar } from "@/components/shell/sidebar";
+import { umamiScriptAttributes } from "@/lib/analytics/config";
 import { buildVersion } from "@/lib/build-version";
 import { getProfile, getProjects } from "@/lib/content";
 import { robotsMetadata, siteUrl } from "@/lib/indexing";
@@ -36,11 +37,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [profile, projects] = await Promise.all([getProfile(), getProjects()]);
   const projectSlugs = projects.map(({ slug }) => slug);
+  const umamiAttributes = umamiScriptAttributes({ UMAMI_WEBSITE_ID: process.env.UMAMI_WEBSITE_ID });
   return (
     // The <head> script sets data-js and data-sidebar on <html> before paint, so React must accept the DOM's attributes.
     <html lang="en" className={`${inter.variable} antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: sidebarInitScript }} />
+        {umamiAttributes ? <script defer {...umamiAttributes} /> : null}
       </head>
       <body className="min-h-dvh lg:grid lg:grid-cols-[auto_minmax(0,1fr)]">
         <SkipLink />
