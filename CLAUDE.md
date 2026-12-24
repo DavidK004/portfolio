@@ -65,7 +65,7 @@ Run one criterion: `pnpm test:e2e --grep HOME-04` or `pnpm test -t CONTACT-11`.
 ## Architecture rules
 
 - Pages read content only through `src/lib/content` (lint-enforced). No direct imports from `content/`.
-- All routes are statically rendered. The only server code at runtime is the contact Server Action and the `/stats` proxy.
+- All routes are statically rendered. The only server code at runtime is the contact Server Action, the `/stats` proxy, and `src/proxy.ts`, which sends unknown project slugs to the 404 page (D-54).
 - No third-party scripts, cookies or external requests from the browser. Fonts and icons are self-hosted / inline.
 - UI copy lives in `content/ui-strings.ts`, not hard-coded in components.
 - Secrets (`TELEGRAM_*`) are server-only. Never import them into client components or `NEXT_PUBLIC_*`.

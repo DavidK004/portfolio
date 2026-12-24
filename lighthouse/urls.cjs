@@ -1,6 +1,6 @@
 // Paths audited by Lighthouse CI. Each page spec appends its own path.
-// not-found.md fills `notFound` and adds the SEO-exempt assertMatrix entry (D-28).
+// `notFound` URLs return 404 and are audited without SEO (D-28, NF-06).
 module.exports = {
   indexable: ["/", "/projects", "/projects/portfolio", "/about", "/contact"],
-  notFound: [],
+  notFound: ["/this-page-does-not-exist"],
 };

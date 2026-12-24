@@ -15,6 +15,12 @@ test("OPS-07: responses carry the security headers, without HSTS before launch",
   expect(headers).not.toHaveProperty("strict-transport-security");
 });
 
+test("OPS-07: a proxied unknown-project 404 carries the security headers", async ({ request }) => {
+  const response = await request.get("/projects/does-not-exist");
+  expect(response.status()).toBe(404);
+  expect(response.headers()).toMatchObject(EXPECTED);
+});
+
 test("OPS-07: launch build sends HSTS", { tag: "@launch" }, async ({ request }) => {
   const response = await request.get("/");
   expect(response.headers()).toMatchObject(EXPECTED);

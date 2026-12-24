@@ -6,6 +6,13 @@ const origin = "http://127.0.0.1:3100";
 const preset = process.env.LIGHTHOUSE_PRESET === "desktop" ? "desktop" : "mobile";
 const minimum = ["error", { minScore: 0.95 }];
 
+// Regex alternation of the given paths on the local origin, escaped for use inside a pattern.
+function escapedUrls(paths) {
+  return paths.map((path) => `${origin}${path}`.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")).join("|");
+}
+
+const aggregationMethod = "median-run";
+
 module.exports = {
   ci: {
     collect: {
@@ -14,16 +21,36 @@ module.exports = {
       settings: {
         ...(preset === "desktop" ? { preset: "desktop" } : {}),
         chromeFlags: "--headless=new",
+        // Lighthouse otherwise aborts on the 404 URL (NF-06).
+        ignoreStatusCode: true,
       },
     },
     assert: {
-      aggregationMethod: "median-run",
-      assertions: {
-        "categories:performance": minimum,
-        "categories:accessibility": minimum,
-        "categories:best-practices": minimum,
-        "categories:seo": minimum,
-      },
+      // lhci rejects a top-level aggregationMethod next to assertMatrix, so each entry sets its own.
+      assertMatrix: [
+        {
+          // The complement of the 404 entry: lhci silently skips a URL no entry matches, so every other URL
+          // (a redirected page, a URL added to collect.url) gets all four categories rather than none.
+          matchingUrlPattern: `^(?!(?:${escapedUrls(notFound)})$)`,
+          aggregationMethod,
+          assertions: {
+            "categories:performance": minimum,
+            "categories:accessibility": minimum,
+            "categories:best-practices": minimum,
+            "categories:seo": minimum,
+          },
+        },
+        {
+          // The 404 page is noindex by design, so SEO is not asserted (D-28).
+          matchingUrlPattern: `^(?:${escapedUrls(notFound)})$`,
+          aggregationMethod,
+          assertions: {
+            "categories:performance": minimum,
+            "categories:accessibility": minimum,
+            "categories:best-practices": minimum,
+          },
+        },
+      ],
     },
     // Reports stay local (and in CI artifacts), never on public storage.
     upload: { target: "filesystem", outputDir: `.lighthouseci/${preset}` },

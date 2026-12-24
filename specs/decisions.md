@@ -99,6 +99,21 @@ first, then the affected specs (see CLAUDE.md).
 - **Alternatives:** `<form action>` for both paths (the problems above); a native `disabled` button (loses focus).
 - **Why:** React resets uncontrolled forms after a `<form action>` submission, client validation must block the request (CONTACT-04), and a thrown transport error must become `failed`, not an error boundary.
 
+### D-53 The 404 page's robots tag and title come from Next's 404 handling, Proposed
+- **Context:** the built-in 404 had two robots tags (Next's injected `noindex` and the layout's `noindex, nofollow` when indexing is off), two `<title>` elements, and global inline `body` styles.
+- **Decision:** root `app/not-found.tsx` exports `metadata = { title, robots: null }`.
+  - `robots: null` drops the layout's robots tag, so only the `noindex` Next injects for every 404 response remains. That satisfies "noindex regardless of `ALLOW_INDEXING`" with one tag.
+  - Both 404s are the prerendered root 404 with the title in the first HTML (D-54), so the unknown-slug title no longer arrives with streamed metadata.
+  - The test registry marks 404 pages `notFound: true`. Those are excluded from the title-uniqueness check and from SEO-03, and NF-03 covers their robots tag.
+- **Alternatives:** `robots: { index: false, follow: false }` (two tags); `global-not-found.js` (experimental; bypasses the shell, but the spec wants the 404 inside it).
+- **Why:** one robots tag and one title, no global styles, and the 404 stays inside the shell.
+
+### D-54 Unknown project slugs are rewritten to the 404 page by a Proxy allowlist, David
+- **Context:** under Cache Components, the request-time `notFound()` from D-47 returned 404 with an empty `<body>` (client-rendered, blank without JS, no sidebar toggle). Next's `streaming.md` recommends Proxy for request-time 404s. Next 16.5.2 also changed the RSC 404 that D-47 relied on (Dependabot PR #20).
+- **Decision:** `src/proxy.ts` matches `/projects/:slug/:path*` and rewrites slugs that aren't in the build-time list (`PROJECT_SLUGS`, from `content/projects/*.mdx` file names in `next.config.ts`) to `/__unknown-project`. The prerendered root 404 then answers, fully server-rendered, with status 404. `notFound()` stays in the page, `generateMetadata` and `opengraph-image` as a fallback. Unknown slugs never reach a request-time render, so the custom ISR cache handler and its Next-internal imports are removed. The image optimizer and the regenerated `/_not-found` use Next's default cache. `PROJECT_SLUGS` is computed once when `next.config` loads, so under `pnpm dev` a new `content/projects/<slug>.mdx` 404s until dev restarts; production can't drift, because the build reads the same directory.
+- **Alternatives:** D-47 as it was (empty body, Next internals); exempting the unknown-slug URL from the shell criteria; `next.config` rewrites (path-to-regexp can't express "not in this list").
+- **Why:** it gives the documented framework path and a real 404 without JS, and removes the upgrade risk.
+
 ## Analytics and SEO
 
 ### D-11 Umami, self-hosted on Coolify, proxied through the site, David
@@ -114,6 +129,9 @@ first, then the affected specs (see CLAUDE.md).
 
 ### D-28 Lighthouse SEO category not asserted for the 404 URL, Proposed
 - **Why:** Lighthouse's SEO audit fails any non-2xx status by design. The other three categories are still asserted at ≥ 95.
+- Lighthouse aborts on non-2xx responses, so `collect.settings.ignoreStatusCode` is `true`. This is safe for the indexable URLs, because their SEO assertion (`http-status-code`) still fails a page that stops returning 2xx.
+- Assertions move to an `assertMatrix`: the indexable URLs assert all four categories, and the 404 URL asserts three.
+- The 404 page's Best Practices sits at 0.96, because `errors-in-console` always reports the document's own 404 (measured 2026-12-24). That leaves one point of margin.
 
 ## UI and design deviations
 
@@ -144,7 +162,7 @@ first, then the affected specs (see CLAUDE.md).
 - **Why:** content already on screen never hides, flashes or waits for JS, so LCP is the server-rendered paint. A section at the bottom of a page that can't scroll its top past the trigger line is still revealed once it's fully visible. That case is reachable on tall or zoomed-out viewports, because the footer is short. Hiding below-the-fold content after first paint is invisible to the user. The LCP element on `/` is the eager Latest Project cover, which D-46 keeps visible on load.
 - **Known limitation:** on a reload mid-page, the browser may restore scroll after hydration, so a section above the restored position may already have been hidden and then fades in. That is cosmetic.
 
-### D-47 Unknown project slugs 404 through `notFound()`, not `dynamicParams`, Proposed
+### D-47 Unknown project slugs 404 through `notFound()`, not `dynamicParams`, Proposed. Superseded by D-54 (runtime render and cache handler)
 - **Context:** `dynamicParams` isn't available with `cacheComponents` (`node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/02-route-segment-config/dynamicParams.md`: "`dynamicParams` is not available when Cache Components is enabled"). So `dynamicParams = false` can't be used on `/projects/[slug]`.
 - **Decision:** don't export `dynamicParams`. An unknown slug is rendered on request. The page, `generateMetadata` and `opengraph-image` each call `getProjectBySlug(slug)` first and call `notFound()` on `null`, before `getProjectBody` / `getOtherProjects`, which throw on unknown slugs. `notFound()` runs before streaming starts, so the status is 404. `generateStaticParams` returns one entry per project. Under `ensureStatic = "navigation"` it must return at least one, so a content tree with zero projects fails the build. That is acceptable, because D-09 ships one project.
 - **Alternatives:** turning Cache Components off (loses D-40); a `[slug]` sample param that always 404s (hides a broken content tree).

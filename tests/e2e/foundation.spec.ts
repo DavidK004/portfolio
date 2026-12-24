@@ -29,6 +29,8 @@ test("FOUND-02: home has no axe violations at desktop and mobile sizes", async (
 });
 
 test("FOUND-02: no CSP violations on any registered page", async ({ page }) => {
+  // One navigation per registered page, each waiting for network idle: ~4 s a page, so the default 30 s runs out.
+  test.slow();
   await recordCspViolations(page);
   for (const shellPage of SHELL_PAGES) {
     // The init script runs again on each navigation, so each page starts with an empty list.
