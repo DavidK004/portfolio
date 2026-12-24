@@ -86,6 +86,10 @@ export const uiStrings = {
     viewProjects: "View Projects",
   },
   seo: {
+    homeImageAlt: "David Katrinka, Junior Frontend Developer",
+    projectsImageAlt: "Projects by David Katrinka",
+    aboutImageAlt: "About David Katrinka",
+    contactImageAlt: "Contact David Katrinka",
     projectsDescription:
       "Projects by David Katrinka, junior frontend developer: React and TypeScript apps, with the code and the story behind each one.",
     aboutDescription:

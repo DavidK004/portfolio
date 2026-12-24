@@ -10,7 +10,7 @@ describe("isUnknownProjectPath", () => {
     ["/projects/Portfolio", true],
     ["/projects/portfolio", false],
     ["/projects/opengraph-image", false],
-    ["/projects/opengraph-image-1a2b3c", false],
+    ["/projects/opengraph-image-zzz9", true],
     ["/projects/opengraph-image/extra", true],
     ["/projects/opengraph-imagex", true],
     ["/projects/portfolio/opengraph-image-1a2b3c", false],

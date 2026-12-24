@@ -49,6 +49,12 @@ test("DETAIL-01, DETAIL-12: an unknown slug responds 404 with the not-found page
   expect(html).toContain('id="site-sidebar"');
   expect(html).not.toContain("NEXT_HTTP_ERROR_FALLBACK");
   expect((await request.get(`/projects/${requestSlug}/opengraph-image`)).status()).toBe(404);
+  // Only the exact index image path is exempt; look-alikes are unknown slugs with the full shell.
+  const lookAlikeResponse = await request.get("/projects/opengraph-image-zzz9");
+  expect(lookAlikeResponse.status()).toBe(404);
+  const lookAlikeHtml = await lookAlikeResponse.text();
+  expect(lookAlikeHtml).toContain("<main");
+  expect(lookAlikeHtml).toContain('id="site-sidebar"');
 
   // Client navigations and prefetches take other cache paths (RSC payload, segment data), so they are checked too.
   // The proxy answers them before Next's `_rsc` redirect. The real project answers the same requests with 200, so the
