@@ -1,4 +1,4 @@
-// Mock Telegram server for E2E. Node built-ins only; run with `node tests/mock-server/server.ts`.
+// Mock Telegram and Umami server for E2E and Lighthouse. Node built-ins only; run with `node tests/mock-server/server.ts`.
 import { createServer } from "node:http";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { MOCK_SERVER_PORT } from "./config.ts";
@@ -74,6 +74,12 @@ const server = createServer(async (request, response) => {
       sendJson(response, 200, records);
     } else if (method === "POST" && /^\/bot[^/]+\/sendMessage$/.test(pathname)) {
       await handleSendMessage(request, response, pathname);
+    } else if (method === "GET" && pathname === "/script.js") {
+      response.writeHead(200, { "content-type": "application/javascript" });
+      response.end();
+    } else if (method === "POST" && pathname === "/api/send") {
+      await readBody(request);
+      sendJson(response, 200, {});
     } else {
       sendJson(response, 404, { ok: false });
     }

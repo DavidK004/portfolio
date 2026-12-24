@@ -28,9 +28,9 @@ Cross-cutting. Decisions: D-11, D-12, D-13, D-28, D-55, D-56, D-57, D-58.
   - Forwards **only** `GET /stats/script.js` and `POST /stats/api/send` to `UMAMI_INTERNAL_URL`; everything else → 404.
   - Passes the `User-Agent` and the client IP (`X-Forwarded-For`), so visitor counts and locations work. The client IP is the rightmost
     `X-Forwarded-For` entry, the same helper as the contact rate limiter.
-  - Caches the script for 1 day.
   - Upstream timeout 5 s; `send` bodies over 16 KiB → 413; the script is cached in memory for 24 h and sent with `Cache-Control: public, max-age=86400`; every HTTP method reaches the handler, so anything not forwarded is 404 (D-58).
-  - Upstream failures return 204 for `send` (never break the page) and 503 for the script.
+  - Upstream failures return 204 for `send` (never break the page) and 503 for the script. A failure is a thrown fetch, a timeout or an upstream
+    status ≥ 500 (D-58); any other upstream status is passed through.
 - **Events** (names are kebab-case; `data-umami-event` attributes unless noted):
 
 | Event | Where | Data |

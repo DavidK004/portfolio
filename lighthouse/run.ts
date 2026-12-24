@@ -3,6 +3,7 @@
 // screen size, so the server is warm and next/image has already encoded the images Lighthouse will request.
 import { spawn, spawnSync } from "node:child_process";
 import { chromium } from "@playwright/test";
+import { MOCK_SERVER_URL } from "../tests/mock-server/config.ts";
 import lighthouseUrls from "./urls.cjs";
 
 const origin = "http://127.0.0.1:3100";
@@ -31,6 +32,20 @@ async function waitForServer(timeoutMilliseconds: number): Promise<void> {
   throw new Error(`The server on ${origin} did not start within ${timeoutMilliseconds} ms.`);
 }
 
+async function waitForMockServer(timeoutMilliseconds: number): Promise<void> {
+  const deadline = Date.now() + timeoutMilliseconds;
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetch(`${MOCK_SERVER_URL}/__mock/health`);
+      if (response.ok) return;
+    } catch {
+      // not listening yet
+    }
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  throw new Error(`The mock server on ${MOCK_SERVER_URL} did not start within ${timeoutMilliseconds} ms.`);
+}
+
 async function warmUp(paths: readonly string[]): Promise<void> {
   const browser = await chromium.launch();
   try {
@@ -47,14 +62,17 @@ async function warmUp(paths: readonly string[]): Promise<void> {
   }
 }
 
+// The mock Umami answers the /stats proxy, so no audited page waits on a real upstream.
+const mockServer = spawn("node", ["tests/mock-server/server.ts"], { stdio: "inherit", detached: true });
 const server = spawn("pnpm", ["start"], {
-  env: { ...process.env, PORT: "3100" },
+  env: { ...process.env, PORT: "3100", UMAMI_INTERNAL_URL: MOCK_SERVER_URL },
   stdio: "inherit",
   detached: true,
 });
 
 let failed = false;
 try {
+  await waitForMockServer(10_000);
   await waitForServer(60_000);
   await warmUp([...lighthouseUrls.indexable, ...lighthouseUrls.notFound]);
   for (const preset of presets) {
@@ -71,6 +89,7 @@ try {
 } finally {
   // pnpm start runs node scripts/start.ts, which runs the standalone server: stop the whole process group.
   if (server.pid) process.kill(-server.pid, "SIGTERM");
+  if (mockServer.pid) process.kill(-mockServer.pid, "SIGTERM");
 }
 
 process.exit(failed ? 1 : 0);

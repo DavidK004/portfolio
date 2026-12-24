@@ -34,6 +34,7 @@ export default defineConfig({
       env: {
         PORT: String(port),
         TELEGRAM_API_BASE_URL: MOCK_SERVER_URL,
+        UMAMI_INTERNAL_URL: MOCK_SERVER_URL,
         TELEGRAM_BOT_TOKEN: DUMMY_TELEGRAM_BOT_TOKEN,
         TELEGRAM_CHAT_ID: DUMMY_TELEGRAM_CHAT_ID,
         CONTACT_MIN_SUBMIT_MS: "0",
