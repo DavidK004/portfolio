@@ -1,6 +1,8 @@
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { pngSize } from "./support/og";
-import { INDEXABLE_PAGES } from "./support/pages";
+import { INDEXABLE_PAGES, NOT_FOUND_PAGES } from "./support/pages";
 
 test("SEO-03: with indexing off, robots.txt disallows everything and every page is noindex", async ({
   page,
@@ -77,5 +79,31 @@ test(
       expect(response.headers()["content-type"], `${path} image type`).toMatch(/^image\/png/);
       expect(pngSize(await response.body()), `${path} image size`).toEqual({ width: 1200, height: 630 });
     }
+  },
+);
+
+test(
+  "SEO-02: sitemap.xml lists exactly the indexable pages and every project, and no 404 URL",
+  { tag: "@launch" },
+  async ({ request, baseURL }) => {
+    const response = await request.get("/sitemap.xml");
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toMatch(/xml/);
+
+    const locations = [...(await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+    const projectSlugs = readdirSync(join(process.cwd(), "content/projects"))
+      .filter((name) => name.endsWith(".mdx"))
+      .map((name) => name.replace(/\.mdx$/, ""));
+    // The home page is the bare origin, like its canonical.
+    const expected = [
+      baseURL,
+      `${baseURL}/projects`,
+      `${baseURL}/about`,
+      `${baseURL}/contact`,
+      ...projectSlugs.map((slug) => `${baseURL}/projects/${slug}`),
+    ];
+    expect([...locations].sort()).toEqual([...expected].sort());
+
+    for (const { path } of NOT_FOUND_PAGES) expect(locations).not.toContain(`${baseURL}${path}`);
   },
 );

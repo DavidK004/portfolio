@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Inlined into src/proxy.ts, which rewrites any other /projects/<slug> to the prerendered 404 (D-54).
   env: {
+    // Sitemap `lastModified` for the static pages (D-56): fixed at build time because `new Date()` can't run in a prerendered route.
+    BUILD_DATE: new Date().toISOString(),
     PROJECT_SLUGS: readProjectSlugs(path.join(path.dirname(fileURLToPath(import.meta.url)), "content/projects")).join(
       ",",
     ),
