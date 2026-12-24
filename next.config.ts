@@ -1,6 +1,8 @@
 import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readProjectSlugs } from "./src/lib/project-slugs.ts";
 import { securityHeaderRoutes } from "./src/lib/security-headers.ts";
 
 const nextConfig: NextConfig = {
@@ -13,8 +15,12 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
-  // Next's filesystem ISR cache minus not-found responses, so unknown slugs can't fill the disk (D-47).
-  cacheHandler: fileURLToPath(new URL("./src/server/isr-cache-handler.ts", import.meta.url)),
+  // Inlined into src/proxy.ts, which rewrites any other /projects/<slug> to the prerendered 404 (D-54).
+  env: {
+    PROJECT_SLUGS: readProjectSlugs(path.join(path.dirname(fileURLToPath(import.meta.url)), "content/projects")).join(
+      ",",
+    ),
+  },
   turbopack: {
     rules: {
       "*.css": {

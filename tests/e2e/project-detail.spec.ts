@@ -21,13 +21,13 @@ const projectCount = readdirSync(join(process.cwd(), "content/projects")).filter
 // The standalone server (`pnpm start`, D-36) reads its build-time prerenders from `server/app` and writes the responses
 // it renders at request time to `server/route-cache/APP_PAGE/<route hash>/$/…` (Next's incrementalCacheHandlerPath docs).
 const STANDALONE_SERVER_DIR = join(process.cwd(), ".next/standalone/.next/server");
-const UNKNOWN_SLUGS = ["does-not-exist", "also-missing", "rsc-missing", "prefetch-missing"];
+const UNKNOWN_SLUGS = ["does-not-exist", "also-missing", "rsc-missing", "prefetch-missing", "does-not-exist-html"];
 
 test("DETAIL-01, DETAIL-12: an unknown slug responds 404 with the not-found page and writes nothing to disk", async ({
   page,
   request,
 }) => {
-  const [pageSlug, requestSlug, rscSlug, prefetchSlug] = UNKNOWN_SLUGS;
+  const [pageSlug, requestSlug, rscSlug, prefetchSlug, htmlSlug] = UNKNOWN_SLUGS;
   const unknownSlugResponse = await page.goto(`/projects/${pageSlug}`);
   expect(unknownSlugResponse?.status()).toBe(404);
   const unknownSlugText = await page.locator("main").innerText();
@@ -40,10 +40,18 @@ test("DETAIL-01, DETAIL-12: an unknown slug responds 404 with the not-found page
   const apiResponse = await request.get(`/projects/${requestSlug}`);
   expect(apiResponse.status()).toBe(404);
 
+  // The proxy (D-54) rewrites to the prerendered 404, so the shell is in the HTML itself, not only in the RSC payload.
+  const htmlResponse = await request.get(`/projects/${htmlSlug}`);
+  expect(htmlResponse.status()).toBe(404);
+  const html = await htmlResponse.text();
+  expect(html).toContain("<main");
+  expect(html).toContain('id="site-sidebar"');
+  expect(html).not.toContain("NEXT_HTTP_ERROR_FALLBACK");
+  expect((await request.get(`/projects/${requestSlug}/opengraph-image`)).status()).toBe(404);
+
   // Client navigations and prefetches take other cache paths (RSC payload, segment data), so they are checked too.
-  // Next first redirects (307) a request without the `_rsc` cache-busting param to the same URL with it; Playwright
-  // follows with the same headers, so each status below is the RSC response's own. The real project answers the
-  // same requests with 200, so the 404 comes from the slug, not from the request shape.
+  // The proxy answers them before Next's `_rsc` redirect. The real project answers the same requests with 200, so the
+  // 404 comes from the slug, not from the request shape.
   const rscHeaders = { RSC: "1" };
   const prefetchHeaders = { RSC: "1", "Next-Router-Prefetch": "1", "Next-Router-Segment-Prefetch": "/_tree" };
   for (const [slug, headers] of [
@@ -52,13 +60,12 @@ test("DETAIL-01, DETAIL-12: an unknown slug responds 404 with the not-found page
   ] as const) {
     const response = await request.get(`/projects/${slug}`, { headers });
     expect(response.status()).toBe(404);
-    expect(new URL(response.url()).searchParams.has("_rsc")).toBe(true);
     expect(response.headers()["content-type"]).toMatch(/^text\/x-component/);
     expect(await response.text()).not.toContain("About the project");
     expect((await request.get(PATH, { headers })).status()).toBe(200);
   }
 
-  // The ISR cache handler that skips 404s (D-47) must leave the image optimizer's own disk cache alone.
+  // The image optimizer's default disk cache still works.
   await page.goto(PATH);
   const imageUrl = await page.getByRole("list", { name: "Gallery" }).locator("img").first().getAttribute("src");
   expect(imageUrl).toMatch(/^\/_next\/image\?/);
@@ -66,7 +73,7 @@ test("DETAIL-01, DETAIL-12: an unknown slug responds 404 with the not-found page
   const repeatImageResponse = await request.get(imageUrl!);
   expect(repeatImageResponse.headers()["x-nextjs-cache"]).toBe("HIT");
 
-  // Nothing is written for an unknown slug, so random slugs can't fill the disk (DETAIL-12, D-47). The whole server
+  // Nothing is written for an unknown slug, so random slugs can't fill the disk (DETAIL-12, D-54). The whole server
   // directory is searched, so both the prerender output and the request-time route cache are covered. Next awaits the
   // cache write before it responds, so the check needs no polling.
   expect(existsSync(join(STANDALONE_SERVER_DIR, "app/projects/portfolio.html"))).toBe(true);
