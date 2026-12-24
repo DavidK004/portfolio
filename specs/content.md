@@ -34,7 +34,7 @@ Each criterion is tagged with how it is verified: **(unit)** Vitest, **(e2e)** P
 
 **Education**: `id`, `institution`, `logo {src, alt}`, `field`, `startYear`, `endYear` (or `null`), `description` (≤ 500 chars).
 
-**Project frontmatter**: `title`, `summary` (≤ 120 chars), `featured` (optional boolean), `startedOn` (`YYYY-MM-DD`),
+**Project frontmatter**: `title`, `summary` (50–120 chars; it is the page's meta description, SEO-01), `featured` (optional boolean), `startedOn` (`YYYY-MM-DD`),
 `finishedOn` (optional `YYYY-MM-DD`; absent = in progress), `tags` (≥ 1 skill ids; order = display order),
 `contributors` (≥ 1 `{name, url?}`), `links {live?, repo?}` (https URLs), `cover {src, alt}`, `gallery` (0–4 `{src, alt}`).
 The slug comes from the file name (kebab-case).
