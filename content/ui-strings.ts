@@ -78,6 +78,13 @@ export const uiStrings = {
     counterRemaining: "{count} characters left",
     counterOver: "{count} characters over the limit",
   },
+  notFound: {
+    code: "404",
+    title: "Page not found",
+    subtitle: "The page you're looking for doesn't exist or has moved.",
+    backHome: "Back to Home",
+    viewProjects: "View Projects",
+  },
   footer: {
     findMeOn: "Find me on",
     builtUsing: "Built using",

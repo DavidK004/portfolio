@@ -1,6 +1,6 @@
 import { expect, test, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import { AXE_VIEWPORTS, expectNoAxeViolations } from "./support/axe";
-import { SHELL_PAGES } from "./support/pages";
+import { INDEXABLE_PAGES, SHELL_PAGES } from "./support/pages";
 import { profile } from "../../content/profile";
 
 const NAV_LINKS = [
@@ -62,7 +62,7 @@ test("SHELL-18: every registry title has the expected shape", () => {
 });
 
 test("SHELL-18: page titles are unique", () => {
-  const titles = SHELL_PAGES.map(({ title }) => title);
+  const titles = INDEXABLE_PAGES.map(({ title }) => title);
   expect(new Set(titles).size).toBe(titles.length);
 });
 

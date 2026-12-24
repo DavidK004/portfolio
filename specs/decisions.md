@@ -103,7 +103,7 @@ first, then the affected specs (see CLAUDE.md).
 - **Context:** the built-in 404 had two robots tags (Next's injected `noindex` and the layout's `noindex, nofollow` when indexing is off), two `<title>` elements, and global inline `body` styles.
 - **Decision:** root `app/not-found.tsx` exports `metadata = { title, robots: null }`.
   - `robots: null` drops the layout's robots tag, so only the `noindex` Next injects for every 404 response remains. That satisfies "noindex regardless of `ALLOW_INDEXING`" with one tag.
-  - The unknown-slug 404's title arrives with the streamed metadata, not in the first HTML. This is accepted: the page is `noindex`, and browsers show the right title.
+  - Both 404s are the prerendered root 404 with the title in the first HTML (D-54), so the unknown-slug title no longer arrives with streamed metadata.
   - The test registry marks 404 pages `notFound: true`. Those are excluded from the title-uniqueness check and from SEO-03, and NF-03 covers their robots tag.
 - **Alternatives:** `robots: { index: false, follow: false }` (two tags); `global-not-found.js` (experimental; bypasses the shell, but the spec wants the 404 inside it).
 - **Why:** one robots tag and one title, no global styles, and the 404 stays inside the shell.
