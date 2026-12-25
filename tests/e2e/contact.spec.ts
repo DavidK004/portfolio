@@ -154,6 +154,22 @@ test("CONTACT-07: a valid submission reaches Telegram once and focuses the succe
   for (const value of Object.values(VALID)) expect(body.text).toContain(value);
 });
 
+test("ANALYTICS-05: a sent message tracks contact-submit once, without personal data", async ({ page }) => {
+  await page.addInitScript(() => {
+    const calls: unknown[][] = [];
+    Object.assign(window, { __umamiCalls: calls, umami: { track: (...args: unknown[]) => calls.push(args) } });
+  });
+  await gotoHydrated(page);
+  await fillValid(page);
+  await sendButton(page).click();
+  await expect(page.getByRole("heading", { name: strings.sentHeading })).toBeVisible();
+
+  const calls = await page.evaluate(() => (window as unknown as { __umamiCalls: unknown[][] }).__umamiCalls);
+  expect(calls).toEqual([["contact-submit", { result: "sent" }]]);
+  const serialized = JSON.stringify(calls);
+  for (const value of Object.values(VALID)) expect(serialized).not.toContain(value);
+});
+
 test("CONTACT-08: Telegram 500 shows the failed alert, keeps inputs and focus", async ({ page }) => {
   await setTelegramBehavior(page.request, { mode: "error" });
   await gotoHydrated(page);

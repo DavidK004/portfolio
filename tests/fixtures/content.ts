@@ -12,7 +12,7 @@ export function makeProfile(overrides: Partial<Profile> = {}): Profile {
   return {
     name: "Test Person",
     role: "Test Role",
-    tagline: "A short test tagline.",
+    tagline: "A test tagline that is long enough to be a meta description.",
     about: "A test about paragraph.",
     status: { text: "Test status", availableForWork: false },
     avatar: { src: "/images/test/avatar.jpg", alt: "Test avatar" },
@@ -72,7 +72,7 @@ export function makeEducation(overrides: Partial<Education> = {}): Education {
 export function makeProject(overrides: Partial<Project> & { slug: string }): Project {
   return {
     title: `Project ${overrides.slug}`,
-    summary: "A test project summary.",
+    summary: "A test project summary that is long enough to pass validation.",
     startedOn: "2025-01-15",
     finishedOn: "2025-03-15",
     tags: ["react"],

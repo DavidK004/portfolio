@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { IconDefinition } from "@fortawesome/free-solid-svg-icons";
+import type { UmamiEventAttributes } from "@/lib/analytics/events";
 import { ExternalLink } from "@/components/external-link";
 import { Icon } from "@/components/icon";
 
@@ -50,15 +51,17 @@ export function ExternalButtonLink({
   icon,
   children,
   className,
+  analytics,
 }: {
   href: `https://${string}`;
   variant: ButtonVariant;
   icon?: IconDefinition;
   children: ReactNode;
   className?: string;
+  analytics?: UmamiEventAttributes;
 }) {
   return (
-    <ExternalLink href={href} className={buttonClassName(variant, className)}>
+    <ExternalLink href={href} className={buttonClassName(variant, className)} analytics={analytics}>
       {icon ? <Icon icon={icon} className="size-4 shrink-0" /> : null}
       {children}
     </ExternalLink>

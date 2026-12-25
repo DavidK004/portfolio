@@ -213,7 +213,8 @@ Workflow `ci.yml`, triggered on `pull_request` and on `push` to `main`. Its step
   - **Build A** ("pre-launch"): `ALLOW_INDEXING=false`, no `UMAMI_WEBSITE_ID`. `pnpm test:e2e` runs the full suite against it. Both builds get dummy `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID`.
   - **Build B** ("launch"): `ALLOW_INDEXING=true`, dummy `UMAMI_WEBSITE_ID`, `SITE_URL=http://127.0.0.1:3100` (a real, reachable origin, so
     canonical URLs work and CONTENT-16's `portfolio.example` check stays meaningful). The Playwright tests tagged `@launch` (SEO-03 true branch,
-    SEO-06, ANALYTICS-02/04/05) and `pnpm lhci` run against it, so the SEO audit reflects production.
+    SEO-01, SEO-02, SEO-04, DETAIL-09, ANALYTICS-02), and `pnpm lhci` (which covers SEO-06), and `pnpm lhci` run against it, so the SEO audit reflects production.
+    ANALYTICS-04/05 don't depend on the build, so they run in Build A with the full suite.
   - Both run with a local mock server (`tests/mock-server`) that stands in for the Telegram API and for Umami (`/script.js` returns an empty
     script, `/api/send` returns 200). This avoids console errors that would cost Best Practices points. It runs on `:3101`.
   - `verify` builds with `SOURCE_COMMIT=${{ github.sha }}`, so the OPS-03 version meta is tested.

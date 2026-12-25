@@ -111,6 +111,7 @@ first, then the affected specs (see CLAUDE.md).
 ### D-54 Unknown project slugs are rewritten to the 404 page by a Proxy allowlist, David
 - **Context:** under Cache Components, the request-time `notFound()` from D-47 returned 404 with an empty `<body>` (client-rendered, blank without JS, no sidebar toggle). Next's `streaming.md` recommends Proxy for request-time 404s. Next 16.5.2 also changed the RSC 404 that D-47 relied on (Dependabot PR #20).
 - **Decision:** `src/proxy.ts` matches `/projects/:slug/:path*` and rewrites slugs that aren't in the build-time list (`PROJECT_SLUGS`, from `content/projects/*.mdx` file names in `next.config.ts`) to `/__unknown-project`. The prerendered root 404 then answers, fully server-rendered, with status 404. `notFound()` stays in the page, `generateMetadata` and `opengraph-image` as a fallback. Unknown slugs never reach a request-time render, so the custom ISR cache handler and its Next-internal imports are removed. The image optimizer and the regenerated `/_not-found` use Next's default cache. `PROJECT_SLUGS` is computed once when `next.config` loads, so under `pnpm dev` a new `content/projects/<slug>.mdx` 404s until dev restarts; production can't drift, because the build reads the same directory.
+- **Amendment (SEO-04):** `/projects/opengraph-image` (the index page's social image) is not a slug, so `isUnknownProjectPath` lets exactly that path through. Next's hash is a query string, not part of the path, so `/projects/opengraph-image-<anything>` is still an unknown slug and 404s. A project can't use the slug `opengraph-image`.
 - **Alternatives:** D-47 as it was (empty body, Next internals); exempting the unknown-slug URL from the shell criteria; `next.config` rewrites (path-to-regexp can't express "not in this list").
 - **Why:** it gives the documented framework path and a real 404 without JS, and removes the upgrade risk.
 
@@ -132,6 +133,25 @@ first, then the affected specs (see CLAUDE.md).
 - Lighthouse aborts on non-2xx responses, so `collect.settings.ignoreStatusCode` is `true`. This is safe for the indexable URLs, because their SEO assertion (`http-status-code`) still fails a page that stops returning 2xx.
 - Assertions move to an `assertMatrix`: the indexable URLs assert all four categories, and the 404 URL asserts three.
 - The 404 page's Best Practices sits at 0.96, because `errors-in-console` always reports the document's own 404 (measured 2026-12-24). That leaves one point of margin.
+
+### D-55 `project-live` is only on the detail page's live link, Proposed
+- **Context:** project cards link to the detail page, not to the live site.
+- **Decision:** the `project-live` event sits only on Detail → View Project.
+- **Why:** a card click is a pageview of the detail page, which Umami already counts. A second event would double-count.
+
+### D-56 Sitemap build date comes from `next.config` `env.BUILD_DATE`, Proposed
+- **Context:** the sitemap needs a `lastModified` date.
+- **Decision:** `next.config.ts` sets `env.BUILD_DATE`, and the sitemap reads it.
+- **Alternatives:** `new Date()` in the sitemap; `connection()`.
+- **Why:** Cache Components rejects `new Date()` in a prerender, and `connection()` would make the sitemap request-time.
+
+### D-57 Icons drawn as SVG paths, apple icon from `next/og`, `favicon.ico` removed, Proposed
+- **Decision:** the "DK" monogram is drawn as paths (no font in a favicon context). `apple-icon` is generated with `next/og` from the same paths. The scaffold `favicon.ico` is deleted.
+- **Why:** one source for both icons. A leftover template favicon is the overview anti-goal "looks like an unfinished template".
+
+### D-58 `/stats` proxy limits, Proposed
+- **Decision:** a 5 s upstream timeout. A failure is a thrown fetch, a timeout or an upstream status ≥ 500; any other upstream status is passed through. A 16 KiB cap on `send` bodies (413). The script is cached in memory for 24 h. Every HTTP method is routed to the handler. Umami's tracker delays tracked non-`_blank` link clicks (the `mailto:` Email links) until the send resolves; with Umami hung this is bounded by the 5 s timeout. `/stats/*` answers even when `UMAMI_WEBSITE_ID` is unset (no page requests it; harmless).
+- **Why:** a hung or broken Umami must never stall or break a page. Routing all methods keeps the rule that anything not forwarded is 404.
 
 ## UI and design deviations
 

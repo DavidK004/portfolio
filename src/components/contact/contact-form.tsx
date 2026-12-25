@@ -15,6 +15,7 @@ import {
 import { faPaperPlane } from "@fortawesome/free-solid-svg-icons";
 import { buttonClassName } from "@/components/button-link";
 import { Icon } from "@/components/icon";
+import { contactSubmitResult, trackEvent } from "@/lib/analytics/track";
 import { uiStrings } from "@/lib/content/shared";
 import { counterAnnouncement } from "@/lib/contact/counter";
 import { validateContact, validateContactField } from "@/lib/contact/schema";
@@ -176,6 +177,9 @@ export function ContactForm({ email }: { email: string }) {
         // D-52: a transport error becomes "failed", not an error boundary.
         nextState = { status: "failed", values: submittedValues };
       }
+      // Once per resolved action; client-side validation failures never reach here. Only the status is sent.
+      const submitResult = contactSubmitResult(nextState);
+      if (submitResult) trackEvent("contact-submit", { result: submitResult });
       startTransition(() => {
         setClientState(nextState);
         if (nextState.status === "invalid") showErrors(nextState.fieldErrors);

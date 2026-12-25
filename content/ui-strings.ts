@@ -85,6 +85,18 @@ export const uiStrings = {
     backHome: "Back to Home",
     viewProjects: "View Projects",
   },
+  seo: {
+    homeImageAlt: "David Katrinka, Junior Frontend Developer",
+    projectsImageAlt: "Projects by David Katrinka",
+    aboutImageAlt: "About David Katrinka",
+    contactImageAlt: "Contact David Katrinka",
+    projectsDescription:
+      "Projects by David Katrinka, junior frontend developer: React and TypeScript apps, with the code and the story behind each one.",
+    aboutDescription:
+      "About David Katrinka: a junior frontend developer at HTEC working in React and TypeScript. Skills, experience, education and CV.",
+    contactDescription:
+      "Get in touch with David Katrinka about a frontend role or a project. Send a message here, and he will reply by email.",
+  },
   footer: {
     findMeOn: "Find me on",
     builtUsing: "Built using",

@@ -2,9 +2,16 @@ import type { Metadata } from "next";
 import { PageContent } from "@/components/page-content";
 import { PageHeader } from "@/components/page-header";
 import { ProjectsOverview } from "@/components/projects/projects-overview";
-import { getFeaturedProject, getNonFeaturedProjects, getSkillsByIds, uiStrings } from "@/lib/content";
+import { getFeaturedProject, getNonFeaturedProjects, getProfile, getSkillsByIds, uiStrings } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = { title: uiStrings.projects.title };
+export async function generateMetadata(): Promise<Metadata> {
+  const profile = await getProfile();
+  return pageMetadata(
+    { path: "/projects", title: uiStrings.projects.title, description: uiStrings.seo.projectsDescription },
+    profile,
+  );
+}
 
 export default async function ProjectsPage() {
   const [featured, nonFeatured] = await Promise.all([getFeaturedProject(), getNonFeaturedProjects()]);

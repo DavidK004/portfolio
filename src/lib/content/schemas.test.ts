@@ -67,6 +67,13 @@ test("CONTENT-01: missing required field", () => {
   expectFailure(profileSchema, rest, "content/profile.ts", "email");
 });
 
+test("SEO-01: the tagline is the home meta description, so under 50 characters fails (49 fails, 50 passes)", () => {
+  expect(() =>
+    parseContent(profileSchema, makeProfile({ tagline: "a".repeat(50) }), "content/profile.ts"),
+  ).not.toThrow();
+  expectFailure(profileSchema, makeProfile({ tagline: "a".repeat(49) }), "content/profile.ts", "tagline");
+});
+
 test("CONTENT-01: over-long text (90 passes, 91 fails)", () => {
   expect(() =>
     parseContent(profileSchema, makeProfile({ tagline: "a".repeat(90) }), "content/profile.ts"),
@@ -175,4 +182,13 @@ test("CONTENT-01: formatIssuePath", () => {
   expect(formatIssuePath(["socials", "github"])).toBe("socials.github");
   expect(formatIssuePath([])).toBe("(root)");
   expect(formatIssuePath([0, "name"])).toBe("[0].name");
+});
+
+test("SEO-01: a project summary under 50 characters fails, 50 passes", () => {
+  const { slug: _slug, ...short } = makeProject({ slug: "demo", summary: "x".repeat(49) });
+  void _slug;
+  expectFailure(projectFrontmatterSchema, short, "content/projects/demo.mdx", "summary");
+  const { slug: _slugOk, ...exact } = makeProject({ slug: "demo", summary: "x".repeat(50) });
+  void _slugOk;
+  expect(parseContent(projectFrontmatterSchema, exact, "content/projects/demo.mdx")).toEqual(exact);
 });
