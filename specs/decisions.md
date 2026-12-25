@@ -150,7 +150,7 @@ first, then the affected specs (see CLAUDE.md).
 - **Why:** one source for both icons. A leftover template favicon is the overview anti-goal "looks like an unfinished template".
 
 ### D-58 `/stats` proxy limits, Proposed
-- **Decision:** a 5 s upstream timeout. A failure is a thrown fetch, a timeout or an upstream status ≥ 500; any other upstream status is passed through. A 16 KiB cap on `send` bodies (413). The script is cached in memory for 24 h. Every HTTP method is routed to the handler.
+- **Decision:** a 5 s upstream timeout. A failure is a thrown fetch, a timeout or an upstream status ≥ 500; any other upstream status is passed through. A 16 KiB cap on `send` bodies (413). The script is cached in memory for 24 h. Every HTTP method is routed to the handler. Umami's tracker delays tracked non-`_blank` link clicks (the `mailto:` Email links) until the send resolves; with Umami hung this is bounded by the 5 s timeout. `/stats/*` answers even when `UMAMI_WEBSITE_ID` is unset (no page requests it; harmless).
 - **Why:** a hung or broken Umami must never stall or break a page. Routing all methods keeps the rule that anything not forwarded is 404.
 
 ## UI and design deviations
