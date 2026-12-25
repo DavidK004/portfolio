@@ -57,7 +57,7 @@ test(
 test(
   "SEO-04: every indexable page has og:title, og:description, og:url, og:image and twitter:card, and the image is a 1200 × 630 PNG",
   { tag: "@launch" },
-  async ({ page, request }) => {
+  async ({ page, request, baseURL }) => {
     for (const { path } of INDEXABLE_PAGES) {
       await page.goto(path);
       const content = async (selector: string) => (await page.locator(selector).getAttribute("content")) ?? "";
@@ -74,6 +74,7 @@ test(
       expect(await content('meta[property="og:url"]'), `${path} og:url`).toBe(canonical);
 
       const imageUrl = new URL(await content('meta[property="og:image"]'));
+      expect(imageUrl.origin, `${path} image origin`).toBe(new URL(baseURL!).origin);
       const response = await request.get(imageUrl.pathname + imageUrl.search);
       expect(response.status(), `${path} image status`).toBe(200);
       expect(response.headers()["content-type"], `${path} image type`).toMatch(/^image\/png/);
@@ -129,30 +130,42 @@ test("SEO-05: / and /about have one Person, the project page a CreativeWork", as
   expect(work).toMatchObject({ "@type": "CreativeWork", name: "Portfolio" });
 });
 
-test("SEO-07: favicon, apple-touch-icon and manifest", async ({ page, request }) => {
-  await page.goto("/");
+test("SEO-07: every indexable page links the icon, apple-touch-icon and manifest, which all load", async ({
+  page,
+  request,
+}) => {
+  let checkedAssets = false;
+  for (const { path } of INDEXABLE_PAGES) {
+    await page.goto(path);
 
-  const svgIcon = page.locator('link[rel="icon"][type="image/svg+xml"]');
-  await expect(svgIcon).toHaveCount(1);
-  const svgResponse = await request.get((await svgIcon.getAttribute("href"))!);
-  expect(svgResponse.status()).toBe(200);
+    const svgIcon = page.locator('link[rel="icon"][type="image/svg+xml"]');
+    await expect(svgIcon, `${path} svg icon link`).toHaveCount(1);
+    const appleIcon = page.locator('link[rel="apple-touch-icon"]');
+    await expect(appleIcon, `${path} apple-touch-icon link`).toHaveCount(1);
+    const manifest = page.locator('link[rel="manifest"]');
+    await expect(manifest, `${path} manifest link`).toHaveCount(1);
 
-  const appleHref = await page.locator('link[rel="apple-touch-icon"]').getAttribute("href");
-  expect(appleHref).toBeTruthy();
-  const appleResponse = await request.get(appleHref!);
-  expect(appleResponse.status()).toBe(200);
-  expect(appleResponse.headers()["content-type"]).toMatch(/^image\/png/);
-  expect(pngSize(await appleResponse.body())).toEqual({ width: 180, height: 180 });
+    for (const href of await page
+      .locator('link[rel~="icon"]')
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""))) {
+      expect(href, `${path} icon link`).not.toContain("favicon.ico");
+    }
 
-  const manifestHref = await page.locator('link[rel="manifest"]').getAttribute("href");
-  expect(manifestHref).toBeTruthy();
-  const manifestResponse = await request.get(manifestHref!);
-  expect(manifestResponse.status()).toBe(200);
-  expect((await manifestResponse.json()).theme_color).toBe("#171725");
+    // The assets are shared by every page, so fetch them once.
+    if (checkedAssets) continue;
+    checkedAssets = true;
 
-  for (const href of await page
-    .locator('link[rel~="icon"]')
-    .evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""))) {
-    expect(href).not.toContain("favicon.ico");
+    const svgResponse = await request.get((await svgIcon.getAttribute("href"))!);
+    expect(svgResponse.status()).toBe(200);
+    expect(svgResponse.headers()["content-type"]).toMatch(/image\/svg\+xml/);
+
+    const appleResponse = await request.get((await appleIcon.getAttribute("href"))!);
+    expect(appleResponse.status()).toBe(200);
+    expect(appleResponse.headers()["content-type"]).toMatch(/^image\/png/);
+    expect(pngSize(await appleResponse.body())).toEqual({ width: 180, height: 180 });
+
+    const manifestResponse = await request.get((await manifest.getAttribute("href"))!);
+    expect(manifestResponse.status()).toBe(200);
+    expect((await manifestResponse.json()).theme_color).toBe("#171725");
   }
 });
