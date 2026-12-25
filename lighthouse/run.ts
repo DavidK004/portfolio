@@ -88,8 +88,13 @@ try {
   failed = true;
 } finally {
   // pnpm start runs node scripts/start.ts, which runs the standalone server: stop the whole process group.
-  if (server.pid) process.kill(-server.pid, "SIGTERM");
-  if (mockServer.pid) process.kill(-mockServer.pid, "SIGTERM");
+  for (const child of [server, mockServer]) {
+    try {
+      if (child.pid) process.kill(-child.pid, "SIGTERM");
+    } catch {
+      // Already gone (ESRCH): the other kill and the exit code must not depend on it.
+    }
+  }
 }
 
 process.exit(failed ? 1 : 0);

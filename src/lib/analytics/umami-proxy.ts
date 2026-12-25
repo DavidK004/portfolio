@@ -70,7 +70,15 @@ export function createUmamiProxy(options: UmamiProxyOptions) {
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
       const response = await upstreamFetch(url, { ...init, signal: controller.signal });
-      if (response.status >= 500) return null;
+      if (response.status >= 500) {
+        // Release the socket now instead of waiting for GC.
+        try {
+          await response.body?.cancel();
+        } catch {
+          // The body is already unusable; nothing to release.
+        }
+        return null;
+      }
       // Read inside the timeout window so a stalled body cannot hang the handler.
       return new Response(await response.arrayBuffer(), {
         status: response.status,

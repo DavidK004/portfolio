@@ -149,6 +149,15 @@ describe("umami proxy", () => {
     expect(script.headers.get("cache-control")).toBe("no-store");
   });
 
+  it("ANALYTICS-03: an upstream 5xx body is cancelled so the socket is released", async () => {
+    const cancel = vi.fn(async () => undefined);
+    const body = new ReadableStream({ cancel });
+    const { fetchMock } = recordingFetch(() => new Response(body, { status: 502 }));
+    const proxy = createUmamiProxy({ upstreamUrl: UPSTREAM, fetch: fetchMock });
+    await proxy(new Request("http://site.test/stats/api/send", { method: "POST", body: "{}" }), ["api", "send"]);
+    expect(cancel).toHaveBeenCalledOnce();
+  });
+
   it("ANALYTICS-03: an upstream 502 gives 204 for send and 503 for the script, and is not cached", async () => {
     const { calls, fetchMock } = recordingFetch(() => new Response("bad gateway", { status: 502 }));
     const proxy = createUmamiProxy({ upstreamUrl: UPSTREAM, fetch: fetchMock });
