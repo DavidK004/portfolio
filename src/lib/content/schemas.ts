@@ -41,7 +41,7 @@ const contentImageSchema = zod.strictObject({ src: imageSource, alt: altText });
 export const profileSchema = zod.strictObject({
   name: text,
   role: text,
-  tagline: text.max(90),
+  tagline: text.min(50).max(90),
   about: text.max(400),
   status: zod.strictObject({ text: text.max(24), availableForWork: zod.boolean() }),
   avatar: contentImageSchema,

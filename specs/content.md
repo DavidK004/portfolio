@@ -20,7 +20,7 @@ Each criterion is tagged with how it is verified: **(unit)** Vitest, **(e2e)** P
 
 ## Schemas (Zod, in `src/lib/content/schemas.ts`)
 
-**Profile**: `name`, `role` ("Junior Frontend Developer"), `tagline` (hero subtitle, ≤ 90 chars), `about` (About lead, ≤ 400 chars),
+**Profile**: `name`, `role` ("Junior Frontend Developer"), `tagline` (hero subtitle and the home meta description, SEO-01: 50–90 chars), `about` (About lead, ≤ 400 chars),
 `status {text, availableForWork: boolean}` (text ≤ 24 chars so it fits the sidebar), `avatar {src, alt}`, `photo {src, alt}`, `email`, `socials {github, linkedin, telegram}` (https URLs),
 `cvPath` (starts with `/cv/` and ends with `.pdf`).
 

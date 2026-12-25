@@ -12,7 +12,7 @@ export function makeProfile(overrides: Partial<Profile> = {}): Profile {
   return {
     name: "Test Person",
     role: "Test Role",
-    tagline: "A short test tagline.",
+    tagline: "A test tagline that is long enough to be a meta description.",
     about: "A test about paragraph.",
     status: { text: "Test status", availableForWork: false },
     avatar: { src: "/images/test/avatar.jpg", alt: "Test avatar" },

@@ -67,6 +67,13 @@ test("CONTENT-01: missing required field", () => {
   expectFailure(profileSchema, rest, "content/profile.ts", "email");
 });
 
+test("SEO-01: the tagline is the home meta description, so under 50 characters fails (49 fails, 50 passes)", () => {
+  expect(() =>
+    parseContent(profileSchema, makeProfile({ tagline: "a".repeat(50) }), "content/profile.ts"),
+  ).not.toThrow();
+  expectFailure(profileSchema, makeProfile({ tagline: "a".repeat(49) }), "content/profile.ts", "tagline");
+});
+
 test("CONTENT-01: over-long text (90 passes, 91 fails)", () => {
   expect(() =>
     parseContent(profileSchema, makeProfile({ tagline: "a".repeat(90) }), "content/profile.ts"),
